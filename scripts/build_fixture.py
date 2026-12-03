@@ -436,6 +436,15 @@ def _build_commit_steps() -> list[CommitStep]:
                     "> **Note:** Synthetic repository generated deterministically for DecisionGraph.\n\n"
                     "Components: `auth-sessions`, `checkout`, `inventory`, `api-gateway`, `catalog`.\n"
                 ),
+                "AGENTS.md": (
+                    "# AGENTS.md — Tidewater DecisionGraph Guardrails\n\n"
+                    "This repository uses **DecisionGraph** (`../../decisiongraph.rl`) as its institutional memory.\n\n"
+                    "## Mandatory Workflow for Coding Agents\n"
+                    "1. **Before editing any file**, run `dg brief <file_paths...>` (with `--db ../../decisiongraph.rl` if running from this repo) to read active Decisions, verbatim receipts, component owners, and superseded history.\n"
+                    "2. **Before finishing or committing**, pipe your proposed changes into `dg guard --diff -` (or `git diff | dg guard --diff -`).\n"
+                    "3. **If `dg guard` returns `BLOCK` (exit code 3):** STOP immediately. Cite the blocking Decision ID, its verbatim receipt quote, and the component owner, and switch to any linked allowed alternative (such as `D-018`) or ask the human before proceeding.\n"
+                    "4. **Never bypass or overwrite history.** Use `dg propose` to submit new decisions with verbatim source quotes for human approval.\n"
+                ),
                 "src/tidewater/__init__.py": '"""Tidewater synthetic checkout API."""\n\n__version__ = "0.1.0"\n',
             },
         ),

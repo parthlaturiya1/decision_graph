@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "decisiongraph-relate": {
+      "command": "relate",
+      "args": [
+        "serve",
+        "--database",
+        "data/decisiongraph.rl",
+        "--mcp",
+        "stdio",
+        "--read-only"
+      ]
+    }
+  }
+}

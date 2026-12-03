@@ -11,7 +11,7 @@ seed:
 	PYTHONPATH=src $(PYTHON) -m decisiongraph.ingest --fixture data/fixture/tidewater --db data/decisiongraph.rl
 
 demo:
-	@echo "Stub: demo target will be implemented in P4."
+	bash scripts/demo_run.sh
 
 demo-reset:
 	@echo "Stub: demo-reset target will be implemented in P9."

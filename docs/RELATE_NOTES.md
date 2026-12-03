@@ -75,12 +75,14 @@ Verified via `relate agent-context` and concurrent subprocess stress test on a `
 - `7` — `timeout` (statement exceeded `--timeout`)
 
 ## 7. MCP & HTTP Server (`relate serve`)
-Verified via `relate serve --help`:
+Verified via `relate serve --help`, `relate agent-context serve`, and live JSON-RPC stdio round-trip against `data/decisiongraph.rl`:
 - `relate serve --database PATH [--host HOST] [--http PORT] [--mcp PORT|stdio] [--read-only[=FRESHNESS]] [--auth USER:PASSWORD]`
 - `--mcp stdio`: newline-delimited JSON-RPC on stdin/stdout (no auth challenge), ideal for local MCP host integration.
 - `--mcp PORT`: streamable HTTP MCP transport on `--host:PORT`.
 - `--http PORT`: HTTP Query API v2 (`POST /db/<name>/query/v2` + `GET /`).
-- **UNVERIFIED locally:** Live MCP tool call round-trip against `relate serve --mcp stdio` (planned for P4).
+- **Verified live MCP tools (`relate-mcp 1.5.0`)** via `relate serve --database data/decisiongraph.rl --mcp stdio --read-only`:
+  - `read_cypher(statement, parameters?, timeout_seconds?)` — executes one read-only Cypher statement and returns columns, rows, counters, timings, and query plan (`RANGE INDEX d:Decision(id)` executed in `4.54 ms`). Rejects write/DDL statements.
+  - `get_schema(sample_size?)` — returns node labels, counts, inferred property types, and outgoing relationships.
 
 ## 8. Embedded Agent Skill (`relate skill`)
 Verified via `relate skill --help` and `relate skill list`:

@@ -63,6 +63,10 @@ def test_build_fixture_is_deterministic_and_complete(tmp_path: Path) -> None:
         quote = text.split("## Evidence Quote\n> ", 1)[1].strip().splitlines()[0]
         validate_evidence_quote(quote, text)
 
+    assert (out_a / "AGENTS.md").is_file()
+    agents_text = (out_a / "AGENTS.md").read_text(encoding="utf-8")
+    assert "dg brief" in agents_text and "dg guard" in agents_text
+
     # Verify ownership & tasks
     ownership = json.loads((out_a / "docs" / "ownership.json").read_text(encoding="utf-8"))
     assert len(ownership["people"]) == 5
