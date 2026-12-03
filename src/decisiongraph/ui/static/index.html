@@ -3,35 +3,37 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>DecisionGraph</title>
-  <meta name="description" content="Clean, visual guide to engineering rules, impact ripple paths, and verified source proof powered by Relate." />
+  <title>DecisionGraph 4D Observatory</title>
+  <meta name="description" content="Interactive 3D layered and 4D time-evolving architectural studio for DecisionGraph backed by Relate, showing rules, blast radius, and verbatim proof." />
   <style>
-/* Hallmark: midnight · atmospheric · cosmic-eclipse · calm-studio */
+/* Hallmark: midnight · atmospheric · cosmic-eclipse · 4d-studio */
 :root {
-  --bg: #06050E;
-  --bg-2: #0C0A1B;
-  --surface: #121026;
-  --surface-2: #1A1635;
+  --bg: #05040C;
+  --bg-2: #0B0918;
+  --surface: #110F24;
+  --surface-2: #191534;
   --accent: #9575FF;
-  --accent-bright: #C3B1FF;
+  --accent-bright: #C6B5FF;
+  --cyan: #58D5FF;
   --glow-core: rgba(149, 117, 255, 0.42);
-  --glow-rim: rgba(212, 198, 255, 0.85);
-  --glow-fade: rgba(14, 11, 34, 0);
-  --text: #F4F2FF;
-  --muted: #9D98C0;
+  --glow-rim: rgba(218, 206, 255, 0.88);
+  --glow-fade: rgba(12, 10, 28, 0);
+  --text: #F5F3FF;
+  --muted: #A09AC4;
   --danger: #FF6B81;
   --ok: #4ADE9B;
   --gold: #F8D06B;
-  --ink-on-accent: #0B081A;
-  --border: rgba(186, 174, 245, 0.14);
-  --border-strong: rgba(186, 174, 245, 0.28);
-  --backdrop: rgba(4, 3, 12, 0.76);
+  --ink-on-accent: #0A0718;
+  --border: rgba(188, 178, 248, 0.14);
+  --border-strong: rgba(188, 178, 248, 0.3);
+  --backdrop: rgba(4, 3, 12, 0.78);
   --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --rgb-surface: 18, 16, 38;
+  --rgb-surface: 17, 15, 36;
   --rgb-accent: 149, 117, 255;
-  --rgb-text: 244, 242, 255;
+  --rgb-cyan: 88, 213, 255;
+  --rgb-text: 245, 243, 255;
 }
 
 * { box-sizing: border-box; }
@@ -46,7 +48,6 @@ html, body {
   transition: background-color 260ms ease, color 260ms ease;
 }
 
-/* App Shell: Spacious Header + Clean Split View */
 #app {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -54,7 +55,7 @@ html, body {
   width: 100%;
 }
 
-/* Calm Minimal Header */
+/* Header */
 #topbar {
   display: flex;
   flex-wrap: wrap;
@@ -84,14 +85,13 @@ html, body {
   color: var(--muted);
 }
 
-/* Simple Borderless Mode Switcher */
 #tabs {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-#tabs button {
+#tabs .tab-btn {
   font: 500 13px/1 var(--sans);
   color: var(--muted);
   background: transparent;
@@ -102,10 +102,10 @@ html, body {
   white-space: nowrap;
   transition: color 160ms ease, border-color 160ms ease, transform 100ms ease;
 }
-#tabs button:hover { color: var(--text); }
-#tabs button:active { transform: translateY(1px); }
-#tabs button:disabled { opacity: 0.4; cursor: not-allowed; }
-#tabs button[aria-pressed="true"] {
+#tabs .tab-btn:hover { color: var(--text); }
+#tabs .tab-btn:active { transform: translateY(1px); }
+#tabs .tab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+#tabs .tab-btn[aria-pressed="true"] {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
@@ -127,11 +127,15 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 100ms ease;
+  transition: border-color 160ms ease, color 160ms ease, transform 100ms ease;
 }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent-bright); }
 .btn-outline:active { transform: translateY(1px); }
 .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-outline[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
 .btn-outline select {
   background: var(--bg-2);
   border: 0;
@@ -139,20 +143,6 @@ html, body {
   font: 500 12.5px/1 var(--sans);
   cursor: pointer;
 }
-.btn-link {
-  background: transparent;
-  border: 0;
-  padding: 8px 4px;
-  font: 500 12.5px/1 var(--sans);
-  color: var(--text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.btn-link:hover { color: var(--accent-bright); }
-.btn-link:active { transform: translateY(1px); }
-.btn-link:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-primary {
   background: var(--accent);
   border: 1px solid var(--accent);
@@ -178,15 +168,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline-offset: 2px;
 }
 
-/* Split Workspace: Calm 3D Stage (left) + Plain-English Explanation Panel (right) */
+/* Main Split Workspace */
 #workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 396px;
+  grid-template-columns: minmax(0, 1fr) 400px;
   min-height: 0;
   height: 100%;
 }
 
-/* 3D Luminous Eclipse Stage */
+/* 3D + 4D Viewport */
 #stageWrap {
   position: relative;
   min-width: 0;
@@ -201,21 +191,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(62% 52% at 50% 54%, var(--glow-core), var(--glow-fade) 72%),
+    radial-gradient(64% 54% at 50% 50%, var(--glow-core), var(--glow-fade) 72%),
     radial-gradient(96% 68% at 50% 108%, var(--glow-fade) 52%, var(--bg) 100%);
 }
 #eclipseRing {
   position: absolute;
   left: 50%;
-  top: 52%;
-  width: 560px;
-  height: 560px;
+  top: 50%;
+  width: 600px;
+  height: 600px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border-top: 2px solid var(--glow-rim);
-  background: radial-gradient(circle at 50% 16%, rgba(var(--rgb-accent), 0.24) 0%, var(--bg) 38%, var(--glow-fade) 72%);
+  background: radial-gradient(circle at 50% 14%, rgba(var(--rgb-accent), 0.28) 0%, var(--bg) 38%, var(--glow-fade) 74%);
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 #c {
@@ -227,8 +217,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   cursor: grab;
   z-index: 1;
 }
+#c.dragging { cursor: grabbing; }
 
-/* Clean Top-Left Search & View Switch + Bottom Floating Story Pill (never crowds nodes) */
+/* Stage Top Bar */
 #stageTop {
   position: absolute;
   top: 16px;
@@ -248,12 +239,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(var(--rgb-surface), 0.78);
+  background: rgba(var(--rgb-surface), 0.8);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 4px 12px;
-  width: 340px;
+  width: 316px;
   max-width: 100%;
 }
 #searchInput {
@@ -267,34 +258,87 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 #searchInput::placeholder { color: var(--muted); }
 
-#viewSwitch {
+#layerPills, #viewControls {
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* Bottom Centered Story Dock */
-#storyDock {
+/* Bottom 4D Time Scrubber + Guided Story Bar */
+#stageBottom {
   position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 20px;
-  display: flex;
-  justify-content: center;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
   pointer-events: none;
   z-index: 4;
 }
+
+#timeRail {
+  pointer-events: auto;
+  width: 720px;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(var(--rgb-surface), 0.84);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+#timeMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#timeLabel {
+  font: 600 12px/1.2 var(--sans);
+  color: var(--cyan);
+  min-width: 170px;
+}
+#timeSlider {
+  width: 180px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+#eraButtons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.era-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: 500 11.5px/1.1 var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+.era-btn:hover { color: var(--text); }
+.era-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 #storyBar {
   pointer-events: auto;
-  width: 660px;
+  width: 720px;
   max-width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   padding: 12px 20px;
-  background: rgba(var(--rgb-surface), 0.88);
+  background: rgba(var(--rgb-surface), 0.9);
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: 16px;
@@ -306,7 +350,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 #txt {
   margin: 0;
-  font: 400 14px/1.45 var(--sans);
+  font: 400 13.5px/1.45 var(--sans);
   color: var(--text);
 }
 #storyNav {
@@ -334,27 +378,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   transform: scale(1.25);
 }
 
-/* Clean Floating Labels (Focused View = 3-5 clean cards, zero clutter) */
+/* Crisp Projected 3D Labels (screen-space collision-solved) */
 .node-pill {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
   text-align: center;
-  transform: translate(-50%, 0);
-  transition: opacity 220ms ease;
+  transition: opacity 200ms ease;
   will-change: transform;
   z-index: 3;
   white-space: nowrap;
 }
 .node-pill strong {
   display: block;
-  font: 600 12.5px/1.2 var(--sans);
+  font: 600 12px/1.2 var(--sans);
   color: var(--text);
   padding: 4px 8px;
   border-radius: 8px;
-  background: rgba(var(--rgb-surface), 0.88);
-  border: 1px solid var(--border);
+  background: rgba(var(--rgb-surface), 0.92);
+  border: 1px solid var(--border-strong);
 }
 .node-pill span {
   display: block;
@@ -363,10 +406,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--muted);
 }
 .node-pill.warn strong { border-color: var(--danger); color: var(--danger); }
-.node-pill.ok strong { border-color: var(--ok); }
-.node-pill.selected strong { border-color: var(--accent); }
+.node-pill.ok strong { border-color: var(--ok); color: var(--ok); }
+.node-pill.selected strong { border-color: var(--cyan); }
+.node-pill.slab {
+  font: 500 12px/1 var(--serif);
+  color: var(--muted);
+}
+.node-pill.slab strong {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--serif);
+  padding: 0;
+}
 
-/* Right Inspector Panel: Friendly, Readable, Zero Sawtooth */
+#hoverTip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(var(--rgb-surface), 0.96);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font: 400 12px/1.35 var(--sans);
+  z-index: 8;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  max-width: 240px;
+}
+
+/* Right Plain-English Inspector */
 #inspector {
   background: var(--bg-2);
   color: var(--text);
@@ -374,12 +445,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   overflow-y: auto;
   min-height: 0;
   z-index: 6;
 }
 
+#summaryTitle {
+  margin: 0;
+  font: 500 24px/1.2 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
 .status-badge {
   display: inline-block;
   align-self: flex-start;
@@ -400,20 +477,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border-color: var(--ok);
   background: transparent;
 }
-
-#summaryTitle {
-  margin: 0;
-  font: 500 24px/1.2 var(--serif);
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
 #summaryLead {
   margin: 0;
   font: 400 14px/1.55 var(--sans);
   color: var(--muted);
 }
 
-/* Clean Frosted Proof Quote Card */
 #proofCard {
   background: var(--surface);
   color: var(--text);
@@ -430,7 +499,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #rq {
   display: block;
   margin: 8px 0 12px;
-  font: 400 16px/1.45 var(--serif);
+  font: 400 15.5px/1.45 var(--serif);
   color: var(--text);
 }
 #rq mark {
@@ -438,7 +507,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--ink-on-accent);
   padding: 0 4px;
   border-radius: 4px;
-  transition: background-size 600ms 150ms ease-out;
+  transition: background-size 600ms 140ms ease-out;
 }
 .js #proofCard.on #rq mark { background-size: 100% 92%; }
 #rm {
@@ -446,7 +515,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--muted);
 }
 
-/* Simple Step-by-Step Chain */
 #stepsSection {
   border-top: 1px solid var(--border);
   padding-top: 16px;
@@ -461,7 +529,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #hopTrace li {
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(var(--rgb-surface), 0.65);
+  background: rgba(var(--rgb-surface), 0.68);
   color: var(--text);
   font: 400 13px/1.4 var(--sans);
   border: 1px solid var(--border);
@@ -507,15 +575,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .tabular { font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1020px) {
+@media (max-width: 1040px) {
   #workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(380px, 1fr) auto;
+    grid-template-rows: minmax(420px, 1fr) auto;
   }
   #inspector {
     border-left: 0;
     border-top: 1px solid var(--border);
-    max-height: 300px;
+    max-height: 290px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -528,13 +596,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     <header id="topbar">
       <div id="brand">
         <h1>DecisionGraph</h1>
-        <span id="tagline">Decisions with proof</span>
+        <span id="tagline">3D rules &amp; 4D decision timeline</span>
       </div>
 
       <nav id="tabs" aria-label="Guided views">
-        <button type="button" data-s="guard">1. Stop Bad Edits</button>
-        <button type="button" data-s="blast">2. See Impact</button>
-        <button type="button" data-s="health">3. Check Health</button>
+        <button type="button" class="tab-btn" data-s="guard">1. Stop Bad Edits</button>
+        <button type="button" class="tab-btn" data-s="blast">2. See Impact</button>
+        <button type="button" class="tab-btn" data-s="health">3. Check Health</button>
       </nav>
 
       <div id="topActions">
@@ -556,26 +624,49 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     </header>
 
     <div id="workspace">
-      <section id="stageWrap" aria-label="Interactive 3D view">
+      <section id="stageWrap" aria-label="Interactive 3D and 4D viewport">
         <div id="cosmos"></div>
         <div id="eclipseRing"></div>
-        <canvas id="c" aria-label="Interactive 3D connection diagram"></canvas>
+        <canvas id="c" aria-label="Interactive 3D and 4D layered graph"></canvas>
+        <div id="hoverTip" role="tooltip"></div>
 
         <div id="stageTop">
           <div id="searchGroup">
-            <input id="searchInput" type="text" placeholder="Jump to a rule or person (e.g. D-014, Redis, Maya)…" />
+            <input id="searchInput" type="text" placeholder="Search rules or systems (D-014, Redis, Maya)…" />
           </div>
-          <div id="viewSwitch">
-            <button id="scopeBtn" type="button" class="btn-outline" title="Switch between focused step nodes and the full team graph">Show Full Graph</button>
-            <button id="playBtn" type="button" class="btn-outline" title="Pause or play guided walkthrough">Pause</button>
+
+          <div id="layerPills" aria-label="Toggle 3D planes">
+            <button type="button" class="btn-outline layer-btn" data-ly="2" aria-pressed="true">People &amp; Proof</button>
+            <button type="button" class="btn-outline layer-btn" data-ly="1" aria-pressed="true">Rules</button>
+            <button type="button" class="btn-outline layer-btn" data-ly="0" aria-pressed="true">Code &amp; Tasks</button>
+          </div>
+
+          <div id="viewControls">
+            <button id="scopeBtn" type="button" class="btn-outline" aria-pressed="false" title="Show every node or focus on active steps">Full Graph</button>
+            <button id="resetCamBtn" type="button" class="btn-outline" title="Reset 3D camera angle">Reset 3D</button>
+            <button id="playBtn" type="button" class="btn-outline" title="Play or pause guided 4D tour">Pause</button>
           </div>
         </div>
 
-        <div id="storyDock">
+        <div id="stageBottom">
+          <div id="timeRail" aria-label="4D Timeline Scrubber">
+            <div id="timeMeta">
+              <button id="timelapseBtn" type="button" class="btn-outline" aria-pressed="false">4D Timelapse</button>
+              <span id="timeLabel" class="tabular">4D Time: Present (Oct 2025)</span>
+              <input id="timeSlider" type="range" min="0" max="3" step="1" value="3" aria-label="Scrub history in 4D time" />
+            </div>
+            <div id="eraButtons">
+              <button type="button" class="era-btn" data-t="0">Jan 25</button>
+              <button type="button" class="era-btn" data-t="1">Aug 25</button>
+              <button type="button" class="era-btn" data-t="2">Sep 25</button>
+              <button type="button" class="era-btn" data-t="3">Live Now</button>
+            </div>
+          </div>
+
           <div id="storyBar">
             <div>
-              <div id="storyStepTag">Step 1</div>
-              <p id="txt">Loading decision graph…</p>
+              <div id="storyStepTag">Step 1 · Drag anywhere to orbit in 3D</div>
+              <p id="txt">Loading 3D layers and 4D history…</p>
             </div>
             <div id="storyNav">
               <button id="prevBtn" type="button" class="btn-outline">Prev</button>
@@ -586,10 +677,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         </div>
       </section>
 
-      <aside id="inspector" aria-label="Plain-English explanation and proof">
+      <aside id="inspector" aria-label="Plain-English summary and receipt proof">
         <h2 id="summaryTitle">DecisionGraph</h2>
         <span id="statusBadge" class="status-badge">Ready</span>
-        <p id="summaryLead">Select a tab above or click any glowing node to see why a rule exists and who it protects.</p>
+        <p id="summaryLead">Drag the canvas to orbit in 3D, scrub time across the 4D bar, or click any glowing crystal to verify its exact receipt.</p>
 
         <div id="proofCard" aria-live="polite">
           <h2 class="section-label">Exact Source Proof (Receipt)</h2>
@@ -628,226 +719,306 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
     const THEMES = {
       cosmos: {
-        "--bg": "#06050E", "--bg-2": "#0C0A1B", "--surface": "#121026", "--surface-2": "#1A1635",
-        "--accent": "#9575FF", "--accent-bright": "#C3B1FF",
-        "--glow-core": "rgba(149, 117, 255, 0.42)", "--glow-rim": "rgba(212, 198, 255, 0.85)", "--glow-fade": "rgba(14, 11, 34, 0)",
-        "--text": "#F4F2FF", "--muted": "#9D98C0", "--danger": "#FF6B81", "--ok": "#4ADE9B", "--gold": "#F8D06B", "--ink-on-accent": "#0B081A",
-        "--border": "rgba(186, 174, 245, 0.14)", "--border-strong": "rgba(186, 174, 245, 0.28)",
-        "--backdrop": "rgba(4, 3, 12, 0.76)", "--rgb-surface": "18, 16, 38", "--rgb-accent": "149, 117, 255", "--rgb-text": "244, 242, 255"
+        "--bg": "#05040C", "--bg-2": "#0B0918", "--surface": "#110F24", "--surface-2": "#191534",
+        "--accent": "#9575FF", "--accent-bright": "#C6B5FF", "--cyan": "#58D5FF",
+        "--glow-core": "rgba(149, 117, 255, 0.42)", "--glow-rim": "rgba(218, 206, 255, 0.88)", "--glow-fade": "rgba(12, 10, 28, 0)",
+        "--text": "#F5F3FF", "--muted": "#A09AC4", "--danger": "#FF6B81", "--ok": "#4ADE9B", "--gold": "#F8D06B", "--ink-on-accent": "#0A0718",
+        "--border": "rgba(188, 178, 248, 0.14)", "--border-strong": "rgba(188, 178, 248, 0.3)",
+        "--backdrop": "rgba(4, 3, 12, 0.78)", "--rgb-surface": "17, 15, 36", "--rgb-accent": "149, 117, 255", "--rgb-cyan": "88, 213, 255", "--rgb-text": "245, 243, 255"
       },
       sapphire: {
-        "--bg": "#060913", "--bg-2": "#0B1122", "--surface": "#101830", "--surface-2": "#172242",
-        "--accent": "#66A3FF", "--accent-bright": "#A6C9FF",
-        "--glow-core": "rgba(102, 163, 255, 0.36)", "--glow-rim": "rgba(178, 212, 255, 0.78)", "--glow-fade": "rgba(10, 16, 36, 0)",
-        "--text": "#F2F6FF", "--muted": "#93A3C6", "--danger": "#FF6E63", "--ok": "#4FD49A", "--gold": "#F6CA59", "--ink-on-accent": "#081020",
-        "--border": "rgba(160, 186, 238, 0.14)", "--border-strong": "rgba(160, 186, 238, 0.28)",
-        "--backdrop": "rgba(3, 6, 14, 0.76)", "--rgb-surface": "16, 24, 48", "--rgb-accent": "102, 163, 255", "--rgb-text": "242, 246, 255"
+        "--bg": "#050812", "--bg-2": "#0A1021", "--surface": "#0F172F", "--surface-2": "#162141",
+        "--accent": "#66A3FF", "--accent-bright": "#A8CCFF", "--cyan": "#5CE1E6",
+        "--glow-core": "rgba(102, 163, 255, 0.38)", "--glow-rim": "rgba(182, 214, 255, 0.82)", "--glow-fade": "rgba(9, 15, 34, 0)",
+        "--text": "#F2F6FF", "--muted": "#93A3C6", "--danger": "#FF6E63", "--ok": "#4FD49A", "--gold": "#F6CA59", "--ink-on-accent": "#071020",
+        "--border": "rgba(160, 186, 238, 0.14)", "--border-strong": "rgba(160, 186, 238, 0.3)",
+        "--backdrop": "rgba(3, 6, 14, 0.78)", "--rgb-surface": "15, 23, 47", "--rgb-accent": "102, 163, 255", "--rgb-cyan": "92, 225, 230", "--rgb-text": "242, 246, 255"
       },
       amber: {
-        "--bg": "#0B0812", "--bg-2": "#130E1E", "--surface": "#1A1429", "--surface-2": "#241C38",
-        "--accent": "#F0A846", "--accent-bright": "#F9CA7C",
-        "--glow-core": "rgba(240, 168, 70, 0.34)", "--glow-rim": "rgba(250, 206, 134, 0.76)", "--glow-fade": "rgba(20, 14, 32, 0)",
-        "--text": "#F8F4FF", "--muted": "#AD9FC4", "--danger": "#FF6C84", "--ok": "#58D69E", "--gold": "#F0A846", "--ink-on-accent": "#130D06",
-        "--border": "rgba(220, 206, 242, 0.14)", "--border-strong": "rgba(220, 206, 242, 0.28)",
-        "--backdrop": "rgba(7, 5, 13, 0.76)", "--rgb-surface": "26, 20, 41", "--rgb-accent": "240, 168, 70", "--rgb-text": "248, 244, 255"
+        "--bg": "#0A0711", "--bg-2": "#120D1D", "--surface": "#191328", "--surface-2": "#241B38",
+        "--accent": "#F0A846", "--accent-bright": "#FAD084", "--cyan": "#72E2C6",
+        "--glow-core": "rgba(240, 168, 70, 0.34)", "--glow-rim": "rgba(250, 206, 134, 0.78)", "--glow-fade": "rgba(18, 13, 29, 0)",
+        "--text": "#F8F4FF", "--muted": "#AE9FC4", "--danger": "#FF6C84", "--ok": "#58D69E", "--gold": "#F0A846", "--ink-on-accent": "#130D06",
+        "--border": "rgba(220, 206, 242, 0.14)", "--border-strong": "rgba(220, 206, 242, 0.3)",
+        "--backdrop": "rgba(7, 5, 13, 0.78)", "--rgb-surface": "25, 19, 40", "--rgb-accent": "240, 168, 70", "--rgb-cyan": "114, 226, 198", "--rgb-text": "248, 244, 255"
       },
       ivory: {
-        "--bg": "#F4F2EC", "--bg-2": "#ECE8DF", "--surface": "#FFFFFF", "--surface-2": "#E5E0D5",
-        "--accent": "#3B4CE2", "--accent-bright": "#5566F6",
+        "--bg": "#F4F2EC", "--bg-2": "#EAE5DC", "--surface": "#FFFFFF", "--surface-2": "#E4DFD4",
+        "--accent": "#3B4CE2", "--accent-bright": "#5566F6", "--cyan": "#0E85A8",
         "--glow-core": "rgba(59, 76, 226, 0.14)", "--glow-rim": "rgba(59, 76, 226, 0.42)", "--glow-fade": "rgba(244, 242, 236, 0)",
         "--text": "#1C1B22", "--muted": "#5E5B69", "--danger": "#C8322B", "--ok": "#1B7A4B", "--gold": "#F5D95B", "--ink-on-accent": "#FFFFFF",
         "--border": "rgba(28, 27, 34, 0.12)", "--border-strong": "rgba(28, 27, 34, 0.24)",
-        "--backdrop": "rgba(28, 27, 34, 0.32)", "--rgb-surface": "255, 255, 255", "--rgb-accent": "59, 76, 226", "--rgb-text": "28, 27, 34"
+        "--backdrop": "rgba(28, 27, 34, 0.32)", "--rgb-surface": "255, 255, 255", "--rgb-accent": "59, 76, 226", "--rgb-cyan": "14, 133, 168", "--rgb-text": "28, 27, 34"
       }
+    };
+
+    // 3 Vertical 3D Spatial Planes: Bottom (Code & Tasks), Middle (Rules), Top (People & Proof)
+    const LAYERS = [
+      { ly: 0, name: "Layer 1: Code, Systems & Tasks", y: -3.2 },
+      { ly: 1, name: "Layer 2: Engineering Rules", y: 0.0 },
+      { ly: 2, name: "Layer 3: Owners & Proof", y: 3.2 }
+    ];
+
+    // 4D Time Axis Eras (controls which nodes exist, which are superseded, and live health)
+    const TIME_ERAS = [
+      { id: 0, label: "4D Time: Jan 2025 (Foundation)", score: 100, status: "healthy", cutoff: "2025-03-01", desc: "Initial foundation: clean baseline rules (D-001, D-003, D-005) with 100% receipt coverage." },
+      { id: 1, label: "4D Time: Aug 2025 (Guardrails)", score: 85, status: "watch", cutoff: "2025-09-01", desc: "After PR-142 outage, Maya adds D-014 (No Redis in Auth); D-012 replaces D-003 cleanly." },
+      { id: 2, label: "4D Time: Sep 2025 (Drift)", score: 70, status: "warning", cutoff: "2025-10-05", desc: "Two teams add conflicting retry rules (D-016 vs D-017) on Checkout; D-011 lacks proof." },
+      { id: 3, label: "4D Time: Live Now (Oct 2025)", score: 55, status: "critical", cutoff: "2099-01-01", desc: "Task T-19 still relies on old closed D-003, dropping Health to 55/100 until resolved." }
+    ];
+
+    // Fixed spatial coordinates across X and Z on the 3D planes
+    const COORDS = {
+      "Maya": [-4.6, -1.2], "Alex": [4.4, -1.4], "Sam": [1.8, 1.8], "Jo": [-2.0, 2.2], "Priya": [0.2, -2.0],
+      "EV-D-014": [-4.8, 1.6], "EV-D-018": [-2.4, 0.2], "EV-D-021": [2.8, 2.2], "EV-D-009": [3.8, -0.4],
+      "EV-D-012": [-0.8, 1.8], "EV-D-016": [0.2, -0.2], "EV-D-017": [1.6, -1.6], "EV-D-003": [-3.6, -2.2],
+      "D-014": [-4.6, 0.5], "D-018": [-2.4, -1.2], "D-021": [2.4, 2.1], "D-009": [3.4, -0.5],
+      "D-016": [-0.4, 0.2], "D-017": [1.2, -1.2], "D-011": [-1.2, 2.2], "D-012": [-2.8, 2.0],
+      "D-003": [-4.4, -2.1], "D-001": [0.4, -2.4], "D-005": [4.8, 1.2],
+      "src/tidewater/auth/session_store.py": [-5.2, 1.2],
+      "src/tidewater/checkout/order_status.py": [0.2, 1.6],
+      "src/tidewater/gateway/rate_limiter.py": [2.6, -2.0],
+      "src/tidewater/catalog/read_through_cache.py": [4.6, 2.2],
+      "auth-sessions": [-3.8, -0.6], "checkout": [0.4, -0.2], "catalog": [3.2, 1.4],
+      "api-gateway": [2.8, -0.6], "inventory": [-1.6, -2.2],
+      "T-19": [-4.2, -1.8], "T-31": [2.2, 0.8], "T-32": [4.2, 1.0], "T-35": [5.2, -1.2]
+    };
+
+    const NODE_ERA = {
+      "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0,
+      "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1,
+      "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2,
+      "T-19": 3
     };
 
     const STORIES = {
       guard: [
         {
-          stepLabel: "1. AI plans an edit",
+          stepLabel: "Step 1 of 2 · Guard intercepts bad AI edit",
+          era: 3,
           badge: ["Stopped Automatically", "danger"],
           title: "No Redis in Login Sessions",
-          lead: "An AI coding agent tries to cache user sessions in Redis. DecisionGraph checks session_store.py and catches Rule D-014 before any bad code lands.",
+          lead: "An AI coding agent tries to cache login sessions in Redis. DecisionGraph traces session_store.py up through 3D layers and blocks it via Rule D-014.",
           cmd: "dg guard --diff redis_session.diff",
           rc: "D-014",
-          nodes: [
-            { id: "src/tidewater/auth/session_store.py", title: "session_store.py", sub: "Code file being edited", role: "file" },
-            { id: "auth-sessions", title: "Auth Sessions", sub: "Protected system", role: "comp" },
-            { id: "D-014", title: "Rule D-014", sub: "Forbids Redis sessions", role: "danger" },
-            { id: "EV-D-014", title: "PR-142 Receipt", sub: "Maya's outage proof", role: "proof" }
+          focus: ["src/tidewater/auth/session_store.py", "auth-sessions", "D-014", "EV-D-014", "Maya"],
+          focusEdges: [
+            ["src/tidewater/auth/session_store.py", "auth-sessions"],
+            ["D-014", "auth-sessions"],
+            ["D-014", "EV-D-014"],
+            ["Maya", "auth-sessions"]
           ],
-          edges: [
-            ["src/tidewater/auth/session_store.py", "auth-sessions", false],
-            ["auth-sessions", "D-014", true],
-            ["D-014", "EV-D-014", false]
-          ],
+          red: ["D-014"],
+          cam: [0.58, 0.36, 17.5],
           steps: [
-            "1. File edited: session_store.py belongs to Auth Sessions.",
-            "2. Active Rule D-014 explicitly forbids 'redis' here.",
-            "3. Blocked with exact quote proof from Maya in PR-142."
+            "Layer 1 (Bottom): Agent touches session_store.py inside Auth Sessions.",
+            "Layer 2 (Middle): Active Rule D-014 explicitly forbids 'redis' here.",
+            "Layer 3 (Top): Guard cites Maya's verbatim outage quote in PR-142."
           ],
-          caption: "Agent tries to add Redis to login sessions. Rule D-014 blocks the change immediately and cites Maya's outage note."
+          caption: "Watch energy flow vertically across all 3 layers: File -> Rule D-014 -> Maya's PR-142 receipt."
         },
         {
-          stepLabel: "2. Safe alternative offered",
+          stepLabel: "Step 2 of 2 · Approved safe alternative",
+          era: 3,
           badge: ["Safe Path Ready", "ok"],
-          title: "Use In-Process Memory Instead",
-          lead: "DecisionGraph doesn't just say no. It points the AI straight to D-018 (approved LRU cache) and notes that Redis IS allowed over in Catalog (D-021).",
+          title: "Use In-Memory LRU Cache Instead",
+          lead: "Instead of leaving the agent stuck, DecisionGraph highlights D-018 (approved in-process LRU) for Auth and D-021 where Redis IS allowed on Catalog.",
           cmd: "dg brief src/tidewater/auth/session_store.py",
           rc: "D-018",
-          nodes: [
-            { id: "auth-sessions", title: "Auth Sessions", sub: "Needs low-latency auth", role: "comp" },
-            { id: "D-018", title: "Rule D-018 (Safe)", sub: "Approved in-memory LRU", role: "ok" },
-            { id: "EV-D-018", title: "ADR-018 Proof", sub: "Verified safe pattern", role: "proof" },
-            { id: "D-021", title: "Rule D-021 (Catalog)", sub: "Redis allowed here", role: "rule" }
+          focus: ["auth-sessions", "D-018", "EV-D-018", "D-021", "catalog"],
+          focusEdges: [
+            ["D-018", "auth-sessions"],
+            ["D-018", "EV-D-018"],
+            ["D-021", "catalog"]
           ],
-          edges: [
-            ["auth-sessions", "D-018", false],
-            ["D-018", "EV-D-018", false]
-          ],
+          red: [],
+          cam: [-0.42, 0.34, 18.0],
           steps: [
-            "1. Alternative rule D-018 approves bounded in-memory LRU cache.",
-            "2. Meanwhile D-021 shows Redis IS safe on product Catalog.",
-            "3. Agent gets the exact answer without guessing."
+            "Safe option D-018 (LRU cache) unlocks Auth Sessions cleanly.",
+            "Meanwhile D-021 explicitly permits Redis on Catalog.",
+            "The AI receives exact guidance backed by ADR receipts."
           ],
-          caption: "Instead of leaving the agent stuck, DecisionGraph recommends approved rule D-018 (in-memory LRU cache)."
+          caption: "D-018 gives the safe alternative on Auth while D-021 clarifies where Redis IS permitted."
         }
       ],
       blast: [
         {
-          stepLabel: "1. Changing one rule",
+          stepLabel: "Step 1 of 2 · Ripple blast across 4 hops",
+          era: 3,
           badge: ["4 Hops Traced", "accent"],
           title: "What Breaks If We Change Rate Limits?",
-          lead: "Before replacing D-009 (Token-bucket rate limiting), DecisionGraph traces every connected system, task, and teammate automatically.",
+          lead: "Before superseding Rule D-009 (Token-bucket rate limiting), trace every downstream system, task, and human owner in 3D space.",
           cmd: "dg blast D-009",
           rc: "D-009",
-          nodes: [
-            { id: "D-009", title: "Rule D-009", sub: "Token-bucket rate limit", role: "rule" },
-            { id: "api-gateway", title: "API Gateway", sub: "Owned by Sam", role: "comp" },
-            { id: "T-31", title: "Task T-31", sub: "Gateway spike", role: "task" },
-            { id: "T-32", title: "Task T-32", sub: "Checkout load test", role: "task" },
-            { id: "T-35", title: "Launch T-35 (Alex)", sub: "Promo launch blocked", role: "danger" }
+          focus: ["D-009", "api-gateway", "Sam", "T-31", "T-32", "T-35", "Alex"],
+          focusEdges: [
+            ["D-009", "api-gateway"],
+            ["Sam", "api-gateway"],
+            ["T-31", "D-009"],
+            ["T-31", "T-32"],
+            ["T-32", "T-35"],
+            ["T-35", "Alex"]
           ],
-          edges: [
-            ["D-009", "api-gateway", false],
-            ["D-009", "T-31", false],
-            ["T-31", "T-32", false],
-            ["T-32", "T-35", true]
-          ],
+          red: ["T-35"],
+          cam: [0.85, 0.38, 18.2],
           steps: [
-            "1. Rule D-009 governs the API Gateway (owned by Sam).",
-            "2. Gateway task T-31 depends directly on this limit rule.",
-            "3. T-31 blocks load test T-32, which blocks Alex's Promo Launch (T-35)."
+            "Hop 1: Rule D-009 governs API Gateway (owned by Sam).",
+            "Hop 2 & 3: Task T-31 depends on D-009 and blocks Load Test T-32.",
+            "Hop 4: T-32 blocks Alex's Promo Launch (T-35)."
           ],
-          caption: "Changing D-009 ripples across 4 steps: Gateway -> T-31 -> T-32 -> Alex's Promo Launch T-35."
+          caption: "Follow the bright 4-hop chain: D-009 -> T-31 -> T-32 -> Alex's Promo Launch T-35."
         },
         {
-          stepLabel: "2. Owners notified cleanly",
-          badge: ["Owners: Alex & Sam", "accent"],
-          title: "Zero Surprise Launches",
-          lead: "In 1 second, both owners (Sam and Alex) and the exact blocking chain are surfaced, so nothing silently breaks in production.",
+          stepLabel: "Step 2 of 2 · Owners surfaced automatically",
+          era: 1,
+          badge: ["Owners: Sam & Alex", "accent"],
+          title: "Look Back in 4D Time (Aug vs Live)",
+          lead: "When D-009 was authored in August, downstream tasks T-31..T-35 hadn't piled onto it yet. Scrub 4D time to watch that dependency chain grow.",
           cmd: "dg blast D-009 --json",
           rc: "D-009",
-          nodes: [
-            { id: "Sam", title: "Sam", sub: "Owns API Gateway", role: "person" },
-            { id: "D-009", title: "Rule D-009", sub: "Rate limit rule", role: "rule" },
-            { id: "T-32", title: "Load Test T-32", sub: "Must pass before launch", role: "task" },
-            { id: "Alex", title: "Alex", sub: "Owns Launch T-35", role: "danger" }
+          focus: ["Sam", "D-009", "EV-D-009", "api-gateway"],
+          focusEdges: [
+            ["Sam", "D-009"],
+            ["D-009", "EV-D-009"],
+            ["D-009", "api-gateway"]
           ],
-          edges: [
-            ["Sam", "D-009", false],
-            ["D-009", "T-32", false],
-            ["T-32", "Alex", true]
-          ],
+          red: [],
+          cam: [1.18, 0.32, 17.0],
           steps: [
-            "1. Affected owners found automatically: Sam and Alex.",
-            "2. 3 downstream engineering tasks depend on this decision.",
-            "3. Safe review can happen before replacing D-009."
+            "Aug 2025: D-009 lands on API Gateway with zero launch blockers.",
+            "Sep-Oct 2025: 3 downstream tasks attach across Layer 1.",
+            "Click 'Live Now' or 'Sep 25' below to compare the blast wave in 4D!"
           ],
-          caption: "Every downstream owner (Sam and Alex) is identified automatically before a single line is rewritten."
+          caption: "Switch between 'Aug 25' and 'Live Now' on the 4D timeline to see how blast radius grows over time."
         }
       ],
       health: [
         {
-          stepLabel: "1. Contradicting rules spotted",
-          badge: ["Health Score: 55/100", "danger"],
+          stepLabel: "Step 1 of 2 · Contradicting active rules",
+          era: 2,
+          badge: ["Health Drops to 70 -> 55", "danger"],
           title: "Two Rules Fight Over Checkout Retries",
-          lead: "Checkout currently has two active rules saying opposite things: D-016 limits retries, while D-017 asks for endless backoff.",
+          lead: "Checkout has two active rules saying opposite things: D-016 caps payment retries, while D-017 pushes aggressive backoff.",
           cmd: "dg health",
           rc: "D-016",
-          nodes: [
-            { id: "D-016", title: "Rule D-016", sub: "Max 2 payment retries", role: "danger" },
-            { id: "checkout", title: "Checkout", sub: "Conflicted component", role: "comp" },
-            { id: "D-017", title: "Rule D-017", sub: "Aggressive backoff retries", role: "danger" }
+          focus: ["D-016", "D-017", "checkout", "D-011"],
+          focusEdges: [
+            ["D-017", "D-016"],
+            ["D-016", "checkout"],
+            ["D-017", "checkout"]
           ],
-          edges: [
-            ["D-016", "checkout", true],
-            ["D-017", "checkout", true],
-            ["D-016", "D-017", true]
-          ],
+          red: ["D-016", "D-017", "D-011"],
+          cam: [0.35, 0.34, 17.0],
           steps: [
-            "1. Both D-016 and D-017 are marked active on Checkout.",
-            "2. A direct CONFLICTS_WITH link deducts 20 health points.",
-            "3. Resolving or superseding one restores clarity."
+            "Both D-016 and D-017 are active on Checkout (-20 points).",
+            "Rule D-011 has zero written proof receipts attached (-10 points).",
+            "Red dashed conflict arc connects the two opposing rules."
           ],
-          caption: "Health score is 55/100 because Checkout has two active rules (D-016 and D-017) directly contradicting each other."
+          caption: "Notice the pulsing red conflict beam snapping between D-016 and D-017 over Checkout."
         },
         {
-          stepLabel: "2. Unproven rule & stale work",
-          badge: ["Needs Proof", "danger"],
-          title: "Spot Missing Receipts & Old Tasks",
-          lead: "DecisionGraph catches D-011 because it has zero written proof, and warns that task T-19 still points to an outdated rule (D-003).",
+          stepLabel: "Step 2 of 2 · Outdated dependency caught",
+          era: 3,
+          badge: ["Health Score: 55/100", "danger"],
+          title: "Old Rules Dim, Stale Tasks Highlight",
+          lead: "D-012 already superseded legacy D-003 (note D-003 dimmed into a ghost octahedron!), yet task T-19 still points to closed D-003 (-15 points).",
           cmd: "dg health --json",
-          rc: "D-011",
-          nodes: [
-            { id: "D-011", title: "Rule D-011", sub: "Missing proof quote (-10)", role: "danger" },
-            { id: "D-012", title: "Rule D-012", sub: "Current active rule", role: "ok" },
-            { id: "D-003", title: "Rule D-003 (Old)", sub: "Replaced by D-012", role: "rule" },
-            { id: "T-19", title: "Task T-19 (Stale)", sub: "Still relies on old D-003", role: "danger" }
+          rc: "D-012",
+          focus: ["D-012", "D-003", "T-19", "EV-D-012"],
+          focusEdges: [
+            ["D-012", "D-003"],
+            ["D-012", "EV-D-012"],
+            ["T-19", "D-003"]
           ],
-          edges: [
-            ["D-012", "D-003", false],
-            ["T-19", "D-003", true]
-          ],
+          red: ["T-19"],
+          cam: [-0.45, 0.38, 17.2],
           steps: [
-            "1. Unproven rule D-011 has 0 receipts (-10 points).",
-            "2. Stale task T-19 still relies on replaced rule D-003 (-15 points).",
-            "3. Total audit: 100 - 20 - 15 - 10 = 55 / 100."
+            "D-012 cleanly replaced D-003 (ghost crystal shows superseded history).",
+            "Stale task T-19 still depends on closed D-003 (-15 points).",
+            "Total Live Health: 100 - 20 conflict - 15 stale - 10 unproven = 55."
           ],
-          caption: "Total score 55/100: 1 conflict (-20), 1 stale task T-19 (-15), and 1 unproven rule D-011 (-10)."
+          caption: "Superseded rule D-003 dims to a ghost crystal while stale task T-19 glows red for review."
         }
       ]
+    };
+
+    // 3D Geometry Builders
+    function makeOcta(r) {
+      return {
+        v: [[0,r,0],[r,0,0],[0,0,r],[-r,0,0],[0,0,-r],[0,-r,0]],
+        f: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]]
+      };
+    }
+    function makeBox(w, h, d) {
+      const hw = w / 2, hh = h / 2, hd = d / 2;
+      return {
+        v: [[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]],
+        f: [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]]
+      };
+    }
+    function makeTetra(r) {
+      const a = r * 0.94, b = -r * 0.33;
+      return {
+        v: [[0,r,0],[0,b,a],[a*0.866,b,-a*0.5],[-a*0.866,b,-a*0.5]],
+        f: [[0,1,2],[0,2,3],[0,3,1],[1,3,2]]
+      };
+    }
+    const SHAPES = {
+      rule: makeOcta(0.46),
+      ghost: makeOcta(0.38),
+      person: makeOcta(0.38),
+      comp: makeBox(0.68, 0.34, 0.68),
+      file: makeBox(0.38, 0.42, 0.24),
+      proof: makeBox(0.84, 0.08, 0.56),
+      task: makeTetra(0.44)
     };
 
     const stageWrap = $("#stageWrap");
     const canvas = $("#c");
     const ctx = canvas.getContext("2d");
+    const hoverTip = $("#hoverTip");
 
     let liveGraph = null;
     let liveHealth = { score: 55, status: "critical", unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
+    const nodes = {};
+    const nodeList = [];
+    const allEdges = [];
     const receiptsByNode = {};
+    const layerVis = [true, true, true];
+    const shockwaves = [];
+
     let theme = {};
-    let sc = "guard", ix = 0, playing = !RM, timerId = 0, fullMode = false, selectedNodeId = null;
-    let visibleNodes = [], visibleEdges = [], labelEls = [];
+    let sc = "guard", ix = 0, era = 3, playing = !RM, timelapse = false, fullGraph = false, selectedId = null, hoveredId = null;
+    let storyTimer = 0, timeTimer = 0;
+    let yaw = 0.58, pitch = 0.36, dist = 17.5, tyaw = 0.58, tpitch = 0.36, tdist = 17.5;
+    let dragging = false, dragMoved = false, lastPt = [0, 0], mouseX = -999, mouseY = -999;
     let stageW = 800, stageH = 600;
-    let parallaxX = 0, parallaxY = 0, targetPX = 0, targetPY = 0;
+
+    // Subtle 3D starfield / cosmic depth particles
+    const stars = Array.from({ length: 58 }, (_, i) => ({
+      x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 18 - 9,
+      y: (Math.cos(i * 78.233) * 19341.123 % 1) * 10 - 5,
+      z: (Math.sin(i * 39.425) * 91823.7 % 1) * 16 - 8,
+      r: 0.9 + (i % 3) * 0.55,
+      sp: 0.5 + (i % 5) * 0.18
+    }));
 
     function readTheme() {
       const s = getComputedStyle(document.documentElement);
       const v = k => s.getPropertyValue(k).trim();
       theme = {
         bg: v("--bg"), surface: v("--surface"), surface2: v("--surface-2"),
-        accent: v("--accent"), accentBright: v("--accent-bright"),
+        accent: v("--accent"), accentBright: v("--accent-bright"), cyan: v("--cyan"),
         text: v("--text"), muted: v("--muted"), danger: v("--danger"), ok: v("--ok"), gold: v("--gold"),
-        rgbSurface: v("--rgb-surface"), rgbAccent: v("--rgb-accent")
+        rgbSurface: v("--rgb-surface"), rgbAccent: v("--rgb-accent"), rgbCyan: v("--rgb-cyan"), rgbText: v("--rgb-text")
       };
     }
     readTheme();
 
     function resize() {
       const r = stageWrap.getBoundingClientRect();
-      stageW = Math.max(240, r.width);
-      stageH = Math.max(240, r.height);
+      stageW = Math.max(260, r.width);
+      stageH = Math.max(260, r.height);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.floor(stageW * dpr);
       canvas.height = Math.floor(stageH * dpr);
@@ -860,68 +1031,99 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function clearPills() {
-      labelEls.forEach(el => el.remove());
-      labelEls = [];
+    function project(x, y, z, ey, ep) {
+      const cy = Math.cos(ey), sy = Math.sin(ey), cp = Math.cos(ep), sp = Math.sin(ep);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const fov = 780;
+      const depth = dist * 46 + z2 * 46;
+      const s = fov / Math.max(180, depth);
+      return { sx: stageW / 2 + x1 * 46 * s, sy: stageH / 2 - y2 * 46 * s, z: z2, s };
     }
 
-    function layoutActiveScene() {
-      clearPills();
-      const st = STORIES[sc][ix];
-      const cx = stageW * 0.5;
-      const cy = stageH * 0.46;
+    function mixHex(c1, c2, t) {
+      const h = c => c.startsWith("#") ? [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)] : [149,117,255];
+      const a = h(c1), b = h(c2);
+      return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+    }
 
-      if (!fullMode) {
-        const list = st.nodes;
-        const count = list.length;
-        const spreadX = Math.min(stageW * 0.72, Math.max(360, count * 155));
-        visibleNodes = list.map((item, idx) => {
-          const t = count === 1 ? 0.5 : idx / (count - 1);
-          const x = cx - spreadX / 2 + t * spreadX;
-          const arcY = cy + Math.sin(t * Math.PI) * -44 + (idx % 2 === 0 ? -12 : 18);
-          const el = document.createElement("div");
-          el.className = `node-pill${item.role === "danger" ? " warn" : item.role === "ok" ? " ok" : ""}${selectedNodeId === item.id ? " selected" : ""}`;
-          el.innerHTML = `<strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.sub)}</span>`;
-          stageWrap.appendChild(el);
-          labelEls.push(el);
-          return { ...item, baseX: x, baseY: arcY, x, y: arcY, r: item.id === selectedNodeId ? 24 : 20, el };
-        });
-        visibleEdges = st.edges.map(([a, b, warn], idx) => ({ a, b, warn, phase: idx * 0.28 }));
-      } else if (liveGraph) {
-        const all = [
-          ...liveGraph.decisions.map(d => ({
-            id: d.id, title: d.id, sub: d.label.slice(0, 26),
-            role: !d.receipts?.length ? "danger" : d.status === "superseded" ? "muted" : "rule"
-          })),
-          ...liveGraph.components.map(c => ({ id: c.id, title: c.label, sub: "System", role: "comp" })),
-          ...liveGraph.people.map(p => ({ id: p.id, title: p.label, sub: "Owner", role: "person" })),
-          ...liveGraph.tasks.map(t => ({ id: t.id, title: t.id, sub: t.label.slice(0, 22), role: "task" }))
-        ];
-        const rx = Math.min(stageW * 0.38, 300);
-        const ry = Math.min(stageH * 0.30, 175);
-        visibleNodes = all.map((item, idx) => {
-          const ang = (idx / all.length) * Math.PI * 2 - Math.PI / 2;
-          const x = cx + Math.cos(ang) * rx;
-          const y = cy + Math.sin(ang) * ry;
-          const el = document.createElement("div");
-          el.className = `node-pill${item.role === "danger" ? " warn" : ""}${selectedNodeId === item.id ? " selected" : ""}`;
-          el.innerHTML = `<strong>${escapeHtml(item.title)}</strong>`;
-          stageWrap.appendChild(el);
-          labelEls.push(el);
-          return { ...item, baseX: x, baseY: y, x, y, r: 12, el };
-        });
-        const idSet = new Set(visibleNodes.map(n => n.id));
-        visibleEdges = liveGraph.edges
-          .filter(e => idSet.has(e.src) && idSet.has(e.dst))
-          .map((e, idx) => ({ a: e.src, b: e.dst, warn: e.rel === "CONFLICTS_WITH", phase: (idx % 5) * 0.2 }));
+    function draw3DShape(n, cx, cy, scFactor, rot, ey, ep, fillBase, strokeCol, alpha, isWire, glow) {
+      const sh = SHAPES[n.shape] || SHAPES.rule;
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      const pts = sh.v.map(([vx, vy, vz]) => {
+        const rx = vx * cs - vz * sn, rz = vx * sn + vz * cs;
+        const cyv = Math.cos(ey), syv = Math.sin(ey), cpv = Math.cos(ep), spv = Math.sin(ep);
+        const x1 = rx * cyv - rz * syv, z1 = rx * syv + rz * cyv;
+        const y2 = vy * cpv - z1 * spv, z2 = vy * spv + z1 * cpv;
+        return { x: cx + x1 * 48 * scFactor, y: cy - y2 * 48 * scFactor, vx: rx, vy, vz: rz, z: z2 };
+      });
+      const faces = sh.f.map(idx => {
+        const p = idx.map(k => pts[k]);
+        const ax = p[1].vx - p[0].vx, ay = p[1].vy - p[0].vy, az = p[1].vz - p[0].vz;
+        const bx = p[2].vx - p[0].vx, by = p[2].vy - p[0].vy, bz = p[2].vz - p[0].vz;
+        const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const light = Math.max(0.1, Math.min(1, ((nx/len)*-0.42 + (ny/len)*0.82 + (nz/len)*0.38) * 0.5 + 0.52));
+        return { p, light, z: idx.reduce((s, k) => s + pts[k].z, 0) / idx.length };
+      }).sort((a, b) => b.z - a.z);
+
+      ctx.save();
+      if (glow) {
+        ctx.globalAlpha = alpha * 0.24;
+        ctx.fillStyle = strokeCol;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24 * scFactor, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.globalAlpha = isWire ? alpha * 0.55 : alpha;
+      for (const f of faces) {
+        ctx.beginPath();
+        f.p.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+        ctx.closePath();
+        if (!isWire) {
+          ctx.fillStyle = mixHex(theme.surface, fillBase, 0.28 + f.light * 0.72);
+          ctx.fill();
+        }
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = isWire ? 1.1 : (glow ? 1.65 : 1.0);
+        if (isWire) ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
     }
 
-    function updateInspector(rcKey, badgeInfo, title, lead, steps, cmdText) {
-      const badge = $("#statusBadge");
-      badge.textContent = badgeInfo[0];
-      badge.className = `status-badge${badgeInfo[1] === "danger" ? " danger" : badgeInfo[1] === "ok" ? " ok" : ""}`;
+    function createNode(id, short, full, ly, shape, idxHint, birthEra) {
+      const p = COORDS[id] || [((idxHint % 5) - 2) * 2.1, ((Math.floor(idxHint / 5) % 3) - 1) * 1.6];
+      const lb = document.createElement("div");
+      lb.className = "node-pill";
+      lb.innerHTML = `<strong>${escapeHtml(short)}</strong><span>${escapeHtml(full)}</span>`;
+      stageWrap.appendChild(lb);
+      const node = {
+        id, short, full, ly, shape, idx: nodeList.length,
+        birthEra: birthEra ?? 1,
+        x: p[0], y: LAYERS[ly].y, z: p[1],
+        scaleFactor: 1, op: 1, sx: 0, sy: 0, zProj: 0, s: 1, lb
+      };
+      nodes[id] = node;
+      nodeList.push(node);
+    }
+
+    const slabLabels = LAYERS.map(L => {
+      const d = document.createElement("div");
+      d.className = "node-pill slab";
+      d.innerHTML = `<strong>${escapeHtml(L.name)}</strong>`;
+      stageWrap.appendChild(d);
+      return { ...L, el: d };
+    });
+
+    function showReceipt(rcKey, badgeInfo, title, lead, steps, cmdText) {
       $("#summaryTitle").textContent = title;
+      const b = $("#statusBadge");
+      b.textContent = badgeInfo[0];
+      b.className = `status-badge${badgeInfo[1] === "danger" ? " danger" : badgeInfo[1] === "ok" ? " ok" : ""}`;
       $("#summaryLead").textContent = lead;
 
       const card = $("#proofCard");
@@ -929,8 +1131,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       if (r && r.quote && r.sourceText) {
         const idx = r.sourceText.indexOf(r.quote);
         if (idx >= 0) {
-          const pre = escapeHtml(r.sourceText.slice(Math.max(0, idx - 48), idx));
-          const post = escapeHtml(r.sourceText.slice(idx + r.quote.length, idx + r.quote.length + 48));
+          const pre = escapeHtml(r.sourceText.slice(Math.max(0, idx - 46), idx));
+          const post = escapeHtml(r.sourceText.slice(idx + r.quote.length, idx + r.quote.length + 46));
           $("#rq").innerHTML = `${pre}<mark>${escapeHtml(r.quote)}</mark>${post}`;
         } else {
           $("#rq").innerHTML = `<mark>${escapeHtml(r.quote)}</mark>`;
@@ -940,78 +1142,141 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         $("#rq").textContent = r.fallback;
         $("#rm").textContent = r.meta;
       } else {
-        $("#rq").textContent = "Click any rule node (such as D-014 or D-009) to inspect its exact written quote.";
-        $("#rm").textContent = "Every enforced rule links to an exact file or PR span.";
+        $("#rq").textContent = "Click any Decision crystal (e.g. D-014, D-018, D-009) to inspect its exact written quote.";
+        $("#rm").textContent = "Every enforced rule links to an immutable source quote.";
       }
       card.classList.remove("on");
       requestAnimationFrame(() => card.classList.add("on"));
 
       $("#hopTrace").innerHTML = steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
-      $("#cliNote").innerHTML = cmdText ? `CLI command: <code>${escapeHtml(cmdText)}</code>` : "";
+      $("#cliNote").innerHTML = cmdText ? `Verified CLI command: <code>${escapeHtml(cmdText)}</code>` : "";
     }
 
-    function go(storyKey, index) {
-      sc = storyKey;
-      ix = index;
-      selectedNodeId = null;
-      const st = STORIES[sc][ix];
-      $("#storyStepTag").textContent = st.stepLabel;
-      $("#txt").textContent = st.caption;
+    let focusSet = new Set(), focusEdgeSet = new Set(), redSet = new Set();
 
-      document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === sc)));
+    function applyEra(newEra, triggerShockwave = true) {
+      const prev = era;
+      era = newEra;
+      const eInfo = TIME_ERAS[era];
+      $("#timeSlider").value = String(era);
+      $("#timeLabel").textContent = eInfo.label;
+      $("#healthLabel").textContent = `Health ${eInfo.score}/100`;
+      document.querySelectorAll(".era-btn").forEach(btn => btn.setAttribute("aria-pressed", String(Number(btn.dataset.t) === era)));
+
+      if (triggerShockwave && newEra > prev) {
+        nodeList.forEach(n => {
+          if (n.birthEra === era) {
+            shockwaves.push({ x: n.x, y: n.y, z: n.z, start: performance.now(), color: theme.cyan });
+          }
+        });
+      }
+    }
+
+    function go(storyKey, stepIndex) {
+      sc = storyKey;
+      ix = stepIndex;
+      selectedId = null;
+      const st = STORIES[sc][ix];
+      focusSet = new Set(st.focus);
+      focusEdgeSet = new Set(st.focusEdges.map(([a, b]) => `${a}->${b}`));
+      redSet = new Set(st.red || []);
+      if (st.cam) { tyaw = st.cam[0]; tpitch = st.cam[1]; tdist = st.cam[2]; }
+      applyEra(st.era ?? 3, true);
+
+      $("#storyStepTag").textContent = `${st.stepLabel} · Drag 3D space or scrub 4D time`;
+      $("#txt").textContent = st.caption;
+      document.querySelectorAll("#tabs .tab-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === sc)));
+
       const dots = $("#dots");
       dots.innerHTML = "";
       STORIES[sc].forEach((_, j) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = j === ix ? "step-dot on" : "step-dot";
-        b.setAttribute("aria-label", `Step ${j + 1}`);
-        b.onclick = () => { playing = false; syncPlayBtn(); go(sc, j); };
-        dots.appendChild(b);
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = j === ix ? "step-dot on" : "step-dot";
+        d.setAttribute("aria-label", `Step ${j + 1}`);
+        d.onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, j); };
+        dots.appendChild(d);
       });
 
-      layoutActiveScene();
-      updateInspector(st.rc, st.badge, st.title, st.lead, st.steps, st.cmd);
-
-      clearTimeout(timerId);
-      if (playing) timerId = setTimeout(advanceStory, 6500);
+      showReceipt(st.rc, st.badge, st.title, st.lead, st.steps, st.cmd);
+      clearTimeout(storyTimer);
+      if (playing) storyTimer = setTimeout(advanceStory, 6200);
     }
 
     function advanceStory() {
-      const keys = Object.keys(STORIES);
-      let nextIx = ix + 1;
-      let nextSc = sc;
+      const ks = Object.keys(STORIES);
+      let nextIx = ix + 1, nextSc = sc;
       if (nextIx >= STORIES[nextSc].length) {
-        nextSc = keys[(keys.indexOf(nextSc) + 1) % keys.length];
+        nextSc = ks[(ks.indexOf(nextSc) + 1) % ks.length];
         nextIx = 0;
       }
       go(nextSc, nextIx);
     }
 
-    function syncPlayBtn() {
-      $("#playBtn").textContent = playing ? "Pause" : "Play";
-    }
-
-    document.querySelectorAll("#tabs button").forEach(b => {
-      b.onclick = () => { playing = false; syncPlayBtn(); go(b.dataset.s, 0); };
+    // Event Bindings
+    document.querySelectorAll("#tabs .tab-btn").forEach(b => {
+      b.onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(b.dataset.s, 0); };
     });
-    $("#prevBtn").onclick = () => {
-      playing = false; syncPlayBtn();
-      const total = STORIES[sc].length;
-      go(sc, (ix - 1 + total) % total);
-    };
-    $("#nextBtn").onclick = () => {
-      playing = false; syncPlayBtn();
-      go(sc, (ix + 1) % STORIES[sc].length);
-    };
+    $("#prevBtn").onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, (ix - 1 + STORIES[sc].length) % STORIES[sc].length); };
+    $("#nextBtn").onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, (ix + 1) % STORIES[sc].length); };
     $("#playBtn").onclick = () => {
-      playing = !playing; syncPlayBtn();
-      if (playing) timerId = setTimeout(advanceStory, 4500); else clearTimeout(timerId);
+      playing = !playing;
+      $("#playBtn").textContent = playing ? "Pause" : "Play";
+      if (playing) storyTimer = setTimeout(advanceStory, 4200); else clearTimeout(storyTimer);
     };
     $("#scopeBtn").onclick = () => {
-      fullMode = !fullMode;
-      $("#scopeBtn").textContent = fullMode ? "Focused Story" : "Show Full Graph";
-      layoutActiveScene();
+      fullGraph = !fullGraph;
+      $("#scopeBtn").setAttribute("aria-pressed", String(fullGraph));
+      $("#scopeBtn").textContent = fullGraph ? "Focus Mode" : "Full Graph";
+    };
+    $("#resetCamBtn").onclick = () => {
+      const c = STORIES[sc][ix].cam || [0.58, 0.36, 17.5];
+      tyaw = c[0]; tpitch = c[1]; tdist = c[2];
+    };
+
+    document.querySelectorAll(".layer-btn").forEach(b => {
+      b.onclick = () => {
+        const ly = Number(b.dataset.ly);
+        layerVis[ly] = !layerVis[ly];
+        b.setAttribute("aria-pressed", String(layerVis[ly]));
+        slabLabels[ly].el.style.display = layerVis[ly] ? "" : "none";
+        nodeList.forEach(n => { if (n.ly === ly) n.lb.style.display = layerVis[ly] ? "" : "none"; });
+      };
+    });
+
+    $("#timeSlider").addEventListener("input", e => {
+      playing = false; timelapse = false;
+      $("#playBtn").textContent = "Play"; $("#timelapseBtn").setAttribute("aria-pressed", "false");
+      clearTimeout(storyTimer); clearInterval(timeTimer);
+      const t = Number(e.target.value);
+      applyEra(t, true);
+      $("#txt").textContent = TIME_ERAS[t].desc;
+    });
+    document.querySelectorAll(".era-btn").forEach(b => {
+      b.onclick = () => {
+        playing = false; timelapse = false;
+        $("#playBtn").textContent = "Play"; $("#timelapseBtn").setAttribute("aria-pressed", "false");
+        clearTimeout(storyTimer); clearInterval(timeTimer);
+        const t = Number(b.dataset.t);
+        applyEra(t, true);
+        $("#txt").textContent = TIME_ERAS[t].desc;
+      };
+    });
+    $("#timelapseBtn").onclick = () => {
+      timelapse = !timelapse;
+      $("#timelapseBtn").setAttribute("aria-pressed", String(timelapse));
+      clearInterval(timeTimer);
+      if (timelapse) {
+        playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer);
+        fullGraph = true; $("#scopeBtn").setAttribute("aria-pressed", "true"); $("#scopeBtn").textContent = "Focus Mode";
+        let step = 0; applyEra(0, true);
+        $("#txt").textContent = TIME_ERAS[0].desc;
+        timeTimer = setInterval(() => {
+          step = (step + 1) % TIME_ERAS.length;
+          applyEra(step, true);
+          $("#txt").textContent = TIME_ERAS[step].desc;
+        }, 2100);
+      }
     };
 
     $("#paletteSelect").addEventListener("change", e => {
@@ -1020,85 +1285,104 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       readTheme();
     });
 
-    async function inspectNode(node) {
-      playing = false; syncPlayBtn(); clearTimeout(timerId);
-      selectedNodeId = node.id;
-      layoutActiveScene();
+    async function selectNode(hit) {
+      playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer);
+      selectedId = hit.id;
+      applyEra(3, false);
+      focusSet = new Set([hit.id]);
+      focusEdgeSet = new Set();
+      redSet = new Set();
+      allEdges.forEach(e => {
+        if (e.a === hit.id || e.b === hit.id) {
+          focusSet.add(e.a); focusSet.add(e.b);
+          focusEdgeSet.add(`${e.a}->${e.b}`);
+        }
+      });
 
-      const dec = liveGraph?.decisions.find(d => d.id === node.id);
+      const dec = liveGraph?.decisions.find(d => d.id === hit.id);
       if (dec) {
         let steps = [
           `Status: ${dec.status}`,
-          dec.components.length ? `Protects system: ${dec.components.join(", ")}` : "Organization-wide rule",
-          dec.forbid_patterns?.length ? `Automatically blocks: ${dec.forbid_patterns.join(", ")}` : "Advisory rule"
+          dec.components.length ? `Protects system: ${dec.components.join(", ")}` : "Shared engineering rule",
+          dec.forbid_patterns?.length ? `Blocks patterns: ${dec.forbid_patterns.join(", ")}` : "Advisory rule"
         ];
         try {
           const resp = await fetch(`/api/blast?id=${encodeURIComponent(dec.id)}`);
           if (resp.ok) {
             const b = await resp.json();
             if (b.impacted_tasks?.length) {
-              steps = b.impacted_tasks.map(t => `Step ${t.depth}: affects ${t.id} (${t.title}), owner ${t.owner || "team"}`);
+              steps = b.impacted_tasks.map(t => `Hop ${t.depth}: affects ${t.id} (${t.title}), owner ${t.owner || "team"}`);
+              b.impacted_tasks.forEach(t => focusSet.add(t.id));
+              b.affected_owners.forEach(o => focusSet.add(o));
             }
           }
-        } catch { /* fallback to decision facts */ }
+        } catch { /* keep local trace */ }
         const badge = dec.receipts?.length
           ? (dec.status === "superseded" ? ["Replaced Rule", "accent"] : ["Verified Rule", "ok"])
           : ["Missing Receipt", "danger"];
-        updateInspector(dec.id, badge, `${dec.id}: ${dec.label}`, dec.rationale || dec.label, steps, `dg blast ${dec.id}`);
+        showReceipt(dec.id, badge, `${dec.id}: ${dec.label}`, dec.rationale || dec.label, steps, `dg blast ${dec.id}`);
         return;
       }
 
-      const steps = visibleEdges
-        .filter(e => e.a === node.id || e.b === node.id)
-        .map(e => `Connected to ${e.a === node.id ? e.b : e.a}`);
-      updateInspector(null, ["Graph Item", "accent"], node.title, node.sub || "Engineering graph entity.", steps.length ? steps : ["No active warnings on this item."], "");
+      const steps = allEdges
+        .filter(e => e.a === hit.id || e.b === hit.id)
+        .map(e => `${nodes[e.a]?.short || e.a} -[${e.rel}]-> ${nodes[e.b]?.short || e.b}`);
+      showReceipt(null, [LAYERS[hit.ly].name, "accent"], hit.short, hit.full || "Graph node", steps, "");
     }
 
+    // Orbit 3D Camera (Drag + Wheel + Click Selection + Hover Tooltip)
+    canvas.addEventListener("pointerdown", e => {
+      dragging = true; dragMoved = false; lastPt = [e.clientX, e.clientY];
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(e.pointerId);
+    });
     canvas.addEventListener("pointermove", e => {
       const r = stageWrap.getBoundingClientRect();
-      targetPX = ((e.clientX - r.left) / stageW - 0.5) * 26;
-      targetPY = ((e.clientY - r.top) / stageH - 0.5) * 18;
-    });
-    canvas.addEventListener("click", e => {
-      const r = stageWrap.getBoundingClientRect();
-      const mx = e.clientX - r.left, my = e.clientY - r.top;
-      let hit = null, best = 36;
-      for (const n of visibleNodes) {
-        const d = Math.hypot(n.x - mx, n.y - my);
-        if (d < best) { best = d; hit = n; }
+      mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
+      if (dragging) {
+        const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
+        if (Math.hypot(dx, dy) > 3) dragMoved = true;
+        tyaw += dx * 0.007;
+        tpitch = Math.max(-0.35, Math.min(1.42, tpitch + dy * 0.006));
+        lastPt = [e.clientX, e.clientY];
       }
-      if (hit) inspectNode(hit);
     });
+    canvas.addEventListener("pointerup", e => {
+      dragging = false; canvas.classList.remove("dragging");
+      if (!dragMoved) {
+        let hit = null, best = 30;
+        for (const n of nodeList) {
+          if (!layerVis[n.ly] || n.birthEra > era) continue;
+          const d = Math.hypot(n.sx - mouseX, n.sy - mouseY);
+          if (d < best) { best = d; hit = n; }
+        }
+        if (hit) selectNode(hit);
+      }
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      tdist = Math.max(11, Math.min(26, tdist + e.deltaY * 0.01));
+    }, { passive: false });
 
     $("#searchInput").addEventListener("input", async e => {
       const q = e.target.value.trim();
-      if (!q || !liveGraph) return;
+      if (!q) return;
       const ql = q.toLowerCase();
-      let found = visibleNodes.find(n => n.id.toLowerCase().includes(ql) || n.title.toLowerCase().includes(ql));
-      if (!found) {
-        const dec = liveGraph.decisions.find(d => d.id.toLowerCase().includes(ql) || d.label.toLowerCase().includes(ql));
-        if (dec) {
-          fullMode = true;
-          $("#scopeBtn").textContent = "Focused Story";
-          layoutActiveScene();
-          found = visibleNodes.find(n => n.id === dec.id);
-        }
-      }
-      if (!found) {
+      let hit = nodeList.find(n => n.id.toLowerCase().includes(ql) || n.short.toLowerCase().includes(ql) || n.full.toLowerCase().includes(ql));
+      if (!hit) {
         try {
           const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
           if (resp.ok) {
-            const res = await resp.json();
-            const first = res.results?.[0]?.id;
-            if (first) {
-              fullMode = true; $("#scopeBtn").textContent = "Focused Story";
-              layoutActiveScene();
-              found = visibleNodes.find(n => n.id === first);
-            }
+            const data = await resp.json();
+            const first = data.results?.[0]?.id;
+            if (first && nodes[first]) hit = nodes[first];
           }
         } catch { /* ignore */ }
       }
-      if (found) inspectNode(found);
+      if (hit) {
+        fullGraph = true; $("#scopeBtn").setAttribute("aria-pressed", "true"); $("#scopeBtn").textContent = "Focus Mode";
+        selectNode(hit);
+      }
     });
 
     function openModal(title, sub, html) {
@@ -1109,7 +1393,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     $("#modalBackdrop").onclick = e => { if (e.target === $("#modalBackdrop")) $("#modalBackdrop").classList.remove("open"); };
 
     $("#healthBtn").onclick = () => {
-      go("health", 0);
+      go("health", 1);
       const cards = [];
       for (const c of liveHealth.unresolved_conflicts) {
         cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--danger);"><strong>Contradicting Rules (-20)</strong>: ${escapeHtml(c.left_id)} vs ${escapeHtml(c.right_id)}<div style="color:var(--muted);margin-top:4px;">${escapeHtml(c.left_title)} vs ${escapeHtml(c.right_title)}</div></div>`);
@@ -1118,21 +1402,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--border-strong);"><strong>Outdated Task (-15)</strong>: ${escapeHtml(s.task_id)} still points to closed ${escapeHtml(s.decision_id)}<div style="color:var(--muted);margin-top:4px;">Replaced by ${escapeHtml(s.replaced_by || "none")}</div></div>`);
       }
       for (const g of liveHealth.evidence_gaps) {
-        cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--border-strong);"><strong>Missing Written Proof (-10)</strong>: ${escapeHtml(g.id)} (${escapeHtml(g.title)})<div style="color:var(--muted);margin-top:4px;">Needs an exact quoted receipt before enforcement.</div></div>`);
+        cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--border-strong);"><strong>Missing Proof (-10)</strong>: ${escapeHtml(g.id)} (${escapeHtml(g.title)})<div style="color:var(--muted);margin-top:4px;">Needs an exact verbatim quote before enforcement.</div></div>`);
       }
-      openModal(`Health Check: ${liveHealth.score} / 100`, "Live audit from Relate", `<div style="display:grid;gap:12px;font-size:13.5px;">${cards.join("") || "All rules are healthy and verified."}</div>`);
+      openModal(`Health Check: ${liveHealth.score} / 100`, "Live audit from Relate", `<div style="display:grid;gap:12px;font-size:13.5px;">${cards.join("") || "All rules healthy."}</div>`);
     };
 
     $("#proposeBtn").onclick = () => {
       openModal(
         "Test Receipt Proof Gate",
-        "DecisionGraph refuses any new rule unless the quote matches the original text word-for-word.",
+        "DecisionGraph refuses any new rule unless the quote matches the source document word-for-word.",
         `<div style="display:grid;gap:12px;font-size:13.5px;">
           <label style="color:var(--muted);">Original Document</label>
           <textarea id="srcTxt" rows="3" style="width:100%;padding:12px;border-radius:8px;font:12.5px var(--mono);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">ADR-022: After load testing token buckets at 40k RPS, we replace static limits with adaptive gateway rate limiting.</textarea>
-          <label style="color:var(--muted);">Exact Quote (try changing one word to watch it block a hallucination)</label>
+          <label style="color:var(--muted);">Verbatim Quote (edit one word to watch it reject hallucinations)</label>
           <textarea id="qtTxt" rows="2" style="width:100%;padding:12px;border-radius:8px;font:12.5px var(--mono);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">we replace static limits with adaptive gateway rate limiting</textarea>
-          <div id="gateOut" style="padding:12px;border-radius:8px;border:1px solid var(--border);font:12.5px var(--mono);">Checking...</div>
+          <div id="gateOut" style="padding:12px;border-radius:8px;border:1px solid var(--border);font:12.5px var(--mono);">Checking…</div>
         </div>`
       );
       const runCheck = async () => {
@@ -1145,94 +1429,219 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       $("#srcTxt").oninput = runCheck; $("#qtTxt").oninput = runCheck; runCheck();
     };
 
-    function drawFrame(now) {
-      requestAnimationFrame(drawFrame);
+    addEventListener("keydown", e => {
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); $("#playBtn").click(); }
+      else if (e.key === "ArrowRight") $("#nextBtn").click();
+      else if (e.key === "ArrowLeft") $("#prevBtn").click();
+    });
+
+    function boxesCollide(a, b) {
+      return !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1);
+    }
+
+    function tick(now) {
+      requestAnimationFrame(tick);
       if (Math.abs(stageWrap.clientWidth - stageW) > 2 || Math.abs(stageWrap.clientHeight - stageH) > 2) resize();
-      parallaxX += (targetPX - parallaxX) * 0.08;
-      parallaxY += (targetPY - parallaxY) * 0.08;
+
+      const autoOrbit = (!RM && !dragging && (playing || timelapse)) ? Math.sin(now / 6500) * 0.08 : 0;
+      yaw += (tyaw + autoOrbit - yaw) * 0.08;
+      pitch += (tpitch - pitch) * 0.08;
+      dist += (tdist - dist) * 0.08;
+
       ctx.clearRect(0, 0, stageW, stageH);
 
-      // Subtle glowing orbital guide ring under the nodes
-      const cx = stageW * 0.5 + parallaxX * 0.4;
-      const cy = stageH * 0.46 + parallaxY * 0.4;
-      ctx.save();
-      ctx.strokeStyle = `rgba(${theme.rgbAccent}, 0.2)`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 16, Math.min(stageW * 0.38, 340), Math.min(stageH * 0.22, 130), 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const byId = {};
-      visibleNodes.forEach((n, idx) => {
-        const floatY = RM ? 0 : Math.sin(now / 1200 + idx * 1.1) * 6;
-        const depth = (idx % 2 === 0 ? 1 : 0.7);
-        n.x = n.baseX + parallaxX * depth;
-        n.y = n.baseY + parallaxY * depth + floatY;
-        byId[n.id] = n;
-      });
-
-      // Curved luminous connection arcs
-      for (const e of visibleEdges) {
-        const a = byId[e.a], b = byId[e.b];
-        if (!a || !b) continue;
-        const midX = (a.x + b.x) / 2;
-        const midY = (a.y + b.y) / 2 - 42;
-        ctx.save();
-        ctx.strokeStyle = e.warn ? theme.danger : theme.accentBright;
-        ctx.globalAlpha = fullMode ? 0.38 : 0.78;
-        ctx.lineWidth = fullMode ? 1.2 : 2.2;
-        if (e.warn) ctx.setLineDash([6, 5]);
+      // Ambient 3D stars / depth particles
+      for (const st of stars) {
+        const driftZ = RM ? st.z : ((st.z + now * 0.0004 * st.sp + 8) % 16) - 8;
+        const p = project(st.x, st.y, driftZ, yaw, pitch);
+        if (p.sx < 0 || p.sx > stageW || p.sy < 0 || p.sy > stageH) continue;
+        ctx.fillStyle = `rgba(${theme.rgbText}, ${Math.min(0.45, p.s * 0.25)})`;
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(midX, midY, b.x, b.y);
+        ctx.arc(p.sx, p.sy, st.r * p.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3 Volumetric Perspective Glass Planes (ordered back-to-front visually by layer Y)
+      const planeW = 6.2, planeD = 3.2;
+      for (const L of LAYERS) {
+        if (!layerVis[L.ly]) continue;
+        const c0 = project(-planeW, L.y - 0.35, -planeD, yaw, pitch);
+        const c1 = project(planeW, L.y - 0.35, -planeD, yaw, pitch);
+        const c2 = project(planeW, L.y - 0.35, planeD, yaw, pitch);
+        const c3 = project(-planeW, L.y - 0.35, planeD, yaw, pitch);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${theme.rgbSurface}, 0.28)`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${theme.rgbAccent}, ${L.ly === 1 ? 0.36 : 0.2})`;
+        ctx.lineWidth = 1.1;
         ctx.stroke();
 
-        if (!RM && !fullMode) {
-          const t = (now / 1800 + e.phase) % 1;
-          const omt = 1 - t;
-          const px = omt * omt * a.x + 2 * omt * t * midX + t * t * b.x;
-          const py = omt * omt * a.y + 2 * omt * t * midY + t * t * b.y;
+        // Subtle interior glass grid hairlines
+        ctx.strokeStyle = `rgba(${theme.rgbAccent}, 0.07)`;
+        ctx.lineWidth = 0.7;
+        for (let gx = -4; gx <= 4; gx += 2) {
+          const ga = project(gx, L.y - 0.35, -planeD, yaw, pitch);
+          const gb = project(gx, L.y - 0.35, planeD, yaw, pitch);
+          ctx.beginPath(); ctx.moveTo(ga.sx, ga.sy); ctx.lineTo(gb.sx, gb.sy); ctx.stroke();
+        }
+        ctx.restore();
+
+        const lbl = project(-planeW - 0.35, L.y - 0.2, 0, yaw, pitch);
+        slabLabels[L.ly].el.style.transform = `translate(${Math.max(16, lbl.sx) | 0}px, ${Math.max(76, Math.min(stageH - 135, lbl.sy)) | 0}px)`;
+      }
+
+      // Compute hover & 4D birth animation for every node
+      hoveredId = null;
+      let bestHoverDist = 28;
+      for (const n of nodeList) {
+        const born = n.birthEra <= era;
+        n.scaleFactor += ((born ? 1 : 0.01) - n.scaleFactor) * 0.14;
+        const inFocus = focusSet.has(n.id);
+        const supDisabled = (n.id === "D-003" && era >= 1);
+        const targetOp = !born ? 0 : (fullGraph ? (supDisabled ? 0.36 : 0.92) : (inFocus ? (supDisabled ? 0.45 : 1) : 0.16));
+        n.op += (targetOp - n.op) * 0.14;
+
+        const bob = RM ? 0 : Math.sin(now / 1100 + n.idx) * 0.08;
+        const yPos = LAYERS[n.ly].y + 0.15 + bob + (inFocus ? 0.14 : 0);
+        const p = project(n.x, yPos, n.z, yaw, pitch);
+        n.sx = p.sx; n.sy = p.sy; n.zProj = p.z; n.s = p.s;
+
+        if (born && layerVis[n.ly] && (fullGraph || inFocus)) {
+          const d = Math.hypot(p.sx - mouseX, p.sy - mouseY);
+          if (d < bestHoverDist) { bestHoverDist = d; hoveredId = n.id; }
+        }
+
+        // Plumb line onto slab floor for focused nodes
+        if (born && inFocus && layerVis[n.ly]) {
+          const fl = project(n.x, LAYERS[n.ly].y - 0.35, n.z, yaw, pitch);
+          ctx.save();
+          ctx.globalAlpha = n.op * 0.52;
+          ctx.strokeStyle = redSet.has(n.id) ? theme.danger : theme.cyan;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(fl.sx, fl.sy); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = e.warn ? theme.danger : theme.gold;
-          ctx.beginPath();
-          ctx.arc(px, py, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(fl.sx, fl.sy, 8 * fl.s, 3.6 * fl.s, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Draw 3D Curved Luminous Edges & Traveling Signals
+      for (const e of allEdges) {
+        const A = nodes[e.a], B = nodes[e.b];
+        if (!A || !B || !layerVis[A.ly] || !layerVis[B.ly]) continue;
+        if (A.birthEra > era || B.birthEra > era) continue;
+        const active = focusEdgeSet.has(`${e.a}->${e.b}`) || focusEdgeSet.has(`${e.b}->${e.a}`);
+        if (!fullGraph && !active && !focusSet.has(e.a) && !focusSet.has(e.b)) continue;
+
+        const isConflict = e.rel === "CONFLICTS_WITH";
+        const isSup = e.rel === "SUPERSEDES";
+        const pm = project((A.x + B.x) / 2, (A.y + B.y) / 2 + (A.ly === B.ly ? 0.9 : 0.2), (A.z + B.z) / 2, yaw, pitch);
+        ctx.save();
+        ctx.globalAlpha = active ? 0.9 : (fullGraph ? 0.32 : 0.14);
+        ctx.strokeStyle = isConflict ? theme.danger : isSup ? theme.gold : active ? theme.cyan : theme.muted;
+        ctx.lineWidth = active ? 2.4 : 1.0;
+        if (isConflict || isSup) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(A.sx, A.sy);
+        ctx.quadraticCurveTo(pm.sx, pm.sy, B.sx, B.sy);
+        ctx.stroke();
+
+        if (!RM && (active || isConflict)) {
+          const t = (now / 1500 + e.ph) % 1, omt = 1 - t;
+          const qx = omt * omt * A.sx + 2 * omt * t * pm.sx + t * t * B.sx;
+          const qy = omt * omt * A.sy + 2 * omt * t * pm.sy + t * t * B.sy;
+          ctx.setLineDash([]);
+          ctx.fillStyle = isConflict ? theme.danger : theme.gold;
+          ctx.beginPath(); ctx.arc(qx, qy, active ? 4.4 : 3.2, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
 
-      // 3D Lit Glass Orbs
-      for (const n of visibleNodes) {
-        const color = n.role === "danger" ? theme.danger : n.role === "ok" ? theme.ok : n.role === "proof" ? theme.gold : theme.accent;
-        const isSel = n.id === selectedNodeId;
-
+      // Draw Expanding 4D Shockwave Rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        const age = (now - sw.start) / 950;
+        if (age >= 1) { shockwaves.splice(i, 1); continue; }
+        const p = project(sw.x, sw.y, sw.z, yaw, pitch);
         ctx.save();
-        // Soft outer halo
-        ctx.globalAlpha = isSel ? 0.34 : 0.18;
-        ctx.fillStyle = color;
+        ctx.globalAlpha = (1 - age) * 0.72;
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + 12, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Main 3D lit sphere gradient
-        ctx.globalAlpha = 1;
-        const grad = ctx.createRadialGradient(n.x - n.r * 0.35, n.y - n.r * 0.35, 2, n.x, n.y, n.r);
-        grad.addColorStop(0, theme.text);
-        grad.addColorStop(0.35, color);
-        grad.addColorStop(1, theme.surface);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Subtle crisp rim
-        ctx.strokeStyle = isSel ? theme.text : color;
-        ctx.lineWidth = isSel ? 2 : 1.4;
+        ctx.ellipse(p.sx, p.sy, (14 + age * 46) * p.s, (6 + age * 20) * p.s, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
+      }
 
-        n.el.style.transform = `translate(${n.x | 0}px, ${(n.y + n.r + 10) | 0}px) translate(-50%, 0)`;
+      // Depth-sorted 3D Polyhedra
+      const sorted = [...nodeList].sort((a, b) => b.zProj - a.zProj);
+      for (const n of sorted) {
+        if (!layerVis[n.ly] || n.op < 0.03) continue;
+        const hi = focusSet.has(n.id) || n.id === hoveredId || n.id === selectedId;
+        const isRed = redSet.has(n.id) || (n.id === "D-011" && era >= 2);
+        const isSupGhost = (n.id === "D-003" && era >= 1);
+        const rot = RM ? 0.45 : (now / 2400 + n.idx);
+
+        let fill = theme.surface2, stroke = theme.accent;
+        if (isRed) { fill = theme.danger; stroke = theme.danger; }
+        else if (n.shape === "proof") { fill = theme.gold; stroke = theme.gold; }
+        else if (n.id === "D-018" || n.id === "D-012") { fill = theme.ok; stroke = theme.ok; }
+        else if (n.shape === "person" || n.shape === "comp") { fill = theme.cyan; stroke = theme.cyan; }
+        else if (hi) { fill = theme.accent; stroke = theme.accentBright; }
+
+        const scaleDraw = n.s * n.scaleFactor * (n.id === hoveredId ? 1.24 : 1);
+        draw3DShape(n, n.sx, n.sy, scaleDraw, rot, yaw, pitch, fill, stroke, n.op, isSupGhost, hi);
+      }
+
+      // Hover Tooltip
+      if (hoveredId && nodes[hoveredId]) {
+        const hn = nodes[hoveredId];
+        hoverTip.textContent = `${hn.short}: ${hn.full}`;
+        hoverTip.style.transform = `translate(${Math.min(stageW - 220, hn.sx + 16) | 0}px, ${Math.max(12, hn.sy - 28) | 0}px)`;
+        hoverTip.style.opacity = "1";
+        canvas.style.cursor = "pointer";
+      } else {
+        hoverTip.style.opacity = "0";
+        canvas.style.cursor = dragging ? "grabbing" : "grab";
+      }
+
+      // Screen-Space Collision-Free Label Solver (Strictly shows focused/active labels so zero clutter)
+      const stageRect = stageWrap.getBoundingClientRect();
+      const placed = ["#searchGroup", "#layerPills", "#viewControls", "#timeRail", "#storyBar"]
+        .map(sel => $(sel)).filter(Boolean).map(el => {
+          const r = el.getBoundingClientRect();
+          return { x0: r.left - stageRect.left - 8, y0: r.top - stageRect.top - 8, x1: r.right - stageRect.left + 8, y1: r.bottom - stageRect.top + 8 };
+        });
+
+      const labelOrder = [...nodeList].sort((a, b) => ((focusSet.has(b.id) ? 2 : 0) - (focusSet.has(a.id) ? 2 : 0)) || (a.zProj - b.zProj));
+      for (const n of labelOrder) {
+        const showLabel = layerVis[n.ly] && n.birthEra <= era && (focusSet.has(n.id) || n.id === selectedId || n.id === hoveredId);
+        if (!showLabel) {
+          n.lb.style.opacity = "0";
+          continue;
+        }
+        n.lb.className = `node-pill${redSet.has(n.id) ? " warn" : (n.id === "D-018" || n.id === "D-012" ? " ok" : "")}${n.id === selectedId ? " selected" : ""}`;
+        const lw = Math.max(96, n.short.length * 8 + 24), lh = 40;
+        const cands = [[n.sx + 14, n.sy - 20], [n.sx + 14, n.sy + 12], [n.sx - lw - 14, n.sy - 20], [n.sx - lw / 2, n.sy + 18]];
+        let pick = null;
+        for (const [cx, cy] of cands) {
+          const box = { x0: cx, y0: cy, x1: cx + lw, y1: cy + lh };
+          if (box.x0 < 10 || box.x1 > stageW - 10 || box.y0 < 10 || box.y1 > stageH - 10) continue;
+          if (!placed.some(pb => boxesCollide(box, pb))) { pick = { cx, cy, box }; break; }
+        }
+        if (pick) {
+          placed.push(pick.box);
+          n.lb.style.transform = `translate(${pick.cx | 0}px, ${pick.cy | 0}px)`;
+          n.lb.style.opacity = "0.96";
+        } else {
+          n.lb.style.opacity = "0";
+        }
       }
     }
 
@@ -1240,9 +1649,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       const resp = await fetch("/api/graph");
       liveGraph = await resp.json();
       liveHealth = liveGraph.health;
-      $("#healthLabel").textContent = `Health ${liveHealth.score}/100`;
 
-      for (const d of liveGraph.decisions) {
+      liveGraph.people.forEach((p, i) => createNode(p.id, p.label, p.owns.length ? `Owns ${p.owns.join(", ")}` : p.role, 2, "person", i, 0));
+      liveGraph.evidence.forEach((e, i) => createNode(e.id, e.source_id, e.ref, 2, "proof", liveGraph.people.length + i, NODE_ERA[e.id] ?? 1));
+      liveGraph.decisions.forEach((d, i) => {
+        const shape = d.status === "superseded" ? "ghost" : "rule";
+        createNode(d.id, d.id, d.label, 1, shape, i, NODE_ERA[d.id] ?? 1);
         const rc = d.receipts?.[0];
         receiptsByNode[d.id] = rc
           ? {
@@ -1257,13 +1669,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
               fallback: "No written source quote is attached to this rule yet.",
               meta: `${d.label} | Missing proof receipt`
             };
-      }
+      });
+      liveGraph.components.forEach((c, i) => createNode(c.id, c.label, "Core system", 0, "comp", i, 0));
+      liveGraph.files.forEach((f, i) => createNode(f.id, f.id.split("/").pop(), f.id, 0, "file", liveGraph.components.length + i, 0));
+      liveGraph.tasks.forEach((t, i) => createNode(t.id, t.id, t.label, 0, "task", 10 + i, NODE_ERA[t.id] ?? 2));
+      liveGraph.edges.forEach(e => {
+        if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel, ph: Math.random() });
+      });
 
       go("guard", 0);
-      requestAnimationFrame(drawFrame);
+      requestAnimationFrame(tick);
     }
 
-    bootstrap().catch(err => { $("#txt").textContent = `Could not connect to DecisionGraph server: ${err}`; });
+    bootstrap().catch(err => { $("#txt").textContent = `Could not connect to Relate server: ${err}`; });
   })();
   </script>
 </body>
