@@ -10,7 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from decisiongraph.cli import EXIT_GUARD_BLOCK, EXIT_NOT_FOUND, EXIT_OK, EXIT_RUNTIME, EXIT_USAGE, main
+from decisiongraph.cli import (
+    EXIT_GUARD_BLOCK,
+    EXIT_NOT_FOUND,
+    EXIT_OK,
+    EXIT_RUNTIME,
+    EXIT_USAGE,
+    main,
+)
 from decisiongraph.ingest import ingest_fixture
 
 REPO_ROOT = Path(__file__).resolve().parent.parent

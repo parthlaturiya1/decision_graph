@@ -26,8 +26,12 @@ from decisiongraph.schema import (
 _HOOK_MARKER = "# Managed by DecisionGraph (dg install-hook)"
 _ADR_DIRS = ("docs/adr", "docs/adrs", "adr", "decisions")
 _HEADING_RE = re.compile(r"^#\s+(?:(?P<did>D-\d+|ADR-\d+)\s*[:\-]\s*)?(?P<title>.+?)\s*$")
-_STATUS_RE = re.compile(r"(?im)^\*{0,2}status\*{0,2}\s*:\s*(?P<status>active|superseded|proposed|rejected)")
-_FORBID_RE = re.compile(r"(?im)^\*{0,2}forbid(?:_patterns|-patterns)?\*{0,2}\s*:\s*(?P<pats>.+)$")
+_STATUS_RE = re.compile(
+    r"(?im)^\*{0,2}status\*{0,2}\s*:\*{0,2}\s*(?P<status>active|superseded|proposed|rejected)"
+)
+_FORBID_RE = re.compile(
+    r"(?im)^\*{0,2}forbid(?:_patterns|-patterns)?\*{0,2}\s*:\*{0,2}\s*(?P<pats>.+)$"
+)
 
 
 def install_pre_commit_hook(
@@ -188,9 +192,9 @@ def bootstrap_repo(
     with RelateClient(db_path) as client:
         apply_schema(client)
         person = Person(name=owner, role="maintainer")
-        client.execute("MERGE (p:Person {name: $name}) SET p.role = $role", person.to_cypher_params())
+        client.execute("MERGE (p:Person {name: $name}) SET p.role = $role", person.to_props())
 
-        comp_items = [Component(name=c, description=f"Inferred component {c}").to_cypher_params() for c in sorted(components_set)]
+        comp_items = [Component(name=c, description=f"Inferred component {c}").to_props() for c in sorted(components_set)]
         client.execute(
             "UNWIND $items AS row MERGE (c:Component {name: row.name}) SET c.description = row.description",
             {"items": comp_items},
@@ -201,7 +205,7 @@ def bootstrap_repo(
         )
 
         if files:
-            file_items = [FileNode(path=p, language=Path(p).suffix.lstrip(".")).to_cypher_params() for p, _ in files]
+            file_items = [FileNode(path=p, language=Path(p).suffix.lstrip(".")).to_props() for p, _ in files]
             part_items = [{"path": p, "component": c} for p, c in files]
             client.execute(
                 "UNWIND $items AS row MERGE (f:File {path: row.path}) SET f.language = row.language",
@@ -218,15 +222,15 @@ def bootstrap_repo(
                 "d.status = $status, d.decided_at = $decided_at, d.valid_from = $valid_from, "
                 "d.valid_until = $valid_until, d.forbid_patterns = $forbid_patterns, "
                 "d.alternative_to = $alternative_to",
-                dec.to_cypher_params(),
+                dec.to_props(),
             )
             client.execute(
                 "MERGE (s:Source {id: $id}) SET s.type = $type, s.ref = $ref, s.text = $text",
-                src.to_cypher_params(),
+                src.to_props(),
             )
             client.execute(
                 "MERGE (e:Evidence {id: $id}) SET e.quote = $quote, e.span_start = $span_start, e.span_end = $span_end",
-                ev.to_cypher_params(),
+                ev.to_props(),
             )
             client.execute(
                 "MATCH (d:Decision {id: $did}), (e:Evidence {id: $eid}), (s:Source {id: $sid}), (p:Person {name: $owner}) "
