@@ -19,6 +19,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from decisiongraph.bootstrap import bootstrap_repo, install_pre_commit_hook
 from decisiongraph.guard import guard
 from decisiongraph.health import health
 from decisiongraph.ingest import DEFAULT_DB_PATH, DEFAULT_FIXTURE_DIR, seed_database
@@ -387,6 +388,27 @@ def _cmd_reject(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _cmd_bootstrap_repo(args: argparse.Namespace) -> int:
+    res = bootstrap_repo(args.repo, args.db, owner=args.owner)
+    if args.json:
+        _emit_json(res)
+    else:
+        print(
+            f"Bootstrapped {res['repo_root']} -> {res['db_path']} "
+            f"({res['components']} components, {res['files']} files, {res['adrs_ingested']} ADRs)"
+        )
+    return EXIT_OK
+
+
+def _cmd_install_hook(args: argparse.Namespace) -> int:
+    res = install_pre_commit_hook(args.repo, db_path=args.db, force=args.force)
+    if args.json:
+        _emit_json(res)
+    else:
+        print(f"Installed DecisionGraph pre-commit hook at {res['hook_path']} (db={res['db_path']})")
+    return EXIT_OK
+
+
 def _cmd_ui(args: argparse.Namespace) -> int:
     if args.json:
         _emit_json(
@@ -498,6 +520,18 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_flags(p_ui)
     p_ui.set_defaults(func=_cmd_ui)
 
+    p_boot = sub.add_parser("bootstrap-repo", help="Onboard an arbitrary Git/ADR repository into a Relate store.")
+    p_boot.add_argument("--repo", type=Path, default=Path("."), help="Target repository directory.")
+    p_boot.add_argument("--owner", default="team", help="Default owner assigned to inferred components.")
+    _add_common_flags(p_boot)
+    p_boot.set_defaults(func=_cmd_bootstrap_repo)
+
+    p_hook = sub.add_parser("install-hook", help="Install .git/hooks/pre-commit running dg guard automatically.")
+    p_hook.add_argument("--repo", type=Path, default=Path("."), help="Target git repository directory.")
+    p_hook.add_argument("--force", action="store_true", help="Overwrite an existing non-DecisionGraph pre-commit hook.")
+    _add_common_flags(p_hook)
+    p_hook.set_defaults(func=_cmd_install_hook)
+
     return parser
 
 
@@ -513,7 +547,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _emit_error(str(exc), as_json=as_json, code=EXIT_CONFLICT_STATE)
     except DecisionNotFoundError as exc:
         return _emit_error(str(exc), as_json=as_json, code=EXIT_NOT_FOUND)
-    except (RelateClientError, FileNotFoundError, ValueError) as exc:
+    except (RelateClientError, FileNotFoundError, FileExistsError, ValueError) as exc:
         return _emit_error(str(exc), as_json=as_json, code=EXIT_RUNTIME)
 
 

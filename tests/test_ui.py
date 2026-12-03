@@ -118,6 +118,36 @@ def test_ui_api_endpoints_return_live_relate_graph(ui_db: Path) -> None:
     assert st_bad == 200
     assert json.loads(bad_body.decode("utf-8"))["valid"] is False
 
+    st_guard_blk, _, blk_body = _dispatch_http(
+        ui_db,
+        "POST",
+        "/api/guard",
+        {
+            "diff": (
+                "diff --git a/src/tidewater/auth/new_helper.py b/src/tidewater/auth/new_helper.py\n"
+                "+++ b/src/tidewater/auth/new_helper.py\n@@ -0,0 +1,1 @@\n+import redis\n"
+            )
+        },
+    )
+    assert st_guard_blk == 200
+    blk_res = json.loads(blk_body.decode("utf-8"))
+    assert blk_res["allowed"] is False
+    assert blk_res["violations"][0]["decision_id"] == "D-014"
+
+    st_guard_ok, _, ok_guard_body = _dispatch_http(
+        ui_db,
+        "POST",
+        "/api/guard",
+        {
+            "diff": (
+                "diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n"
+                "+++ b/src/tidewater/auth/session_store.py\n@@ -1,1 +1,2 @@\n+# avoid redis\n+def redistribute(): pass\n"
+            )
+        },
+    )
+    assert st_guard_ok == 200
+    assert json.loads(ok_guard_body.decode("utf-8"))["allowed"] is True
+
 
 def test_ui_create_server_live_socket_when_permitted(ui_db: Path) -> None:
     try:

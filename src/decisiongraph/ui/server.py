@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from decisiongraph.guard import guard
 from decisiongraph.health import health
 from decisiongraph.queries import DecisionNotFoundError, blast, brief, search_decisions
 from decisiongraph.relate_client import RelateClient, RelateClientError
@@ -163,7 +164,7 @@ class DecisionGraphHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path != "/api/propose-check":
+        if parsed.path not in {"/api/propose-check", "/api/guard"}:
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
             return
 
@@ -173,6 +174,17 @@ class DecisionGraphHandler(BaseHTTPRequestHandler):
             data = json.loads(raw.decode("utf-8"))
         except json.JSONDecodeError:
             self._send_json(HTTPStatus.BAD_REQUEST, {"valid": False, "error": "Invalid JSON body."})
+            return
+
+        if parsed.path == "/api/guard":
+            diff_text = str(data.get("diff", ""))
+            files = [str(f) for f in (data.get("files") or []) if str(f).strip()]
+            try:
+                with RelateClient(self.db_path, read_only=True) as client:
+                    res = guard(client, diff_text, files=files or None)
+                self._send_json(HTTPStatus.OK, res)
+            except (RelateClientError, ValueError, OSError) as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
             return
 
         quote = str(data.get("quote", ""))

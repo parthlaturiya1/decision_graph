@@ -14,12 +14,41 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from decisiongraph.queries import normalize_repo_path
+from decisiongraph.queries import normalize_repo_path, resolve_file_components
 from decisiongraph.relate_client import RelateClient
 
 _DIFF_GIT_RE = re.compile(r"^diff --git\s+a/(.+?)\s+b/(.+?)\s*$")
 _PLUS_FILE_RE = re.compile(r"^\+\+\+\s+(.+?)\s*$")
 _DECISION_ID_RE = re.compile(r"\b(D-\d{3,})\b")
+_PLAIN_TOKEN_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
+_DOCSTRING_RE = re.compile(r'("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\')')
+_BLOCK_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
+
+
+def _strip_comments_and_docstrings(text: str) -> str:
+    """Remove comments and triple-quoted docblocks so comments do not trigger forbid blocks."""
+    cleaned = _DOCSTRING_RE.sub("", text)
+    cleaned = _BLOCK_COMMENT_RE.sub("", cleaned)
+    code_lines: list[str] = []
+    for line in cleaned.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(("#", "//")):
+            continue
+        # Strip inline Python comments while preserving URLs like redis:// or http://
+        if " #" in line:
+            line = line.split(" #", 1)[0]
+        if " //" in line and "://" not in line:
+            line = line.split(" //", 1)[0]
+        if line.strip():
+            code_lines.append(line)
+    return "\n".join(code_lines)
+
+
+def _compile_forbid_pattern(pattern: str) -> re.Pattern[str]:
+    """Use identifier boundaries for plain tokens; compile full regex when metachars exist."""
+    if _PLAIN_TOKEN_RE.match(pattern):
+        return re.compile(rf"(?<![A-Za-z0-9_]){re.escape(pattern)}(?![A-Za-z0-9_])", re.IGNORECASE)
+    return re.compile(pattern, re.IGNORECASE)
 
 
 def parse_unified_diff(text: str) -> tuple[bool, dict[str, str]]:
@@ -93,18 +122,7 @@ def guard(
         text_for_file = {path: text for path in touched_files}
         full_scan_text = text
 
-    file_rows = (
-        client.execute(
-            "UNWIND $paths AS p "
-            "MATCH (f:File {path: p})-[:PART_OF]->(c:Component) "
-            "OPTIONAL MATCH (owner:Person)-[:OWNS]->(c) "
-            "RETURN f.path AS path, c.name AS component, collect(DISTINCT owner.name) AS owners "
-            "ORDER BY path",
-            {"paths": touched_files},
-        ).rows
-        if touched_files
-        else []
-    )
+    file_rows, unmapped_files = resolve_file_components(client, touched_files)
 
     file_to_component: dict[str, str] = {}
     component_owners: dict[str, list[str]] = {}
@@ -114,7 +132,6 @@ def guard(
         file_to_component[path] = comp
         component_owners[comp] = sorted(str(o) for o in (row.get("owners") or []) if o)
 
-    unmapped_files = [p for p in touched_files if p not in file_to_component]
     touched_components = sorted(set(file_to_component.values()))
 
     violations: list[dict[str, Any]] = []
@@ -157,9 +174,9 @@ def guard(
             )
 
             for fpath in comp_files:
-                candidate_text = text_for_file.get(fpath, "")
+                candidate_text = _strip_comments_and_docstrings(text_for_file.get(fpath, ""))
                 for pat in patterns:
-                    match = re.search(pat, candidate_text, flags=re.IGNORECASE)
+                    match = _compile_forbid_pattern(pat).search(candidate_text)
                     if match:
                         violations.append(
                             {

@@ -205,3 +205,35 @@ def test_health_catches_broken_graph_cycle_and_orphans(tmp_path: Path) -> None:
             ("D-UNOWNED", "unowned_component"),
         ]
         assert report["score"] < 100
+
+
+def test_guard_ignores_comments_word_boundaries_and_inherits_parent_dir(seeded_db: Path) -> None:
+    new_file_diff = """diff --git a/src/tidewater/auth/new_session_helper.py b/src/tidewater/auth/new_session_helper.py
+--- /dev/null
++++ b/src/tidewater/auth/new_session_helper.py
+@@ -0,0 +1,2 @@
++import redis
++client = redis.Redis()
+"""
+    safe_word_diff = """diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py
+--- a/src/tidewater/auth/session_store.py
++++ b/src/tidewater/auth/session_store.py
+@@ -1,2 +1,5 @@
++# Note: avoid redis here per D-014
++\"\"\"Never connect to redis for session storage.\"\"\"
++def redistribute_tokens(items):
++    return items
+"""
+    with RelateClient(seeded_db, read_only=True) as client:
+        inherited_res = guard(client, new_file_diff)
+        assert inherited_res["allowed"] is False
+        assert inherited_res["touched_components"] == ["auth-sessions"]
+        assert inherited_res["violations"][0]["decision_id"] == "D-014"
+
+        safe_res = guard(client, safe_word_diff)
+        assert safe_res["allowed"] is True
+        assert safe_res["violations"] == []
+
+        br = brief(client, ["src/tidewater/auth/new_session_helper.py"])
+        assert br["files"][0]["component"] == "auth-sessions"
+        assert br["files"][0]["inherited_from"] == "src/tidewater/auth"

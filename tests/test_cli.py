@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from decisiongraph.cli import EXIT_GUARD_BLOCK, EXIT_NOT_FOUND, EXIT_OK, EXIT_USAGE, main
+from decisiongraph.cli import EXIT_GUARD_BLOCK, EXIT_NOT_FOUND, EXIT_OK, EXIT_RUNTIME, EXIT_USAGE, main
 from decisiongraph.ingest import ingest_fixture
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -164,3 +164,42 @@ def test_relate_mcp_stdio_readonly_roundtrip(cli_db: Path) -> None:
     assert {"read_cypher", "get_schema"}.issubset(tools)
     tool_payload = json.loads(responses[2]["result"]["content"][0]["text"])
     assert tool_payload["rows"] == [{"id": "D-014", "title": "No Redis for session storage"}]
+
+
+def test_cli_bootstrap_repo_and_install_hook(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    repo = tmp_path / "real_repo"
+    (repo / ".git" / "hooks").mkdir(parents=True)
+    (repo / "src" / "payments").mkdir(parents=True)
+    (repo / "docs" / "adr").mkdir(parents=True)
+    (repo / "src" / "payments" / "stripe_client.py").write_text("def charge(): pass\n", encoding="utf-8")
+    (repo / "docs" / "adr" / "ADR-001-payments.md").write_text(
+        "# ADR-001: Standardize payments on Stripe\n\n"
+        "**Status:** active\n"
+        "**Forbid-Patterns:** paypal\n\n"
+        "All checkout charges must route through our Stripe payment adapter for PCI auditability.\n",
+        encoding="utf-8",
+    )
+    db_path = tmp_path / "real_repo.rl"
+
+    assert main(["bootstrap-repo", "--repo", str(repo), "--db", str(db_path), "--owner", "Elena", "--json"]) == EXIT_OK
+    boot_out = json.loads(capsys.readouterr().out)
+    assert boot_out["adrs_ingested"] == 1
+    assert boot_out["files"] >= 1
+
+    # Guard must enforce bootstrapped rule even on a brand-new sibling file
+    assert (
+        main(["guard", "--db", str(db_path), "--file", "src/payments/legacy_paypal.py", "--plan", "import paypal", "--json"])
+        == EXIT_GUARD_BLOCK
+    )
+    capsys.readouterr()
+
+    assert main(["install-hook", "--repo", str(repo), "--db", str(db_path), "--json"]) == EXIT_OK
+    hook_out = json.loads(capsys.readouterr().out)
+    hook_text = Path(hook_out["hook_path"]).read_text(encoding="utf-8")
+    assert "dg guard" in hook_text
+
+    # Re-installing over custom non-DG hook without --force fails; with --force succeeds
+    Path(hook_out["hook_path"]).write_text("#!/bin/sh\necho custom\n", encoding="utf-8")
+    assert main(["install-hook", "--repo", str(repo), "--db", str(db_path), "--json"]) == EXIT_RUNTIME
+    capsys.readouterr()
+    assert main(["install-hook", "--repo", str(repo), "--db", str(db_path), "--force", "--json"]) == EXIT_OK

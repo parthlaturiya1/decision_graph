@@ -576,10 +576,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
             <p class="stage-sub">Before modifying a file, <code>dg guard</code> checks the file’s component rules, blocks forbidden patterns with receipts, and points to the safe alternative.</p>
             <span class="stage-chip">02 · Policy Guard &amp; Write-Back Gate</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="testBlockDiffBtn" type="button" class="btn-ghost" aria-pressed="true">Auth Redis Diff (Blocked)</button>
-              <button id="testAllowDiffBtn" type="button" class="btn-ghost" aria-pressed="false">Catalog Redis Diff (Allowed)</button>
+              <button id="presetAuthBtn" type="button" class="btn-ghost guard-preset" data-preset="auth" aria-pressed="true">Auth Redis</button>
+              <button id="presetCatalogBtn" type="button" class="btn-ghost guard-preset" data-preset="catalog" aria-pressed="false">Catalog Redis</button>
+              <button id="presetNewFileBtn" type="button" class="btn-ghost guard-preset" data-preset="newfile" aria-pressed="false">New Auth File</button>
+              <button id="presetSafeWordBtn" type="button" class="btn-ghost guard-preset" data-preset="safeword" aria-pressed="false">Comment &amp; Safe Word</button>
             </div>
-            <pre id="diffPreview" class="diff-box"></pre>
+            <textarea id="diffInput" rows="7" class="diff-box" style="width:100%;resize:vertical;" aria-label="Unified diff to evaluate against live Relate guard"></textarea>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button id="runGuardBtn" type="button" class="btn-gold">Run Live Guard</button>
+              <span class="quote-meta">Editable diff powered live by Relate <code>/api/guard</code></span>
+            </div>
           </div>
 
           <div class="card-stack">
@@ -828,29 +834,67 @@ blast D-009 92.97 ms (median)</pre>
       card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
     });
     $("#inspectHealthBtn").addEventListener("click", () => {
-      $("#healthDetail").innerHTML = `<strong>Full Deterministic Audit (${liveHealth.score}/100):</strong> 1 Evidence gap (-10) + 1 Active conflict (-20) + 1 Stale task dependency (-15) = <strong>${liveHealth.total_issues || 3} total issues</strong> across Relate.`;
+      const c = liveHealth.counts || {}, p = liveHealth.penalties || {};
+      const parts = [];
+      if (c.evidence_gaps) parts.push(`${c.evidence_gaps} evidence gap (-${p.evidence_gaps ?? c.evidence_gaps * 10})`);
+      if (c.unresolved_conflicts) parts.push(`${c.unresolved_conflicts} conflict (-${p.unresolved_conflicts ?? c.unresolved_conflicts * 20})`);
+      if (c.stale_dependencies) parts.push(`${c.stale_dependencies} stale dep (-${p.stale_dependencies ?? c.stale_dependencies * 15})`);
+      if (c.circular_blocks) parts.push(`${c.circular_blocks} circular cycle (-${p.circular_blocks ?? c.circular_blocks * 20})`);
+      if (c.unowned_decisions) parts.push(`${c.unowned_decisions} unowned rule (-${p.unowned_decisions ?? c.unowned_decisions * 10})`);
+      $("#healthDetail").innerHTML = `<strong>Live Relate Health (${liveHealth.score}/100):</strong> ${parts.join(" + ") || "0 issues found"} = <strong>${liveHealth.total_issues || 0} total issues</strong>.`;
     });
 
-    // Stage 02: Interactive Guard & Live Write-Back Verbatim Gate
-    const DIFF_BLOCK = `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n+import redis\n+client = redis.Redis(host="localhost")`;
-    const DIFF_ALLOW = `diff --git a/src/tidewater/catalog/read_through_cache.py b/src/tidewater/catalog/read_through_cache.py\n+import redis`;
-    function showGuardCase(isBlock) {
-      $("#testBlockDiffBtn").setAttribute("aria-pressed", String(isBlock));
-      $("#testAllowDiffBtn").setAttribute("aria-pressed", String(!isBlock));
-      $("#diffPreview").textContent = isBlock ? DIFF_BLOCK : DIFF_ALLOW;
+    // Stage 02: Live Relate Guard (/api/guard) + Write-Back Verbatim Gate
+    const GUARD_PRESETS = {
+      auth: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -1,2 +1,4 @@\n+import redis\n+client = redis.Redis(host="localhost")`,
+      catalog: `diff --git a/src/tidewater/catalog/read_through_cache.py b/src/tidewater/catalog/read_through_cache.py\n--- a/src/tidewater/catalog/read_through_cache.py\n+++ b/src/tidewater/catalog/read_through_cache.py\n@@ -1,2 +1,3 @@\n+import redis`,
+      newfile: `diff --git a/src/tidewater/auth/new_helper.py b/src/tidewater/auth/new_helper.py\n--- /dev/null\n+++ b/src/tidewater/auth/new_helper.py\n@@ -0,0 +1,2 @@\n+import redis`,
+      safeword: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -1,2 +1,4 @@\n+# Note: avoid redis here per D-014\n+def redistribute_tokens(items): return items`
+    };
+
+    function renderGuardResult(res) {
       const box = $("#guardVerdict");
-      box.className = `verdict-banner ${isBlock ? "block" : "allow"}`;
-      if (isBlock) {
-        $("#guardTitle").textContent = "BLOCKED (Exit Code 3) · D-014 forbids 'redis' on auth-sessions";
-        $("#guardDesc").textContent = "Receipt [PR-142#comment-1] (Owner: Maya): 'Do not use Redis for session storage…' Recommended alternative: D-018 (In-process LRU cache).";
+      const allowed = Boolean(res.allowed);
+      box.className = `verdict-banner ${allowed ? "allow" : "block"}`;
+      const comps = (res.touched_components || []).join(", ") || "unmapped";
+      if (!allowed && res.violations?.length) {
+        const v = res.violations[0];
+        const rc = v.receipts?.[0];
+        const alt = v.suggested_alternative ? ` Alternative: ${v.suggested_alternative.id} (${v.suggested_alternative.title}).` : "";
+        const quoteStr = rc ? ` Receipt [${rc.source_ref}]: "${rc.quote}".` : "";
+        $("#guardTitle").textContent = `BLOCKED (Exit Code 3) · ${v.decision_id} on ${v.component || comps}`;
+        $("#guardDesc").textContent = `${v.decision_title}${v.matched_text ? ` (matched '${v.matched_text}')` : ""}.${quoteStr}${alt}`;
       } else {
-        $("#guardTitle").textContent = "ALLOWED (Exit Code 0) · D-021 permits Redis on catalog";
-        $("#guardDesc").textContent = "Component-scoped graph lookup confirms Redis caching is explicitly sanctioned on catalog via ADR-021.";
+        $("#guardTitle").textContent = `ALLOWED (Exit Code 0) · Components: ${comps}`;
+        $("#guardDesc").textContent = res.warnings?.length
+          ? `Allowed (${res.warnings.length} component warning: ${res.warnings[0].task_id} -> ${res.warnings[0].superseded_decision_id}).`
+          : "Live Relate guard found zero policy violations on the touched diff.";
       }
     }
-    $("#testBlockDiffBtn").addEventListener("click", () => showGuardCase(true));
-    $("#testAllowDiffBtn").addEventListener("click", () => showGuardCase(false));
-    showGuardCase(true);
+
+    async function runLiveGuard() {
+      const diffText = $("#diffInput").value;
+      try {
+        const resp = await fetch("/api/guard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ diff: diffText })
+        });
+        if (!resp.ok) return;
+        renderGuardResult(await resp.json());
+      } catch (e) {
+        $("#guardDesc").textContent = `Live guard check failed: ${e}`;
+      }
+    }
+
+    document.querySelectorAll(".guard-preset").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".guard-preset").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      $("#diffInput").value = GUARD_PRESETS[btn.dataset.preset] || GUARD_PRESETS.auth;
+      runLiveGuard();
+    }));
+    $("#runGuardBtn").addEventListener("click", runLiveGuard);
+    $("#diffInput").addEventListener("input", runLiveGuard);
+    $("#diffInput").value = GUARD_PRESETS.auth;
 
     async function runProposeCheck() {
       const s = $("#srcTxt").value, q = $("#qtTxt").value, out = $("#gateOut");
@@ -900,6 +944,8 @@ blast D-009 92.97 ms (median)</pre>
       "D-016": [-0.3, 0.2], "D-017": [1.1, -1.1], "D-011": [-1.1, 2.0], "D-012": [-2.6, 1.8],
       "D-003": [-4.0, -1.9], "D-001": [0.4, -2.1], "D-005": [4.4, 1.1],
       "auth-sessions": [-3.6, -0.5], "checkout": [0.4, -0.2], "catalog": [3.0, 1.3], "api-gateway": [2.6, -0.5],
+      "src/tidewater/auth/session_store.py": [-4.8, 1.0], "src/tidewater/checkout/order_status.py": [-0.8, 1.8],
+      "src/tidewater/gateway/rate_limiter.py": [2.2, -1.9], "src/tidewater/catalog/read_through_cache.py": [4.4, 2.0],
       "T-19": [-3.8, -1.6], "T-31": [2.0, 0.7], "T-32": [3.8, 0.9], "T-35": [4.6, -1.1]
     };
     const NODE_ERA = { "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0, "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1, "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2, "T-19": 3 };
@@ -997,9 +1043,20 @@ blast D-009 92.97 ms (median)</pre>
     });
     canvas.addEventListener("wheel", e => { e.preventDefault(); tdist = Math.max(10, Math.min(24, tdist + e.deltaY * 0.01)); }, { passive: false });
 
-    $("#searchInput").addEventListener("input", e => {
-      const q = e.target.value.trim().toLowerCase(); if (!q) return;
-      const hit = nodeList.find(n => n.id.toLowerCase().includes(q) || n.short.toLowerCase().includes(q) || n.full.toLowerCase().includes(q));
+    $("#searchInput").addEventListener("input", async e => {
+      const q = e.target.value.trim(); if (!q) return;
+      const ql = q.toLowerCase();
+      let hit = nodeList.find(n => n.id.toLowerCase().includes(ql) || n.short.toLowerCase().includes(ql) || n.full.toLowerCase().includes(ql));
+      if (!hit) {
+        try {
+          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            const firstId = data.results?.[0]?.id;
+            if (firstId && nodes[firstId]) hit = nodes[firstId];
+          }
+        } catch { /* ignore typing error */ }
+      }
       if (hit) { era = 3; $("#timeSlider").value = "3"; $("#timeLabel").textContent = ERA_LABELS[3]; selectCanvasNode(hit); }
     });
 
@@ -1067,10 +1124,12 @@ blast D-009 92.97 ms (median)</pre>
           : { status: d.status, fallback: "No verbatim Evidence node attached.", meta: `${d.label} | Evidence gap` };
       });
       liveGraph.components.forEach(c => addNode(c.id, c.label, "Core system", 0, "comp", 0));
+      (liveGraph.files || []).forEach(f => addNode(f.id, f.id.split("/").pop(), f.id, 0, "file", 0));
       liveGraph.tasks.forEach(t => addNode(t.id, t.id, t.label, 0, "task", NODE_ERA[t.id] ?? 2));
       liveGraph.edges.forEach(e => { if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel }); });
 
       if (nodes["D-014"]) selectCanvasNode(nodes["D-014"]);
+      runLiveGuard();
       runProposeCheck();
       loadBlast("D-009");
       requestAnimationFrame(tick);

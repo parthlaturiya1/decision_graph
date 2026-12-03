@@ -1,7 +1,12 @@
 # DecisionGraph Progress
 
-## Done (P10 — Final Audit Ready)
-- Audited all 8 Acceptance Tests from `PROJECT_SPEC.md`, `AGENTS.md` submission rules, `README.md` measured benchmarks/disclosure, MCP integration (`.agents/mcp_config.json`, `docs/MCP.md`), offline zero-CDN UI (`0 fails, 0 reflex, 0 warns`), and clean `HEAD` end-to-end verification.
+## Done (P10 — Final Hardening & Audit Ready)
+- Closed all chief-judge findings cleanly:
+  - `src/decisiongraph/queries.py` + `guard.py`: Shared `resolve_file_components()` adds unambiguous parent-directory inheritance (so newly created files inside component folders cannot bypass rules), strips `#`/`//`/docstring comments, and applies identifier word-boundary matching to plain forbid tokens (eliminating false positives like `redistribute()`).
+  - `src/decisiongraph/bootstrap.py` + `cli.py`: Added `dg bootstrap-repo` (real Markdown ADR + code repository ingestion with verbatim spans) and `dg install-hook` (automatic `.git/hooks/pre-commit` enforcement).
+  - `src/decisiongraph/ui/server.py` + `static/index.html`: Wired live `POST /api/guard` with editable diff testing, added `liveGraph.files` to `01 Overview` + `/api/search` full-text lookup, and dynamically computed `04 Health` audit breakdowns from `liveHealth.counts` / `penalties`.
+  - Added tests across `tests/test_reasoning.py`, `tests/test_cli.py`, and `tests/test_ui.py` covering word boundaries, comment stripping, new-file directory inheritance, `bootstrap-repo`, `install-hook`, and `POST /api/guard`.
+- Audited all 8 Acceptance Tests from `PROJECT_SPEC.md`, `AGENTS.md` submission rules, `README.md` measured benchmarks/disclosure, MCP integration (`.agents/mcp_config.json`, `docs/MCP.md`), and offline zero-CDN UI (`0 fails, 0 reflex, 0 warns`).
 
 ## Done (P9 — Demo Hardening)
 - Added `scripts/demo_reset.sh` and wired `demo-reset` in `Makefile` (`dg seed --rebuild-fixture --reset-db`).

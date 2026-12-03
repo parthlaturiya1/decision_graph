@@ -60,6 +60,7 @@ DecisionGraph runs directly on **Relate** (`relate-db >= 1.5.0`) using only feat
   • dg blast <decision_id>            • dg ui (offline 3D/4D web studio, 0 CDN)
   • dg health / search / history
   • dg propose | accept | reject
+  • dg bootstrap-repo | install-hook      • Enforce staged git commits automatically
 ```
 
 ---
@@ -80,12 +81,21 @@ cd decision_graph
 make setup && make seed && make demo
 ```
 
-Or launch the zero-CDN **3D/4D Observatory UI** (`http://127.0.0.1:8765/`):
+Or launch the zero-CDN **5-Stage Studio UI** (`http://127.0.0.1:8765/`):
 
 ```bash
 .venv/bin/dg ui --db data/decisiongraph.rl    # Linux / macOS
 .\.venv\Scripts\dg.exe ui --db data/decisiongraph.rl  # Windows
 ```
+
+### Use on Any Real Repository
+
+```bash
+dg bootstrap-repo --repo /path/to/your-repo --db data/myrepo.rl --owner Elena
+dg install-hook --repo /path/to/your-repo --db data/myrepo.rl
+```
+
+`bootstrap-repo` scans Markdown ADRs (`docs/adr/`, `adr/`, `decisions/`) with exact verbatim `Evidence` spans and maps files/components automatically; `install-hook` writes a `.git/hooks/pre-commit` script running `dg guard --diff -` on every staged commit.
 
 *(Note: on Windows hosts without GNU `make`, create `.venv`, run `pip install -e ".[dev]"`, `python scripts/build_fixture.py --output data/fixture/tidewater`, and `dg seed --db data/decisiongraph.rl`.)*
 
@@ -184,7 +194,7 @@ Measured directly on this workspace via `python scripts/bench.py --iterations 3`
 
 ## Limitations
 
-1. **Deterministic guard heuristics:** `dg guard` matches `forbid_patterns` using regex scanning on added diff lines / plan text plus component ownership mappings (`PART_OF`). It does not run language-specific AST parsing yet.
+1. **Deterministic guard heuristics:** `dg guard` strips `#`/`//` comments and docstrings, applies identifier word boundaries to plain patterns (so `redistribute()` does not trigger `"redis"`), and inherits component boundaries across directory prefixes, rather than running language-specific AST parsing.
 2. **Exact verbatim provenance:** `validate_evidence_quote()` requires an exact contiguous substring match against the ingested `Source` document — paraphrased or whitespace-altered quotes are intentionally rejected to prevent LLM hallucinations.
 3. **Single-machine Relate bundle:** Designed as a zero-ops local/repo `.rl` store with atomic single-statement retry rather than a multi-node distributed database.
 

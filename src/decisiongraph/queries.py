@@ -6,6 +6,7 @@ All reasoning is deterministic Cypher + Python; no LLM is used here.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import PurePosixPath
 from typing import Any
 
 from decisiongraph.relate_client import RelateClient
@@ -25,6 +26,84 @@ def normalize_repo_path(raw: str) -> str:
     return path
 
 
+def resolve_file_components(
+    client: RelateClient,
+    normalized_paths: Sequence[str],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Map repo paths to Components, inheriting deepest unambiguous parent directories."""
+    if not normalized_paths:
+        return [], []
+
+    file_rows = client.execute(
+        "UNWIND $paths AS p "
+        "MATCH (f:File {path: p})-[:PART_OF]->(c:Component) "
+        "OPTIONAL MATCH (owner:Person)-[:OWNS]->(c) "
+        "RETURN f.path AS path, c.name AS component, c.description AS comp_desc, "
+        "collect(DISTINCT owner.name) AS owners "
+        "ORDER BY path",
+        {"paths": list(normalized_paths)},
+    ).rows
+
+    by_path: dict[str, dict[str, Any]] = {}
+    for row in file_rows:
+        p = str(row["path"])
+        by_path[p] = {
+            "path": p,
+            "component": str(row["component"]),
+            "comp_desc": str(row.get("comp_desc") or ""),
+            "owners": sorted(str(o) for o in (row.get("owners") or []) if o),
+            "inherited": False,
+        }
+
+    unmapped = [p for p in normalized_paths if p not in by_path]
+    if unmapped:
+        all_mapped = client.execute(
+            "MATCH (f:File)-[:PART_OF]->(c:Component) "
+            "OPTIONAL MATCH (owner:Person)-[:OWNS]->(c) "
+            "RETURN f.path AS path, c.name AS component, c.description AS comp_desc, "
+            "collect(DISTINCT owner.name) AS owners"
+        ).rows
+
+        dir_candidates: dict[str, dict[str, dict[str, Any]]] = {}
+        for row in all_mapped:
+            parent = PurePosixPath(str(row["path"])).parent.as_posix()
+            if parent in {"", "."}:
+                continue
+            comp = str(row["component"])
+            dir_candidates.setdefault(parent, {})[comp] = {
+                "component": comp,
+                "comp_desc": str(row.get("comp_desc") or ""),
+                "owners": sorted(str(o) for o in (row.get("owners") or []) if o),
+            }
+
+        # Keep only directories that map unambiguously to a single Component.
+        unique_dirs = {
+            prefix: next(iter(comps.values()))
+            for prefix, comps in dir_candidates.items()
+            if len(comps) == 1
+        }
+        for path in unmapped:
+            cur = PurePosixPath(path).parent
+            while cur.as_posix() not in {"", "."}:
+                prefix = cur.as_posix()
+                if prefix in unique_dirs:
+                    meta = unique_dirs[prefix]
+                    by_path[path] = {
+                        "path": path,
+                        "component": meta["component"],
+                        "comp_desc": meta["comp_desc"],
+                        "owners": meta["owners"],
+                        "inherited": True,
+                        "inherited_from": prefix,
+                    }
+                    break
+                cur = cur.parent
+
+    resolved = [by_path[p] for p in sorted(by_path.keys())]
+    still_unmapped = [p for p in normalized_paths if p not in by_path]
+    return resolved, still_unmapped
+
+
 def brief(client: RelateClient, paths: Sequence[str]) -> dict[str, Any]:
     """Return component context, active decisions with receipts, owners, and history for file paths."""
     normalized = sorted({normalize_repo_path(p) for p in paths if p and p.strip()})
@@ -39,18 +118,7 @@ def brief(client: RelateClient, paths: Sequence[str]) -> dict[str, Any]:
             "stale_tasks": [],
         }
 
-    file_rows = client.execute(
-        "UNWIND $paths AS p "
-        "MATCH (f:File {path: p})-[:PART_OF]->(c:Component) "
-        "OPTIONAL MATCH (owner:Person)-[:OWNS]->(c) "
-        "RETURN f.path AS path, c.name AS component, c.description AS comp_desc, "
-        "collect(DISTINCT owner.name) AS owners "
-        "ORDER BY path",
-        {"paths": normalized},
-    ).rows
-
-    mapped_paths = {str(r["path"]) for r in file_rows}
-    unmapped = [p for p in normalized if p not in mapped_paths]
+    file_rows, unmapped = resolve_file_components(client, normalized)
 
     comp_map: dict[str, dict[str, Any]] = {}
     all_owners: set[str] = set()
@@ -59,7 +127,10 @@ def brief(client: RelateClient, paths: Sequence[str]) -> dict[str, Any]:
         comp_name = str(row["component"])
         owners = sorted(str(o) for o in (row.get("owners") or []) if o)
         all_owners.update(owners)
-        files_out.append({"path": str(row["path"]), "component": comp_name, "owners": owners})
+        entry: dict[str, Any] = {"path": str(row["path"]), "component": comp_name, "owners": owners}
+        if row.get("inherited"):
+            entry["inherited_from"] = row.get("inherited_from")
+        files_out.append(entry)
         if comp_name not in comp_map:
             comp_map[comp_name] = {
                 "name": comp_name,
