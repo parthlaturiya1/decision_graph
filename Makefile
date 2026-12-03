@@ -14,7 +14,7 @@ demo:
 	bash scripts/demo_run.sh
 
 demo-reset:
-	@echo "Stub: demo-reset target will be implemented in P9."
+	bash scripts/demo_reset.sh
 
 test:
 	$(PYTHON) -m pytest

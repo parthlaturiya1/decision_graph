@@ -1,5 +1,12 @@
 # DecisionGraph Progress
 
+## Done (P10 — Final Audit Ready)
+- Audited all 8 Acceptance Tests from `PROJECT_SPEC.md`, `AGENTS.md` submission rules, `README.md` measured benchmarks/disclosure, MCP integration (`.agents/mcp_config.json`, `docs/MCP.md`), offline zero-CDN UI (`0 fails, 0 reflex, 0 warns`), and clean `HEAD` end-to-end verification.
+
+## Done (P9 — Demo Hardening)
+- Added `scripts/demo_reset.sh` and wired `demo-reset` in `Makefile` (`dg seed --rebuild-fixture --reset-db`).
+- Authored `docs/DEMO_SCRIPT.md` with ~100-second 5-shot script, verbatim CLI/UI outputs, and on-camera failure fallbacks.
+
 ## Done (P8 — Feature Freeze)
 - Authored complete judge-facing `README.md` (pitch, problem, why graph, why Relate, ASCII architecture, 9/13 schema, 60-second setup targeting `https://github.com/parthlaturiya1/decision_graph.git`, verbatim captured CLI outputs, real `make bench` measured latencies, limitations, Tidewater synthetic-data notice, AI/tool disclosure, MIT license).
 - Implemented `scripts/bench.py` and wired `bench:` target in `Makefile` (`94,208` byte `.rl` store, `113` nodes, `139` rels; median `cli` latencies `33.90–104.88 ms`).
@@ -32,9 +39,8 @@
 ## Done (P1 & P0)
 - Implemented `relate_client.py`, `schema.py`, `build_fixture.py`, `docs/RELATE_NOTES.md`, and `scripts/spike.py`.
 
-## Next (P7 / P8)
-- P7 (optional stretch, ask user before starting): full-text/vector hybrid query, thin custom MCP server, or optional `--llm` extraction flag.
-- P8 (feature freeze): `README.md` for judges, `scripts/bench.py` (`make bench`), `scripts/fresh_clone_test.sh`, and GitHub Actions CI workflow.
+## Next (Submission Steps)
+- Push `main` to `https://github.com/parthlaturiya1/decision_graph.git`, set repository public + topics, record 100s demo video following `docs/DEMO_SCRIPT.md`, and submit Devpost entry.
 
 ## Blockers / Unverified
 - **Windows Host Policy:** Windows Application Control blocks unsigned `relate/_native.pyd`, so local execution runs through the verified `relate.exe` CLI backend. Native `relate.connect()` execution remains **UNVERIFIED** on this host (to be verified on Linux CI).
