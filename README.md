@@ -194,7 +194,7 @@ Measured directly on this workspace via `python scripts/bench.py --iterations 3`
 
 ## Limitations
 
-1. **Deterministic guard heuristics:** `dg guard` strips `#`/`//` comments and docstrings, applies identifier word boundaries to plain patterns (so `redistribute()` does not trigger `"redis"`), and inherits component boundaries across directory prefixes, rather than running language-specific AST parsing.
+1. **Deterministic AST + regex guard:** `dg guard` parses valid Python additions using Python's `ast` module (excluding comments and function/module docstrings while detecting imports/calls/literals) and falls back to comment-stripped, identifier-bounded matching on partial or non-Python diffs, plus directory-prefix component inheritance.
 2. **Exact verbatim provenance:** `validate_evidence_quote()` requires an exact contiguous substring match against the ingested `Source` document — paraphrased or whitespace-altered quotes are intentionally rejected to prevent LLM hallucinations.
 3. **Single-machine Relate bundle:** Designed as a zero-ops local/repo `.rl` store with atomic single-statement retry rather than a multi-node distributed database.
 

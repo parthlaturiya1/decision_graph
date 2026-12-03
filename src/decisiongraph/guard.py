@@ -10,6 +10,7 @@ linked sanctioned alternative (e.g. D-018 when D-014 blocks Redis in auth-sessio
 
 from __future__ import annotations
 
+import ast
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -49,6 +50,43 @@ def _compile_forbid_pattern(pattern: str) -> re.Pattern[str]:
     if _PLAIN_TOKEN_RE.match(pattern):
         return re.compile(rf"(?<![A-Za-z0-9_]){re.escape(pattern)}(?![A-Za-z0-9_])", re.IGNORECASE)
     return re.compile(pattern, re.IGNORECASE)
+
+
+def _extract_python_ast_surface(text: str) -> str | None:
+    """Parse Python snippet via AST, returning non-docstring imports/names/attributes/constants."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return None
+
+    docstring_ids: set[int] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.body
+            and isinstance(node.body[0], ast.Expr)
+            and isinstance(node.body[0].value, ast.Constant)
+            and isinstance(node.body[0].value.value, str)
+        ):
+            docstring_ids.add(id(node.body[0].value))
+
+    tokens: list[str] = []
+    for node in ast.walk(tree):
+        if id(node) in docstring_ids:
+            continue
+        if isinstance(node, ast.Import):
+            tokens.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                tokens.append(node.module)
+            tokens.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.Name):
+            tokens.append(node.id)
+        elif isinstance(node, ast.Attribute):
+            tokens.append(node.attr)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            tokens.append(node.value)
+    return "\n".join(tokens)
 
 
 def parse_unified_diff(text: str) -> tuple[bool, dict[str, str]]:
@@ -174,7 +212,9 @@ def guard(
             )
 
             for fpath in comp_files:
-                candidate_text = _strip_comments_and_docstrings(text_for_file.get(fpath, ""))
+                raw_text = text_for_file.get(fpath, "")
+                ast_surface = _extract_python_ast_surface(raw_text) if fpath.endswith(".py") else None
+                candidate_text = ast_surface if ast_surface is not None else _strip_comments_and_docstrings(raw_text)
                 for pat in patterns:
                     match = _compile_forbid_pattern(pat).search(candidate_text)
                     if match:

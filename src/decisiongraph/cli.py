@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -244,12 +245,46 @@ def _cmd_brief(args: argparse.Namespace) -> int:
 
 
 def _cmd_guard(args: argparse.Namespace) -> int:
-    if args.diff and args.plan:
-        return _emit_error("Pass either --diff or --plan, not both.", as_json=args.json, code=EXIT_USAGE)
-    if not args.diff and not args.plan:
-        return _emit_error("One of --diff <file|-> or --plan <text> is required.", as_json=args.json, code=EXIT_USAGE)
+    modes = sum([bool(args.diff), bool(args.plan), bool(args.staged)])
+    if modes != 1:
+        return _emit_error(
+            "Pass exactly one of --diff <file|->, --plan <text>, or --staged.",
+            as_json=args.json,
+            code=EXIT_USAGE,
+        )
 
-    if args.diff:
+    if args.staged:
+        proc = subprocess.run(
+            ["git", "-C", str(args.repo), "diff", "--cached", "--unified=3"],
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+        )
+        if proc.returncode != 0:
+            return _emit_error(
+                f"git diff --cached failed in '{args.repo}': {proc.stderr or proc.stdout}",
+                as_json=args.json,
+                code=EXIT_RUNTIME,
+            )
+        content = proc.stdout
+        if not content.strip():
+            empty_res = {
+                "allowed": True,
+                "verdict": "ALLOW",
+                "is_diff": True,
+                "touched_files": [],
+                "unmapped_files": [],
+                "touched_components": [],
+                "violations": [],
+                "warnings": [],
+            }
+            if args.json:
+                _emit_json(empty_res)
+            else:
+                _print_guard_human(empty_res)
+            return EXIT_OK
+    elif args.diff:
         if args.diff == "-":
             content = sys.stdin.read()
         else:
@@ -456,6 +491,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_guard = sub.add_parser("guard", help="Check a unified diff or plan text against active/superseded decisions.")
     p_guard.add_argument("--diff", help="Path to unified diff file, or '-' for stdin.")
     p_guard.add_argument("--plan", help="Plain text plan to check.")
+    p_guard.add_argument("--staged", action="store_true", help="Inspect git diff --cached directly in --repo.")
+    p_guard.add_argument("--repo", type=Path, default=Path("."), help="Repository directory for --staged (default: '.').")
     p_guard.add_argument("--file", action="append", default=[], help="Explicit touched file path (repeatable).")
     _add_common_flags(p_guard)
     p_guard.set_defaults(func=_cmd_guard)

@@ -200,10 +200,19 @@ def test_cli_bootstrap_repo_and_install_hook(tmp_path: Path, capsys: pytest.Capt
     )
     capsys.readouterr()
 
+    # Initialize real git index in repo and verify `dg guard --staged` works end-to-end
+    subprocess.run(["git", "-C", str(repo), "init", "--quiet"], check=True)
+    staged_file = repo / "src" / "payments" / "checkout_paypal.py"
+    staged_file.write_text("import paypal\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", "src/payments/checkout_paypal.py"], check=True)
+    assert main(["guard", "--staged", "--repo", str(repo), "--db", str(db_path), "--json"]) == EXIT_GUARD_BLOCK
+    staged_res = json.loads(capsys.readouterr().out)
+    assert staged_res["violations"][0]["decision_id"] == "D-001"
+
     assert main(["install-hook", "--repo", str(repo), "--db", str(db_path), "--json"]) == EXIT_OK
     hook_out = json.loads(capsys.readouterr().out)
     hook_text = Path(hook_out["hook_path"]).read_text(encoding="utf-8")
-    assert "dg guard" in hook_text
+    assert "dg guard --staged" in hook_text
 
     # Re-installing over custom non-DG hook without --force fails; with --force succeeds
     Path(hook_out["hook_path"]).write_text("#!/bin/sh\necho custom\n", encoding="utf-8")

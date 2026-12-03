@@ -234,6 +234,16 @@ def test_guard_ignores_comments_word_boundaries_and_inherits_parent_dir(seeded_d
         assert safe_res["allowed"] is True
         assert safe_res["violations"] == []
 
+        ast_docstring_safe = """diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py
+--- a/src/tidewater/auth/session_store.py
++++ b/src/tidewater/auth/session_store.py
+@@ -1,2 +1,4 @@
++def safe_cache():
++    \"\"\"Do not store tokens in redis.\"\"\"
++    return True
+"""
+        assert guard(client, ast_docstring_safe)["allowed"] is True
+
         br = brief(client, ["src/tidewater/auth/new_session_helper.py"])
         assert br["files"][0]["component"] == "auth-sessions"
         assert br["files"][0]["inherited_from"] == "src/tidewater/auth"

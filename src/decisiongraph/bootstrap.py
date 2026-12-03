@@ -65,14 +65,10 @@ def install_pre_commit_hook(
         f"{_HOOK_MARKER}\n"
         "set -eu\n"
         f'DB_PATH="${{DG_DB:-{db_arg}}}"\n'
-        'DIFF_CONTENT="$(git diff --cached --unified=3)"\n'
-        'if [ -z "$DIFF_CONTENT" ]; then\n'
-        "  exit 0\n"
-        "fi\n"
         'if command -v dg >/dev/null 2>&1; then\n'
-        '  printf "%s\\n" "$DIFF_CONTENT" | dg guard --db "$DB_PATH" --diff -\n'
+        '  dg guard --staged --repo . --db "$DB_PATH"\n'
         "else\n"
-        '  printf "%s\\n" "$DIFF_CONTENT" | python -m decisiongraph.cli guard --db "$DB_PATH" --diff -\n'
+        '  python -m decisiongraph.cli guard --staged --repo . --db "$DB_PATH"\n'
         "fi\n"
     )
     hook_path.write_text(script, encoding="utf-8", newline="\n")
