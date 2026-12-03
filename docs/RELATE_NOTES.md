@@ -19,10 +19,11 @@ All facts below were directly verified on this environment (`Relate v1.5.0`, `re
 - **One-shot:** `relate query --database <db> --json -c "<CYPHER>"`
 - **Multi-statement via stdin:** Pipe `;`-separated Cypher statements to `relate query --database <db> --json`.
   - **Verified behavior:** Each `;`-separated statement runs and commits independently (`statement 2 of 2 failed; 1 completed and committed; 0 not run`).
+  - **No `BEGIN`/`COMMIT` keywords on CLI:** Verified `relate query --json -c "BEGIN; RETURN 1 AS x; COMMIT"` fails with exit code `6` (`validation_error`, unexpected token `"BEGIN"`).
   - **Single-statement atomicity:** A single Cypher statement (e.g. `CREATE (a...) WITH a CREATE (b...)`) runs in one atomic transaction; if the second part fails (`ConstraintValidationFailed`, exit 6), the earlier `CREATE` in that same statement is rolled back.
 - **Parameters:**
   - `--param N=V` (repeatable; `V` parsed as JSON scalar/list, bare words are strings). Avoid PowerShell quote-stripping by invoking via `subprocess.run` directly or using `--fetch-params`.
-  - `--fetch-params N=PATH` reads a JSON file at `PATH` and binds its parsed value as `$N` (verified with multiline text, single quotes, and double quotes).
+  - `--fetch-params N=PATH` reads a JSON file at `PATH` and binds its parsed value as `$N` (verified with multiline text, single quotes, double quotes, nested maps, lists, and `null`).
 - **Output formats:** `--json` (auto-indented on TTY, compact when piped; JSON object `{"data": [...], "timings": {...}, "planCache": ...}`), `--pretty`, `--jsonl`, `--toon` (TOON compact rows), `--csv`, `--markdown`, `--mode envelope`.
 
 ## 4. Python Library (`relate-db`) & Windows CLI Subprocess Fallback
@@ -57,6 +58,8 @@ All verified via `relate --database ... --json -c ...`:
   - Query with `CALL db.index.vector.queryNodes('d_vec', 1, vector([1.0, 0.0, 0.0], 3, FLOAT32)) YIELD node, score RETURN node.id AS id, score`
 - **List properties:**
   - Natively supported on nodes, e.g. `forbid_patterns: ['redis', 'elasticache']`, returned cleanly as JSON arrays.
+- **Verified DecisionGraph schema DDL (`SHOW CONSTRAINTS; SHOW INDEXES;`):**
+  - All 9 node uniqueness constraints (`Person.name`, `Agent.id`, `Component.name`, `File.path`, `Commit.sha`, `Decision.id`, `Evidence.id`, `Source.id`, `Task.id`), 3 range indexes (`Decision.status`, `Source.type`, `Task.status`), and 1 `FULLTEXT` index (`decision_ft` on `Decision[title, rationale]`) create cleanly with `IF NOT EXISTS` and report `state: "ONLINE"`.
 
 ## 6. Exit Codes & Concurrency / Write-Conflict Behavior
 Verified via `relate agent-context` and concurrent subprocess stress test on a `.rl` file:
