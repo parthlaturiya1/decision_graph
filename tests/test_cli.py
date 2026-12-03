@@ -107,7 +107,9 @@ def test_cli_blast_health_and_ui_placeholder(cli_db: Path, capsys: pytest.Captur
 
     rc_ui = main(["ui", "--db", str(cli_db), "--json"])
     assert rc_ui == EXIT_OK
-    assert "P6" in json.loads(capsys.readouterr().out)["message"]
+    ui_out = json.loads(capsys.readouterr().out)
+    assert ui_out["status"] == "ready"
+    assert ui_out["url"].startswith("http://127.0.0.1:")
 
 
 def test_relate_mcp_stdio_readonly_roundtrip(cli_db: Path) -> None:

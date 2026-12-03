@@ -1,37 +1,42 @@
 # DecisionGraph Progress
 
+## Done (P6)
+- Implemented offline 3D UI server and zero-CDN interactive frontend (`src/decisiongraph/ui/`):
+  - `src/decisiongraph/ui/server.py`: Python stdlib `ThreadingHTTPServer` serving `static/index.html` and live Relate-backed JSON endpoints (`/api/graph`, `/api/health`, `/api/blast`, `/api/brief`, `/api/search`, `POST /api/propose-check`).
+  - `src/decisiongraph/ui/static/index.html`: Zero-CDN layered 3D architectural explorer with 4 vertical planes (`Governance`, `Decisions`, `Code & tasks`, `Receipts`), directional 3D face lighting, hairline architectural plumb drop-lines, 2D-to-3D spatial morph toggle, screen-space label collision-avoidance solver, overlap-free CSS Grid HUD tracks (`#hudTop`, `#hudMid`, `#hudBot`), 4 curated palettes (`Hallmark Midnight`, `Hallmark Lumen Brass`, `Architectural Cobalt`, `Hallmark Vellum`), serrated tear-off paper receipt with animated highlighter swipe, Health Audit modal, and live Write-Back Provenance Gate tester.
+  - Mechanically linted with `Nutlope/hallmark` `sloplint.mjs` (`--genre atmospheric --scope app --json`): **0 fails, 0 reflex, 0 warns**.
+  - Wired `dg ui [--host 127.0.0.1] [--port 8765] [--no-open]` in `src/decisiongraph/cli.py`, added `package-data` in `pyproject.toml`, and added `tests/test_ui.py`.
+
+## Done (P5)
+- Implemented `src/decisiongraph/writeback.py` (`propose_decision`, `accept_decision`, `reject_decision`):
+  - Enforces strict verbatim substring validation via `validate_evidence_quote()` before any writes.
+  - Tracks `PROPOSED` provenance for both `Person` and `Agent` nodes.
+  - `accept_decision()` atomically closes the old Decision (`status = 'superseded'`, `valid_until`), activates the new Decision (`status = 'active'`, `valid_from`), and creates `SUPERSEDES` in a single Cypher transaction with automatic retry on write-lock conflict.
+  - `reject_decision()` marks `rejected` without deleting history.
+- Wired `dg propose`, `dg accept`, and `dg reject` into `src/decisiongraph/cli.py` with exit codes `5` (`EXIT_PROVENANCE`) and `6` (`EXIT_CONFLICT_STATE`).
+- Added `tests/test_writeback.py` verifying Acceptance Tests 5, 6, and 7 (including two concurrent OS processes racing to propose + accept superseding `D-009` simultaneously with deterministic single winner and zero graph corruption).
+
 ## Done (P4)
-- Implemented `src/decisiongraph/cli.py` (`dg seed|brief|guard|blast|health|history|search|ui`):
-  - Every command supports `--json` and `--db` (defaulting to `data/decisiongraph.rl` or `$DG_DB`).
-  - Deterministic exit codes: `0` OK / guard `ALLOW`, `1` runtime/store error, `2` CLI usage error, `3` guard `BLOCK`, `4` decision not found.
-- Updated `scripts/build_fixture.py` to generate `data/fixture/tidewater/AGENTS.md` instructing coding agents to run `dg brief` before editing, `dg guard --diff -` before finishing, and stop/cite receipts when blocked.
-- Verified `relate serve --database data/decisiongraph.rl --mcp stdio --read-only` live over JSON-RPC stdio (`relate-mcp 1.5.0`, tools `read_cypher` and `get_schema`).
-  - Documented exact verified commands and probe output in `docs/MCP.md` and `docs/RELATE_NOTES.md`.
-  - Registered `decisiongraph-relate` in `.agents/mcp_config.json`.
-- Created `scripts/demo_run.sh` and wired `make demo` in `Makefile`; verified all 5 demo steps (`brief`, `guard BLOCK` on Redis in `auth-sessions`, `guard ALLOW` on Redis in `catalog`, `blast D-009` 4-hop chain, `health`) against `data/decisiongraph.rl`.
-- Added `tests/test_cli.py` (CLI `--json`, exit codes, stdin diff, live `relate serve --mcp stdio` round-trip) and updated `tests/test_build_fixture.py`.
+- Implemented `src/decisiongraph/cli.py`, Tidewater `AGENTS.md`, verified `relate serve --mcp stdio --read-only` (`docs/MCP.md`, `.agents/mcp_config.json`), and `scripts/demo_run.sh`.
 
 ## Done (P3)
-- Implemented `src/decisiongraph/queries.py` (`brief`, `blast`, `history`, `search_decisions`), `src/decisiongraph/guard.py` (`guard`, `parse_unified_diff`), and `src/decisiongraph/health.py` (`health` + deterministic score) with tests in `tests/test_reasoning.py` passing Acceptance Tests 3, 4, and 8 plus cycle/orphan checks.
+- Implemented `src/decisiongraph/queries.py`, `src/decisiongraph/guard.py`, and `src/decisiongraph/health.py` (`tests/test_reasoning.py`).
 
 ## Done (P2)
-- Implemented deterministic `src/decisiongraph/ingest.py`, wired `make seed`, verified idempotent `113` nodes / `139` relationships in `data/decisiongraph.rl`, and tested verbatim quote rejection (`tests/test_ingest.py`).
+- Implemented deterministic `src/decisiongraph/ingest.py` (`113` nodes, `139` relationships) and `tests/test_ingest.py`.
 
-## Done (P1)
-- Implemented `src/decisiongraph/relate_client.py`, `src/decisiongraph/schema.py`, and deterministic `scripts/build_fixture.py` with tests (`test_relate_client.py`, `test_schema.py`, `test_build_fixture.py`).
+## Done (P1 & P0)
+- Implemented `relate_client.py`, `schema.py`, `build_fixture.py`, `docs/RELATE_NOTES.md`, and `scripts/spike.py`.
 
-## Done (P0)
-- Verified `Relate v1.5.0`, recorded `docs/RELATE_NOTES.md`, proved `.rl` persistence (`scripts/spike.py`), and initialized repo skeleton.
-
-## Next (P5)
-- Implement gated write-back (`dg propose`, `dg accept`, `dg reject`) with verbatim quote validation, `PROPOSED` provenance (`Person` or `Agent`), and single-transaction supersession (`valid_until`, `status = superseded`, new `status = active`, `SUPERSEDES`).
-- Add concurrency test: two processes proposing/accepting simultaneously with conflict retry and zero corruption.
+## Next (P7 / P8)
+- P7 (optional stretch, ask user before starting): full-text/vector hybrid query, thin custom MCP server, or optional `--llm` extraction flag.
+- P8 (feature freeze): `README.md` for judges, `scripts/bench.py` (`make bench`), `scripts/fresh_clone_test.sh`, and GitHub Actions CI workflow.
 
 ## Blockers / Unverified
-- **Windows Host Policy:** Windows Application Control blocks unsigned `relate/_native.pyd`, so local execution runs through the verified `relate.exe` CLI backend in `relate_client.py`. Native `relate.connect()` execution remains **UNVERIFIED** on this host.
-- **GNU `make` & `bash`:** Neither GNU `make` nor `bash` is installed in Windows PowerShell on this machine; `Makefile` and `scripts/demo_run.sh` are aligned for Linux/macOS/CI/Git Bash, while all 5 demo commands were verified directly via `.venv\Scripts\python.exe`.
-- **Antigravity MCP Manager UI check:** `.agents/mcp_config.json` follows the documented Antigravity `mcpServers` schema and `relate serve --mcp stdio --read-only` was verified directly via JSON-RPC; visual inspection in the Antigravity UI MCP Manager is done manually by opening the repo as the active workspace.
+- **Windows Host Policy:** Windows Application Control blocks unsigned `relate/_native.pyd`, so local execution runs through the verified `relate.exe` CLI backend. Native `relate.connect()` execution remains **UNVERIFIED** on this host (to be verified on Linux CI).
+- **GNU `make` & `bash`:** Not installed in Windows PowerShell on this machine; aligned for Linux/macOS/CI.
+- **Sandbox TCP loopback:** Inside the terminal sandbox, `WinError 10013` blocks OS TCP loopback sockets, so `test_ui_create_server_live_socket_when_permitted` skips automatically in sandboxed runs while `DecisionGraphHandler` HTTP/JSON tests run in-memory via `_FakeSocket`.
 
 ## Verified Facts
-- `relate serve --database data/decisiongraph.rl --mcp stdio --read-only` exposes `read_cypher` and `get_schema` (`relate-mcp 1.5.0`) and executes `MATCH (d:Decision {id: 'D-014'}) ...` via `NodeIndexSeek` in `4.54 ms`.
-- Demo CLI outputs verified end-to-end: `guard` exits `3` (`BLOCK`, `D-014`, `PR-142#comment-1`, `Maya`, `D-018`) on `auth-sessions` and `0` (`ALLOW`) on `catalog`; `blast D-009` hits `T-31` -> `T-32` -> `T-35` -> `Alex`; `health` reports `55/100` (`3` issues).
+- Two real concurrent OS processes racing to propose + accept superseding `D-009` yield exactly 1 accepted winner (`active` + `SUPERSEDES`) and 1 clean `WritebackStateError` loser (`blocked_loser`), zero corruption.
+- Both `src/decisiongraph/ui/static/index.html` and the preview artifact pass `hallmark/scripts/sloplint.mjs` with `0 fails, 0 reflex, 0 warns` and contain zero `http://`/`https://` CDN links.

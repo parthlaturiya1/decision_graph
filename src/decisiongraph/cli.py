@@ -30,12 +30,22 @@ from decisiongraph.queries import (
     search_decisions,
 )
 from decisiongraph.relate_client import RelateClient, RelateClientError
+from decisiongraph.schema import ProvenanceError
+from decisiongraph.ui import serve_ui
+from decisiongraph.writeback import (
+    WritebackStateError,
+    accept_decision,
+    propose_decision,
+    reject_decision,
+)
 
 EXIT_OK = 0
 EXIT_RUNTIME = 1
 EXIT_USAGE = 2
 EXIT_GUARD_BLOCK = 3
 EXIT_NOT_FOUND = 4
+EXIT_PROVENANCE = 5
+EXIT_CONFLICT_STATE = 6
 
 
 def _default_db() -> Path:
@@ -311,16 +321,94 @@ def _cmd_search(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-def _cmd_ui(args: argparse.Namespace) -> int:
-    payload = {
-        "status": "not_implemented_yet",
-        "message": "Interactive 3D UI server (`dg ui`) is scheduled for P6.",
-        "db": str(args.db),
-    }
-    if args.json:
-        _emit_json(payload)
+def _cmd_propose(args: argparse.Namespace) -> int:
+    if args.source_file and args.source_text:
+        return _emit_error("Pass either --source-file or --source-text, not both.", as_json=args.json, code=EXIT_USAGE)
+    if not args.source_file and not args.source_text:
+        return _emit_error("One of --source-file or --source-text is required.", as_json=args.json, code=EXIT_USAGE)
+
+    if args.source_file:
+        src_path = Path(args.source_file)
+        if not src_path.is_file():
+            return _emit_error(f"Source file not found: '{src_path}'.", as_json=args.json, code=EXIT_USAGE)
+        source_text = src_path.read_text(encoding="utf-8")
+        source_ref = args.source_ref or src_path.as_posix()
     else:
-        print(payload["message"])
+        source_text = args.source_text
+        source_ref = args.source_ref or args.source_id
+
+    with RelateClient(args.db) as client:
+        res = propose_decision(
+            client,
+            decision_id=args.id,
+            title=args.title,
+            rationale=args.rationale,
+            components=args.component,
+            quote=args.quote,
+            source_id=args.source_id,
+            source_type=args.source_type,
+            source_ref=source_ref,
+            source_text=source_text,
+            proposer=args.proposer,
+            proposer_type=args.proposer_type,
+            proposer_model=args.proposer_model,
+            forbid_patterns=args.forbid,
+            supersedes=args.supersedes,
+            alternative_to=args.alternative_to,
+        )
+    if args.json:
+        _emit_json(res)
+    else:
+        print(
+            f"Proposed {res['decision_id']} ({res['title']}) [status={res['status']}, "
+            f"proposer={res['proposer_type']}:{res['proposer']}, span={res['span']}]"
+        )
+    return EXIT_OK
+
+
+def _cmd_accept(args: argparse.Namespace) -> int:
+    with RelateClient(args.db) as client:
+        res = accept_decision(client, args.decision_id, supersedes=args.supersedes)
+    if args.json:
+        _emit_json(res)
+    else:
+        sup = f", superseded {res['superseded_id']}" if res.get("superseded_id") else ""
+        print(f"Accepted {res['decision_id']} [status={res['status']}{sup}]")
+    return EXIT_OK
+
+
+def _cmd_reject(args: argparse.Namespace) -> int:
+    with RelateClient(args.db) as client:
+        res = reject_decision(client, args.decision_id, reason=args.reason)
+    if args.json:
+        _emit_json(res)
+    else:
+        print(f"Rejected {res['decision_id']} [status={res['status']}]")
+    return EXIT_OK
+
+
+def _cmd_ui(args: argparse.Namespace) -> int:
+    if args.json:
+        _emit_json(
+            {
+                "status": "ready",
+                "url": f"http://{args.host}:{args.port}/",
+                "db": str(args.db),
+            }
+        )
+        return EXIT_OK
+    if not Path(args.db).exists():
+        return _emit_error(
+            f"Relate store does not exist at '{args.db}'. Run 'dg seed' first.",
+            as_json=False,
+            code=EXIT_RUNTIME,
+        )
+    serve_ui(
+        args.db,
+        host=args.host,
+        port=args.port,
+        open_browser=not args.no_open,
+    )
     return EXIT_OK
 
 
@@ -371,7 +459,42 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_flags(p_search)
     p_search.set_defaults(func=_cmd_search)
 
-    p_ui = sub.add_parser("ui", help="Launch local interactive 3D graph UI (implemented in P6).")
+    p_propose = sub.add_parser("propose", help="Propose a new Decision with verbatim Source quote.")
+    p_propose.add_argument("--id", required=True, help="Decision ID (e.g. D-022).")
+    p_propose.add_argument("--title", required=True, help="Short Decision title.")
+    p_propose.add_argument("--rationale", required=True, help="Decision rationale.")
+    p_propose.add_argument("--component", action="append", required=True, help="Constrained component (repeatable).")
+    p_propose.add_argument("--quote", required=True, help="Exact verbatim substring from source.")
+    p_propose.add_argument("--source-id", required=True, help="Source ID (e.g. ADR-022 or PR-170).")
+    p_propose.add_argument("--source-type", default="adr", choices=["adr", "pr", "issue", "commit"], help="Source type.")
+    p_propose.add_argument("--source-ref", default="", help="Source reference path or URL.")
+    p_propose.add_argument("--source-file", help="Path to source text file.")
+    p_propose.add_argument("--source-text", help="Inline source text.")
+    p_propose.add_argument("--proposer", required=True, help="Proposing Person name or Agent ID.")
+    p_propose.add_argument("--proposer-type", default="person", choices=["person", "agent"], help="Proposer entity type.")
+    p_propose.add_argument("--proposer-model", default="", help="Optional model name when proposer-type=agent.")
+    p_propose.add_argument("--forbid", action="append", default=[], help="Forbidden regex pattern (repeatable).")
+    p_propose.add_argument("--supersedes", help="Optional old Decision ID to supersede upon accept.")
+    p_propose.add_argument("--alternative-to", help="Optional Decision ID this offers an alternative for.")
+    _add_common_flags(p_propose)
+    p_propose.set_defaults(func=_cmd_propose)
+
+    p_accept = sub.add_parser("accept", help="Accept a proposed Decision (and supersede old one in one tx).")
+    p_accept.add_argument("decision_id", help="Proposed Decision ID to activate.")
+    p_accept.add_argument("--supersedes", help="Override old Decision ID to supersede atomically.")
+    _add_common_flags(p_accept)
+    p_accept.set_defaults(func=_cmd_accept)
+
+    p_reject = sub.add_parser("reject", help="Reject a proposed Decision without deleting history.")
+    p_reject.add_argument("decision_id", help="Proposed Decision ID to reject.")
+    p_reject.add_argument("--reason", default="", help="Optional rejection reason.")
+    _add_common_flags(p_reject)
+    p_reject.set_defaults(func=_cmd_reject)
+
+    p_ui = sub.add_parser("ui", help="Launch local interactive 3D graph UI (offline, zero CDN).")
+    p_ui.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
+    p_ui.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765).")
+    p_ui.add_argument("--no-open", action="store_true", help="Do not automatically open browser.")
     _add_common_flags(p_ui)
     p_ui.set_defaults(func=_cmd_ui)
 
@@ -384,6 +507,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     as_json = bool(getattr(args, "json", False))
     try:
         return int(args.func(args))
+    except ProvenanceError as exc:
+        return _emit_error(str(exc), as_json=as_json, code=EXIT_PROVENANCE)
+    except WritebackStateError as exc:
+        return _emit_error(str(exc), as_json=as_json, code=EXIT_CONFLICT_STATE)
     except DecisionNotFoundError as exc:
         return _emit_error(str(exc), as_json=as_json, code=EXIT_NOT_FOUND)
     except (RelateClientError, FileNotFoundError, ValueError) as exc:

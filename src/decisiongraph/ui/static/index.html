@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DecisionGraph, 3D Architectural Explorer</title>
+  <meta name="description" content="Offline layered 3D architectural graph explorer for DecisionGraph backed by Relate, showing decisions, multi-hop blast radius, and verbatim source receipts." />
+  <style>
+/* Hallmark: midnight · atmospheric · nocturnal-blueprint · 3d-layered-graph */
+:root {
+  --bg: #0C1224;
+  --paper: #121A32;
+  --paper-2: #192442;
+  --ink: #72B6FF;
+  --g: #EEF3FA;
+  --mute: #92A2C3;
+  --red: #F2685C;
+  --ok: #50C88C;
+  --hl: #F2C14E;
+  --hl-ink: #0C1224;
+  --line: rgba(164, 188, 232, 0.16);
+  --line-strong: rgba(164, 188, 232, 0.34);
+  --veil-edge: rgba(4, 8, 18, 0.32);
+  --backdrop: rgba(6, 10, 20, 0.64);
+  --shadow-rcpt: rgba(3, 6, 14, 0.52);
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  --paper-hex: 18, 26, 50;
+  --g-hex: 238, 243, 250;
+  --ink-hex: 114, 182, 255;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: clip;
+  background: var(--bg);
+  color: var(--g);
+  font: 14px/1.45 var(--sans);
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, transparent 50%, var(--veil-edge));
+}
+
+/* Non-overlapping CSS Grid HUD overlay */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 20px 24px;
+  gap: 16px;
+  z-index: 5;
+}
+
+#hudTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#hudMid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 0;
+  position: relative;
+}
+
+#hudBot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel {
+  pointer-events: auto;
+  position: relative;
+  background: var(--paper);
+  color: var(--g);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.crop::before, .crop::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-color: var(--line-strong);
+  border-style: solid;
+}
+.crop::before { top: -4px; left: -4px; border-width: 1px 0 0 1px; }
+.crop::after { bottom: -4px; right: -4px; border-width: 0 1px 1px 0; }
+
+#title {
+  pointer-events: none;
+}
+#title h1 {
+  margin: 0;
+  font: 300 34px/1 var(--sans);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+#title p {
+  margin: 4px 0 0;
+  font: 400 14px/1.25 var(--serif);
+  color: var(--mute);
+}
+
+#centerCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+#tabs {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#tabs button, #lay button {
+  font: 500 13px/1 var(--sans);
+  color: var(--g);
+  background: none;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+#tabs button:hover, #lay button:hover { border-color: var(--line-strong); }
+#tabs button:active, #lay button:active { transform: translateY(1px); }
+#tabs button:disabled, #lay button:disabled { opacity: 0.4; cursor: not-allowed; }
+#tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--hl-ink);
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#searchBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  width: 480px;
+  max-width: 100%;
+}
+#searchInput {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--g);
+  font: 400 13px/1.3 var(--sans);
+  padding: 4px;
+}
+#searchInput::placeholder { color: var(--mute); }
+.mini-btn {
+  font: 500 12px/1 var(--sans);
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--g);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mini-btn:hover { border-color: var(--ink); }
+.mini-btn:active { transform: translateY(1px); }
+.mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+.ctl-chip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 8px 12px;
+  font: 500 12px/1 var(--sans);
+  color: var(--g);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+}
+.ctl-chip:hover { border-color: var(--ink); background: var(--paper-2); }
+.ctl-chip:active { transform: translateY(1px); }
+.ctl-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.ctl-chip select {
+  background: var(--paper);
+  border: 0;
+  color: var(--g);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+  padding: 0;
+}
+.dot-warn {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  display: inline-block;
+}
+
+#canvasStage {
+  position: relative;
+  height: 100%;
+  pointer-events: none;
+}
+
+#stamp {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translate(-50%, 0) rotate(-4deg);
+  pointer-events: none;
+  font: 400 36px/1 var(--serif);
+  padding: 8px 20px 12px;
+  border: 3px double currentColor;
+  border-radius: 3px;
+}
+.js #stamp { opacity: 0; }
+.js #stamp:empty { display: none; }
+#stamp.red { color: var(--red); }
+#stamp.ink { color: var(--ink); }
+#stamp.pop { animation: pop 380ms cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+@keyframes pop {
+  0% { opacity: 0; transform: translate(-50%, -8px) rotate(-8deg) scale(1.32); }
+  65% { opacity: 0.94; }
+  100% { opacity: 0.9; transform: translate(-50%, 0) rotate(-4deg) scale(1); }
+}
+
+#rcpt {
+  position: relative;
+  width: 348px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--g);
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  padding: 20px 24px 24px;
+  filter: drop-shadow(0 14px 26px var(--shadow-rcpt));
+  background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgba(var(--g-hex), 0.04) 23px 24px);
+}
+.js #rcpt {
+  transform: translateX(20px) rotate(1deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 280ms ease;
+}
+.js #rcpt.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) rotate(-0.4deg);
+}
+#rcpt::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -8px;
+  height: 8px;
+  background:
+    linear-gradient(-45deg, transparent 5px, var(--paper) 0),
+    linear-gradient(45deg, transparent 5px, var(--paper) 0);
+  background-size: 10px 10px;
+}
+#rcpt .m {
+  font: 400 12px/1.5 var(--mono);
+  color: var(--mute);
+}
+#rcpt .m b { color: var(--g); font-weight: 600; }
+#rcpt q {
+  display: block;
+  quotes: "\201C" "\201D";
+  margin: 12px 0 16px;
+  font: 400 18px/1.32 var(--serif);
+}
+#rcpt mark {
+  background: linear-gradient(var(--hl), var(--hl)) 0 92%/0 45% no-repeat;
+  color: var(--hl-ink);
+  padding: 0 2px;
+  transition: background-size 760ms 240ms ease-out;
+}
+.js #rcpt.on mark { background-size: 100% 90%; }
+.tag {
+  display: inline-block;
+  font: 600 12px/1.2 var(--sans);
+  border: 1px solid var(--ink);
+  padding: 4px 8px;
+  margin-right: 8px;
+  color: var(--ink);
+}
+#rcptEdges {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font: 400 12px/1.45 var(--mono);
+  color: var(--mute);
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+#cap {
+  width: 400px;
+  max-width: 100%;
+  padding: 16px 20px;
+}
+#cmd {
+  display: block;
+  font: 500 12.5px/1.35 var(--mono);
+  color: var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+#cmd:empty { display: none; }
+#txt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 48px;
+}
+#dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#dots i {
+  height: 3px;
+  flex: 1;
+  background: var(--line);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+#dots i.on { background: var(--g); }
+#dots i.cur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left;
+  animation: fill var(--dur, 5400ms) linear forwards;
+}
+.pause #dots i.cur::after { animation: none; transform: none; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+#lay {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#lay button { opacity: 0.56; padding: 8px 12px; font-size: 12px; }
+#lay button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.lb {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 500 12px/1.2 var(--sans);
+  color: var(--g);
+  transition: opacity 220ms ease;
+  will-change: transform;
+  z-index: 2;
+  background: rgba(var(--paper-hex), 0.72);
+  padding: 4px 8px;
+  border-radius: 2px;
+}
+.lb em {
+  display: block;
+  font: 400 12.5px/1.2 var(--serif);
+  font-style: normal;
+  color: var(--ink);
+  margin-top: 2px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 220ms ease, max-height 220ms ease;
+}
+.lb.hi em { max-height: 20px; opacity: 1; }
+.lb.hi span { font-weight: 600; }
+.lb.sh {
+  font: 400 15px/1 var(--serif);
+  color: var(--mute);
+  background: transparent;
+  padding: 0;
+}
+
+#modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+#modalBackdrop.open { display: flex; }
+#modalCard {
+  width: 640px;
+  max-width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  padding: 20px 24px;
+  color: var(--g);
+}
+#modalCard h2 {
+  margin: 0 0 4px;
+  font: 400 24px/1.15 var(--serif);
+  text-wrap: balance;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 960px) {
+  #hud { padding: 12px; gap: 12px; }
+  #title h1 { font-size: 26px; }
+  #hudMid { grid-template-columns: 1fr; align-items: end; }
+  #rcpt { width: 100%; max-height: 210px; }
+  #lay { display: none; }
+  #stamp { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stamp.pop { animation: none; opacity: 0.9; }
+  #dots i.cur::after { animation: none; }
+}
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="Layered 3D architectural graph of decisions, code, and receipts"></canvas>
+  <div id="veil"></div>
+
+  <div id="hud">
+    <header id="hudTop">
+      <div id="title">
+        <h1>DecisionGraph</h1>
+        <p id="storeMeta">Institutional memory with receipts, live Relate store</p>
+      </div>
+
+      <div id="centerCol">
+        <nav class="panel crop" id="tabs" aria-label="Demo scenarios">
+          <button type="button" data-s="guard">Guard blocks a plan</button>
+          <button type="button" data-s="blast">Blast radius</button>
+          <button type="button" data-s="health">Graph health</button>
+        </nav>
+
+        <div class="panel" id="searchBar">
+          <input id="searchInput" type="text" placeholder="Search decisions or click a 3D figure (D-014, Alex, T-35)" />
+          <button id="morphBtn" type="button" class="mini-btn" title="Morph between 3D spatial view and 2D architectural blueprint">2D Blueprint</button>
+          <button id="playBtn" type="button" class="mini-btn" title="Toggle story playback (Space)">Pause</button>
+        </div>
+      </div>
+
+      <div id="topRight">
+        <label class="ctl-chip" title="Switch curated palette">
+          <span>Palette</span>
+          <select id="paletteSelect" aria-label="Color palette">
+            <option value="midnight">Hallmark Midnight</option>
+            <option value="lumen">Hallmark Lumen Brass</option>
+            <option value="editorial">Architectural Cobalt</option>
+            <option value="vellum">Hallmark Vellum</option>
+          </select>
+        </label>
+        <button id="healthBtn" type="button" class="ctl-chip">
+          <span class="dot-warn"></span>
+          <span class="tabular" id="healthLabel">Health: loading</span>
+        </button>
+        <button id="proposeBtn" type="button" class="ctl-chip">+ Propose Gate</button>
+      </div>
+    </header>
+
+    <main id="hudMid">
+      <div id="canvasStage">
+        <div id="stamp"></div>
+      </div>
+      <aside id="rcpt" aria-live="polite">
+        <div class="m"><span class="tag" id="rid"></span><span id="rst"></span></div>
+        <q id="rq"></q>
+        <div class="m" id="rm"></div>
+        <div id="rcptEdges"></div>
+      </aside>
+    </main>
+
+    <footer id="hudBot">
+      <section class="panel crop" id="cap">
+        <code id="cmd"></code>
+        <p id="txt"></p>
+        <div id="dots"></div>
+      </section>
+      <div class="panel" id="lay" aria-label="Layer visibility"></div>
+    </footer>
+  </div>
+
+  <div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalCard" class="crop">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <div>
+          <h2 id="modalTitle">Modal</h2>
+          <div id="modalSub" style="font:400 12.5px var(--mono);color:var(--mute);"></div>
+        </div>
+        <button id="closeModalBtn" type="button" class="ctl-chip">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    document.documentElement.classList.add("js");
+    const $ = s => document.querySelector(s);
+    const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const PALETTES = {
+      midnight: {
+        "--bg": "#0C1224", "--paper": "#121A32", "--paper-2": "#192442", "--ink": "#72B6FF",
+        "--g": "#EEF3FA", "--mute": "#92A2C3", "--red": "#F2685C", "--ok": "#50C88C", "--hl": "#F2C14E",
+        "--hl-ink": "#0C1224", "--line": "rgba(164, 188, 232, 0.16)", "--line-strong": "rgba(164, 188, 232, 0.34)",
+        "--veil-edge": "rgba(4, 8, 18, 0.32)", "--backdrop": "rgba(6, 10, 20, 0.64)",
+        "--shadow-rcpt": "rgba(3, 6, 14, 0.52)", "--paper-hex": "18, 26, 50", "--g-hex": "238, 243, 250", "--ink-hex": "114, 182, 255"
+      },
+      lumen: {
+        "--bg": "#110E1A", "--paper": "#191526", "--paper-2": "#231E34", "--ink": "#EAA844",
+        "--g": "#F5F2FA", "--mute": "#A89EC0", "--red": "#F06478", "--ok": "#5ED19B", "--hl": "#EAA844",
+        "--hl-ink": "#110E1A", "--line": "rgba(216, 206, 238, 0.16)", "--line-strong": "rgba(216, 206, 238, 0.34)",
+        "--veil-edge": "rgba(9, 7, 15, 0.36)", "--backdrop": "rgba(9, 7, 15, 0.68)",
+        "--shadow-rcpt": "rgba(5, 3, 10, 0.56)", "--paper-hex": "25, 21, 38", "--g-hex": "245, 242, 250", "--ink-hex": "234, 168, 68"
+      },
+      editorial: {
+        "--bg": "#E6E9E4", "--paper": "#F8F9F5", "--paper-2": "#EEF1EB", "--ink": "#1B3BD6",
+        "--g": "#1E2327", "--mute": "#5A625E", "--red": "#C8321F", "--ok": "#1F7A4C", "--hl": "#F3DC4A",
+        "--hl-ink": "#1E2327", "--line": "rgba(30, 35, 39, 0.18)", "--line-strong": "rgba(30, 35, 39, 0.36)",
+        "--veil-edge": "rgba(30, 35, 39, 0.14)", "--backdrop": "rgba(30, 35, 39, 0.28)",
+        "--shadow-rcpt": "rgba(30, 35, 39, 0.18)", "--paper-hex": "248, 249, 245", "--g-hex": "30, 35, 39", "--ink-hex": "27, 59, 214"
+      },
+      vellum: {
+        "--bg": "#ECE4D4", "--paper": "#F7F1E4", "--paper-2": "#E2D7C3", "--ink": "#273FA8",
+        "--g": "#2C231B", "--mute": "#66584A", "--red": "#A3281D", "--ok": "#1F7A4C", "--hl": "#F0D65C",
+        "--hl-ink": "#2C231B", "--line": "rgba(44, 35, 27, 0.18)", "--line-strong": "rgba(44, 35, 27, 0.36)",
+        "--veil-edge": "rgba(44, 35, 27, 0.14)", "--backdrop": "rgba(44, 35, 27, 0.28)",
+        "--shadow-rcpt": "rgba(44, 35, 27, 0.18)", "--paper-hex": "247, 241, 228", "--g-hex": "44, 35, 27", "--ink-hex": "39, 63, 168"
+      }
+    };
+
+    const LAYERS = [
+      { name: "Governance", y: 4.5 },
+      { name: "Decisions", y: 1.55 },
+      { name: "Code & tasks", y: -1.45 },
+      { name: "Receipts", y: -4.4 }
+    ];
+
+    // Spread spatial anchors for clear, overlap-free 3D legibility
+    const POSITIONS = {
+      "Maya": [-5.2, 1.0], "Alex": [-1.2, -1.8], "Sam": [2.8, 1.2], "Jo": [5.4, 1.9], "Priya": [0.8, 2.3],
+      "D-014": [-5.0, 0.4], "D-018": [-2.6, -1.9], "D-021": [1.8, 2.2], "D-009": [4.2, -0.6],
+      "D-003": [-5.8, -2.3], "D-012": [-3.6, -2.4], "D-016": [-0.8, 0.4], "D-017": [1.5, -0.5],
+      "D-011": [5.6, 2.0], "D-001": [-0.4, -2.5], "D-005": [-3.2, 2.2],
+      "src/tidewater/auth/session_store.py": [-5.8, 1.8],
+      "src/tidewater/checkout/order_status.py": [-2.0, 2.2],
+      "src/tidewater/gateway/rate_limiter.py": [2.4, -2.1],
+      "src/tidewater/catalog/read_through_cache.py": [5.4, 2.4],
+      "auth-sessions": [-4.6, -0.2], "checkout": [-0.2, 0.5], "catalog": [2.4, 2.0],
+      "api-gateway": [4.0, -1.2], "inventory": [0.2, -2.2],
+      "T-19": [-3.8, -2.3], "T-31": [2.2, 0.4], "T-32": [4.3, 1.5], "T-35": [5.8, -0.6],
+      "EV-D-014": [-5.0, 0.4], "EV-D-018": [-2.6, -1.9], "EV-D-021": [1.8, 2.0], "EV-D-009": [4.2, -0.6],
+      "EV-D-012": [-3.6, -2.2], "EV-D-016": [-0.8, 0.4], "EV-D-017": [1.5, -0.5], "EV-D-003": [-5.8, -2.1],
+      "EV-D-001": [-0.4, -2.3], "EV-D-005": [-3.2, 2.0]
+    };
+
+    const STORIES = {
+      guard: [
+        {
+          c: "dg brief src/tidewater/auth/session_store.py",
+          t: "The coding agent plans to cache sessions in Redis. Before editing, it inspects constraints on session_store.py.",
+          n: ["src/tidewater/auth/session_store.py", "auth-sessions"],
+          e: ["src/tidewater/auth/session_store.py-auth-sessions"],
+          cam: [0.64, 0.38, 22.5]
+        },
+        {
+          c: "dg guard --diff redis_session.diff",
+          t: "session_store.py is PART_OF auth-sessions, where D-014 forbids 'redis'. The diff is blocked (exit code 3).",
+          n: ["src/tidewater/auth/session_store.py", "auth-sessions", "D-014"],
+          e: ["src/tidewater/auth/session_store.py-auth-sessions", "D-014-auth-sessions"],
+          red: ["D-014"],
+          stamp: ["Blocked", "red"],
+          cam: [0.35, 0.34, 20]
+        },
+        {
+          t: "The block carries receipts: Maya's verbatim PR-142 outage quote and exact character span.",
+          n: ["D-014", "EV-D-014", "Maya", "auth-sessions"],
+          e: ["D-014-EV-D-014", "Maya-D-014", "Maya-auth-sessions"],
+          rc: "D-014",
+          cam: [-0.42, 0.32, 21]
+        },
+        {
+          c: "dg guard --diff catalog_cache.diff",
+          t: "It links sanctioned alternative D-018 (LRU cache) for auth, while D-021 still allows Redis on catalog.",
+          n: ["D-018", "auth-sessions", "EV-D-018", "D-021", "catalog"],
+          e: ["D-018-auth-sessions", "D-018-EV-D-018", "D-021-catalog"],
+          rc: "D-018",
+          stamp: ["Allowed alternative", "ink"],
+          cam: [0.55, 0.36, 22]
+        }
+      ],
+      blast: [
+        {
+          c: "dg blast D-009",
+          t: "A teammate proposes superseding D-009 (Token-bucket rate limiting). What downstream work does that touch?",
+          n: ["Sam", "D-009"],
+          e: ["Sam-D-009"],
+          rc: "D-009",
+          cam: [0.76, 0.36, 22]
+        },
+        {
+          t: "Hop 1: D-009 constrains api-gateway, owned by Sam.",
+          n: ["D-009", "api-gateway", "Sam"],
+          e: ["D-009-api-gateway", "Sam-api-gateway"],
+          cam: [0.9, 0.34, 20.5]
+        },
+        {
+          t: "Hops 2 and 3: Task T-31 depends on D-009 and blocks checkout load test T-32.",
+          n: ["D-009", "T-31", "T-32"],
+          e: ["T-31-D-009", "T-31-T-32"],
+          cam: [0.95, 0.38, 20]
+        },
+        {
+          t: "Hop 4: T-32 blocks promo launch T-35, exposing owner Alex. Every hop is a verifiable graph edge.",
+          n: ["T-31", "T-32", "T-35", "Alex"],
+          e: ["T-31-T-32", "T-32-T-35", "T-35-Alex"],
+          stamp: ["4 hops, Alex", "ink"],
+          cam: [0.3, 0.42, 23]
+        }
+      ],
+      health: [
+        {
+          c: "dg health",
+          t: "D-016 and D-017 both constrain checkout with opposite payment-retry rules. Health flags the active conflict.",
+          n: ["D-016", "D-017", "checkout"],
+          e: ["D-017-D-016", "D-016-checkout", "D-017-checkout"],
+          red: ["D-016", "D-017"],
+          rc: "D-016",
+          stamp: ["Conflict", "red"],
+          cam: [0.28, 0.34, 19.5]
+        },
+        {
+          t: "D-011 (Adopt feature flags) has zero supporting Evidence nodes. It stays visible and flagged.",
+          n: ["D-011", "checkout"],
+          e: ["D-011-checkout"],
+          red: ["D-011"],
+          rc: "D-011",
+          stamp: ["No receipt", "red"],
+          cam: [1.02, 0.38, 21.5]
+        },
+        {
+          t: "D-012 superseded D-003, and T-19 still depends on closed D-003, caught deterministically as stale.",
+          n: ["D-012", "D-003", "T-19"],
+          e: ["D-012-D-003", "T-19-D-003"],
+          red: ["T-19"],
+          rc: "D-012",
+          stamp: ["Stale task T-19", "red"],
+          cam: [-0.35, 0.36, 20]
+        }
+      ]
+    };
+
+    function makeOcta(r) {
+      const v = [[0,r,0],[r,0,0],[0,0,r],[-r,0,0],[0,0,-r],[0,-r,0]];
+      const f = [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]];
+      return { v, f };
+    }
+    function makeBox(w, h, d) {
+      const hw = w/2, hh = h/2, hd = d/2;
+      const v = [[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]];
+      const f = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]];
+      return { v, f };
+    }
+    function makeTetra(r) {
+      const a = r * 0.94, b = -r * 0.33;
+      const v = [[0,r,0],[0,b,a],[a*0.866,b,-a*0.5],[-a*0.866,b,-a*0.5]];
+      const f = [[0,1,2],[0,2,3],[0,3,1],[1,3,2]];
+      return { v, f };
+    }
+    const SHAPES = {
+      d: makeOcta(0.35), s: makeOcta(0.31), h: makeOcta(0.35), q: makeOcta(0.31), a: makeOcta(0.38),
+      c: makeBox(0.58, 0.58, 0.58), f: makeBox(0.3, 0.3, 0.3), e: makeBox(1.05, 0.07, 0.68),
+      t: makeTetra(0.38)
+    };
+
+    const canvas = $("#c");
+    const ctx = canvas.getContext("2d");
+    const nodes = {};
+    const nodeList = [];
+    const edges = [];
+    const receiptsByNode = {};
+    let liveHealth = null;
+
+    const layerState = LAYERS.map(l => ({
+      ...l,
+      curY: l.y,
+      on: true,
+      el: (() => {
+        const d = document.createElement("div");
+        d.className = "lb sh";
+        d.innerHTML = `<span>${l.name}</span>`;
+        document.body.appendChild(d);
+        return d;
+      })()
+    }));
+
+    layerState.forEach((L, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = L.name;
+      b.setAttribute("aria-pressed", "true");
+      b.onclick = () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        L.on = on;
+        L.el.style.display = on ? "" : "none";
+        nodeList.forEach(n => { if (n.ly === idx) n.lb.style.display = on ? "" : "none"; });
+      };
+      $("#lay").appendChild(b);
+    });
+
+    function addNode(id, short, full, ly, kind, idxHint) {
+      const pos = POSITIONS[id] || [((idxHint % 5) - 2) * 2.4, ((Math.floor(idxHint / 5) % 3) - 1) * 1.8];
+      const lb = document.createElement("div");
+      lb.className = "lb";
+      lb.innerHTML = `<span>${short}</span><em>${full}</em>`;
+      document.body.appendChild(lb);
+      const node = {
+        id, short, full, ly, x: pos[0], y: LAYERS[ly].y + 0.34, z: pos[1],
+        kind, idx: nodeList.length, op: 1, lb, sx: 0, sy: 0, scale: 1
+      };
+      nodes[id] = node;
+      nodeList.push(node);
+    }
+
+    function readCssVars() {
+      const s = getComputedStyle(document.documentElement);
+      const v = k => s.getPropertyValue(k).trim();
+      return {
+        bg: v("--bg"), paper: v("--paper"), paper2: v("--paper-2"), ink: v("--ink"),
+        g: v("--g"), mute: v("--mute"), red: v("--red"), hl: v("--hl"),
+        paperRgb: v("--paper-hex"), gRgb: v("--g-hex"), inkRgb: v("--ink-hex")
+      };
+    }
+    let palette = readCssVars();
+
+    let sc = "guard", ix = 0, playing = !RM, tm = 0, idleAt = 0;
+    let is2DBlueprint = false, morphProgress = 1;
+    let H = new Set(), HE = new Set(), RD = new Set(), selectedId = null;
+    let yaw = 0.64, pitch = 0.38, dist = 22.5, tyaw = 0.64, tpitch = 0.38, tdist = 22.5;
+    let pointerNdc = { x: 0, y: 0 };
+    let dragging = false, dragMoved = false, lastPt = [0, 0];
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(innerHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    function project(x, y, z, effYaw, effPitch) {
+      const cy = Math.cos(effYaw), sy = Math.sin(effYaw);
+      const cp = Math.cos(effPitch), sp = Math.sin(effPitch);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const fov = 920;
+      const camZ = dist * 46;
+      const depth = camZ + z2 * 46;
+      const s = fov / Math.max(180, depth);
+      return { sx: innerWidth / 2 + x1 * 46 * s, sy: innerHeight / 2 - y2 * 46 * s, z: z2, s };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function showReceipt(rcKey, nodeObj) {
+      const rp = $("#rcpt");
+      const r = rcKey ? receiptsByNode[rcKey] : null;
+      rp.classList.remove("on");
+      if (r) {
+        $("#rid").textContent = r.id;
+        $("#rst").textContent = r.st;
+        if (r.quote && r.sourceText) {
+          const idx = r.sourceText.indexOf(r.quote);
+          if (idx >= 0) {
+            const before = escapeHtml(r.sourceText.slice(Math.max(0, idx - 60), idx));
+            const after = escapeHtml(r.sourceText.slice(idx + r.quote.length, idx + r.quote.length + 60));
+            $("#rq").innerHTML = `${before}<mark>${escapeHtml(r.quote)}</mark>${after}`;
+          } else {
+            $("#rq").innerHTML = `<mark>${escapeHtml(r.quote)}</mark>`;
+          }
+        } else {
+          $("#rq").innerHTML = escapeHtml(r.fallback || "No verbatim Evidence node is attached. Flagged by dg health.");
+        }
+        $("#rm").innerHTML = `<b>${escapeHtml(r.src)}</b><br>${escapeHtml(r.meta)}`;
+        const inc = edges.filter(e => e.a === rcKey || e.b === rcKey);
+        $("#rcptEdges").innerHTML = inc.map(e => `${escapeHtml(nodes[e.a]?.short || e.a)} -[${escapeHtml(e.rel)}]-&gt; ${escapeHtml(nodes[e.b]?.short || e.b)}`).join("<br>");
+        setTimeout(() => rp.classList.add("on"), 30);
+      } else if (nodeObj) {
+        $("#rid").textContent = nodeObj.short;
+        $("#rst").textContent = LAYERS[nodeObj.ly].name;
+        $("#rq").innerHTML = escapeHtml(nodeObj.full || nodeObj.short);
+        $("#rm").innerHTML = `<b>Graph node (${escapeHtml(nodeObj.id)})</b><br>Click a Decision figure to inspect verbatim receipts.`;
+        const inc = edges.filter(e => e.a === nodeObj.id || e.b === nodeObj.id);
+        $("#rcptEdges").innerHTML = inc.map(e => `${escapeHtml(nodes[e.a]?.short || e.a)} -[${escapeHtml(e.rel)}]-&gt; ${escapeHtml(nodes[e.b]?.short || e.b)}`).join("<br>");
+        setTimeout(() => rp.classList.add("on"), 30);
+      }
+    }
+
+    function go(s, i) {
+      sc = s; ix = i; selectedId = null;
+      const st = STORIES[s][i];
+      H = new Set(st.n || []);
+      HE = new Set(st.e || []);
+      RD = new Set(st.red || []);
+      $("#cmd").textContent = st.c ? `$ ${st.c}` : "";
+      $("#txt").textContent = st.t;
+      if (st.cam && !is2DBlueprint) {
+        tyaw = st.cam[0];
+        tpitch = st.cam[1];
+        tdist = st.cam[2] * (innerWidth < 960 ? 1.32 : 1);
+      }
+      const sp = $("#stamp");
+      sp.className = "";
+      void sp.offsetWidth;
+      if (st.stamp) {
+        sp.textContent = st.stamp[0];
+        sp.className = `${st.stamp[1]} pop`;
+      }
+      showReceipt(st.rc || null, st.n?.[0] ? nodes[st.n[0]] : null);
+      document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+
+      const dt = $("#dots");
+      dt.innerHTML = "";
+      STORIES[s].forEach((_, j) => {
+        const d = document.createElement("i");
+        d.className = (j < i ? "on " : "") + (j === i ? "on cur" : "");
+        d.onclick = () => {
+          playing = false;
+          updatePlayUi();
+          go(s, j);
+        };
+        dt.appendChild(d);
+      });
+
+      document.body.classList.toggle("pause", !playing);
+      clearTimeout(tm);
+      if (playing) tm = setTimeout(next, 5400);
+    }
+
+    function next() {
+      const ks = Object.keys(STORIES);
+      let i = ix + 1, s = sc;
+      if (i >= STORIES[s].length) {
+        s = ks[(ks.indexOf(s) + 1) % ks.length];
+        i = 0;
+      }
+      go(s, i);
+    }
+
+    function updatePlayUi() {
+      $("#playBtn").textContent = playing ? "Pause" : "Play";
+      document.body.classList.toggle("pause", !playing);
+    }
+
+    document.querySelectorAll("#tabs button").forEach(b => {
+      b.onclick = () => go(b.dataset.s, 0);
+    });
+
+    $("#playBtn").onclick = () => {
+      playing = !playing;
+      updatePlayUi();
+      if (playing) go(sc, ix);
+      else clearTimeout(tm);
+    };
+
+    $("#morphBtn").onclick = () => {
+      is2DBlueprint = !is2DBlueprint;
+      $("#morphBtn").textContent = is2DBlueprint ? "3D Spatial" : "2D Blueprint";
+      if (is2DBlueprint) {
+        tyaw = 0;
+        tpitch = 1.48;
+        tdist = 23;
+      } else {
+        const cam = STORIES[sc][ix].cam || [0.64, 0.38, 22.5];
+        tyaw = cam[0];
+        tpitch = cam[1];
+        tdist = cam[2];
+      }
+    };
+
+    $("#searchInput").addEventListener("input", async e => {
+      const q = e.target.value.trim();
+      if (!q) return;
+      const ql = q.toLowerCase();
+      let hit = nodeList.find(n =>
+        n.id.toLowerCase().includes(ql) ||
+        n.short.toLowerCase().includes(ql) ||
+        n.full.toLowerCase().includes(ql)
+      );
+      if (!hit) {
+        try {
+          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            const firstId = data.results?.[0]?.id;
+            if (firstId && nodes[firstId]) hit = nodes[firstId];
+          }
+        } catch {
+          // Ignore transient fetch errors while typing
+        }
+      }
+      if (hit) {
+        focusNode(hit);
+      }
+    });
+
+    async function focusNode(hit) {
+      playing = false;
+      updatePlayUi();
+      clearTimeout(tm);
+      selectedId = hit.id;
+      H = new Set([hit.id]);
+      HE = new Set();
+      RD = new Set(hit.kind === "h" ? [hit.id] : []);
+      edges.forEach(ed => {
+        if (ed.a === hit.id || ed.b === hit.id) {
+          H.add(ed.a); H.add(ed.b);
+          HE.add(`${ed.a}-${ed.b}`);
+        }
+      });
+      showReceipt(receiptsByNode[hit.id] ? hit.id : null, hit);
+      if (hit.kind === "d" || hit.kind === "s") {
+        try {
+          const resp = await fetch(`/api/blast?id=${encodeURIComponent(hit.id)}`);
+          if (resp.ok) {
+            const b = await resp.json();
+            if (b.impacted_tasks?.length) {
+              $("#cmd").textContent = `$ dg blast ${hit.id}`;
+              $("#txt").textContent = `Max hop depth ${b.max_depth}: ${b.impacted_tasks.map(t => `${t.id} (hop ${t.depth})`).join(", ")}. Owners: ${b.affected_owners.join(", ")}.`;
+              b.impacted_tasks.forEach(t => H.add(t.id));
+              b.affected_owners.forEach(o => H.add(o));
+            }
+          }
+        } catch {
+          // Keep local highlight if server unavailable
+        }
+      }
+    }
+
+    $("#paletteSelect").addEventListener("change", e => {
+      const tokens = PALETTES[e.target.value] || PALETTES.midnight;
+      for (const [k, val] of Object.entries(tokens)) {
+        document.documentElement.style.setProperty(k, val);
+      }
+      palette = readCssVars();
+    });
+
+    function openModal(title, sub, html) {
+      $("#modalTitle").textContent = title;
+      $("#modalSub").textContent = sub;
+      $("#modalBody").innerHTML = html;
+      $("#modalBackdrop").classList.add("open");
+    }
+    $("#closeModalBtn").onclick = () => $("#modalBackdrop").classList.remove("open");
+    $("#modalBackdrop").onclick = e => { if (e.target === $("#modalBackdrop")) $("#modalBackdrop").classList.remove("open"); };
+
+    $("#healthBtn").onclick = () => {
+      go("health", 0);
+      const h = liveHealth || { score: 55, status: "critical", unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
+      const items = [];
+      for (const c of h.unresolved_conflicts) {
+        items.push(`<div style="padding:12px;border:1px solid var(--red);background:var(--paper-2);"><b>Unresolved Conflict (-20)</b>: ${escapeHtml(c.left_id)} &lt;-&gt; ${escapeHtml(c.right_id)}<br><span style="color:var(--mute);">${escapeHtml(c.left_title)} vs ${escapeHtml(c.right_title)}</span></div>`);
+      }
+      for (const s of h.stale_dependencies) {
+        items.push(`<div style="padding:12px;border:1px solid var(--line-strong);background:var(--paper-2);"><b>Stale Dependency (-15)</b>: ${escapeHtml(s.task_id)} -&gt; ${escapeHtml(s.decision_id)}<br><span style="color:var(--mute);">Replaced by ${escapeHtml(s.replaced_by || "none")}</span></div>`);
+      }
+      for (const g of h.evidence_gaps) {
+        items.push(`<div style="padding:12px;border:1px solid var(--line-strong);background:var(--paper-2);"><b>Evidence Gap (-10)</b>: ${escapeHtml(g.id)} (${escapeHtml(g.title)})<br><span style="color:var(--mute);">0 SUPPORTED_BY Evidence nodes attached</span></div>`);
+      }
+      openModal(`Graph Health Audit: ${h.score} / 100 (${h.status})`, "$ dg health --json (live Relate query)", `<div style="display:grid;gap:12px;font-size:13px;">${items.join("") || "No issues found."}</div>`);
+    };
+
+    $("#proposeBtn").onclick = () => {
+      openModal(
+        "Write-Back Provenance Gate",
+        "$ dg propose --quote ... --source ADR-022 (live POST /api/propose-check)",
+        `<div style="display:grid;gap:12px;font-size:13px;">
+          <label style="color:var(--mute);">Source Text</label>
+          <textarea id="srcTxt" rows="3" style="width:100%;padding:8px;font:12px var(--mono);border:1px solid var(--line-strong);background:var(--paper-2);color:var(--g);">ADR-022: After load testing token buckets at 40k RPS, we replace static limits with adaptive gateway rate limiting.</textarea>
+          <label style="color:var(--mute);">Verbatim Evidence Quote (edit any character to test rejection)</label>
+          <textarea id="qtTxt" rows="2" style="width:100%;padding:8px;font:12px var(--mono);border:1px solid var(--line-strong);background:var(--paper-2);color:var(--g);">we replace static limits with adaptive gateway rate limiting</textarea>
+          <div id="gateOut" style="padding:12px;border:1px solid var(--line);font:12.5px var(--mono);">Checking...</div>
+        </div>`
+      );
+      const check = async () => {
+        const s = $("#srcTxt").value, q = $("#qtTxt").value, out = $("#gateOut");
+        const resp = await fetch("/api/propose-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quote: q, source_text: s })
+        });
+        const res = await resp.json();
+        if (res.valid) {
+          out.style.borderColor = "var(--ok)";
+          out.textContent = `ACCEPTED: verbatim span [${res.span[0]}:${res.span[1]}] verified -> ready for dg propose.`;
+        } else {
+          out.style.borderColor = "var(--red)";
+          out.textContent = `REJECTED (ProvenanceError): ${res.error}`;
+        }
+      };
+      $("#srcTxt").oninput = check;
+      $("#qtTxt").oninput = check;
+      check();
+    };
+
+    addEventListener("keydown", e => {
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        playing = !playing;
+        updatePlayUi();
+        if (playing) go(sc, ix); else clearTimeout(tm);
+      } else if (e.code === "ArrowRight") {
+        playing = false;
+        updatePlayUi();
+        next();
+      }
+    });
+
+    canvas.onpointerdown = e => {
+      dragging = true;
+      dragMoved = false;
+      lastPt = [e.clientX, e.clientY];
+      canvas.style.cursor = "grabbing";
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove = e => {
+      pointerNdc.x = (e.clientX / innerWidth - 0.5) * 2;
+      pointerNdc.y = (e.clientY / innerHeight - 0.5) * 2;
+      if (!dragging) return;
+      const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
+      if (Math.hypot(dx, dy) > 3) dragMoved = true;
+      tyaw -= dx * 0.006;
+      tpitch = Math.max(0.08, Math.min(1.5, tpitch + dy * 0.005));
+      lastPt = [e.clientX, e.clientY];
+      idleAt = performance.now();
+    };
+    canvas.onpointerup = e => {
+      if (!dragMoved) {
+        let hit = null, bestD = 24;
+        for (const n of nodeList) {
+          if (!layerState[n.ly].on) continue;
+          const d = Math.hypot(e.clientX - n.sx, e.clientY - n.sy);
+          if (d < bestD) { bestD = d; hit = n; }
+        }
+        if (hit) focusNode(hit);
+      }
+      dragging = false;
+      canvas.style.cursor = "grab";
+    };
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      tdist = Math.max(12, Math.min(34, tdist + e.deltaY * 0.014));
+    }, { passive: false });
+
+    function shadeFace(v0, v1, v2, baseRgb, litScale) {
+      const ux = v1[0] - v0[0], uy = v1[1] - v0[1], uz = v1[2] - v0[2];
+      const vx = v2[0] - v0[0], vy = v2[1] - v0[1], vz = v2[2] - v0[2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const dot = Math.max(0, (nx * 0.45 + ny * 0.78 + nz * 0.42) / len);
+      const a = (0.35 + dot * 0.65) * litScale;
+      return `rgba(${baseRgb}, ${Math.min(1, a).toFixed(2)})`;
+    }
+
+    function drawPolyhedron(node, sx, sy, s, rot, effYaw, effPitch, fillHex, strokeHex, op, dashed, isLit) {
+      const shape = SHAPES[node.kind];
+      if (!shape) {
+        const r = 10.5 * s;
+        ctx.save();
+        ctx.globalAlpha = op;
+        const grad = ctx.createRadialGradient(sx - r * 0.3, sy - r * 0.3, r * 0.1, sx, sy, r);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.45, fillHex);
+        grad.addColorStop(1, palette.paper);
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = strokeHex;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      const cr = Math.cos(rot), sr = Math.sin(rot);
+      const worldVerts = shape.v.map(([vx, vy, vz]) => [
+        node.x + vx * cr - vz * sr,
+        node.y + vy,
+        node.z + vx * sr + vz * cr
+      ]);
+      const pts = worldVerts.map(([wx, wy, wz]) => project(wx, wy, wz, effYaw, effPitch));
+
+      ctx.save();
+      ctx.globalAlpha = op;
+      ctx.lineWidth = isLit ? 1.3 : 1.05;
+      if (dashed) ctx.setLineDash([4, 3]);
+
+      const sortedFaces = shape.f.map(face => ({
+        face,
+        z: face.reduce((acc, idx) => acc + pts[idx].z, 0) / face.length
+      })).sort((a, b) => b.z - a.z);
+
+      for (const { face } of sortedFaces) {
+        ctx.beginPath();
+        face.forEach((idx, k) => {
+          const p = pts[idx];
+          if (k === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fillHex;
+        ctx.fill();
+        if (isLit) {
+          ctx.fillStyle = shadeFace(worldVerts[face[0]], worldVerts[face[1]], worldVerts[face[2]], palette.gRgb, 0.16);
+          ctx.fill();
+        }
+        ctx.strokeStyle = strokeHex;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function boxesCollide(a, b) {
+      return !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1);
+    }
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const idle = now - idleAt > 5000 && !RM && !is2DBlueprint;
+      yaw += (tyaw - yaw) * 0.065;
+      pitch += (tpitch - pitch) * 0.065;
+      dist += (tdist - dist) * 0.065;
+      morphProgress += ((is2DBlueprint ? 0.14 : 1.0) - morphProgress) * 0.08;
+
+      const sway = idle ? Math.sin(now / 3600) * 0.04 : 0;
+      const effYaw = yaw + sway + (RM || is2DBlueprint ? 0 : pointerNdc.x * 0.035);
+      const effPitch = pitch + (RM || is2DBlueprint ? 0 : pointerNdc.y * 0.025);
+
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+      const anyHi = H.size > 0;
+      const w = 7.1, d = 3.35;
+
+      layerState.forEach(L => { L.curY = L.y * morphProgress; });
+
+      const orderedLayers = [...layerState].sort((a, b) => {
+        const pa = project(0, a.curY, 0, effYaw, effPitch);
+        const pb = project(0, b.curY, 0, effYaw, effPitch);
+        return pb.z - pa.z;
+      });
+
+      for (const L of orderedLayers) {
+        if (!L.on) continue;
+        const corners = [[-w, L.curY, -d], [w, L.curY, -d], [w, L.curY, d], [-w, L.curY, d]].map(([x, y, z]) => project(x, y, z, effYaw, effPitch));
+        ctx.save();
+        ctx.beginPath();
+        corners.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${palette.paperRgb}, 0.64)`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${palette.gRgb}, 0.24)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(${palette.gRgb}, 0.18)`;
+        for (let gx = -6; gx <= 6; gx += 1.5) {
+          for (let gz = -2.5; gz <= 2.5; gz += 1.25) {
+            const gp = project(gx, L.curY, gz, effYaw, effPitch);
+            ctx.fillRect(gp.sx - 0.7, gp.sy - 0.7, 1.4, 1.4);
+          }
+        }
+
+        ctx.strokeStyle = `rgba(${palette.inkRgb}, 0.6)`;
+        ctx.lineWidth = 1.3;
+        const ticks = [
+          [[-w, -d], [-w + 0.55, -d], [-w, -d + 0.55]],
+          [[w, -d], [w - 0.55, -d], [w, -d + 0.55]],
+          [[w, d], [w - 0.55, d], [w, d - 0.55]],
+          [[-w, d], [-w + 0.55, d], [-w, d - 0.55]]
+        ];
+        for (const [c0, c1, c2] of ticks) {
+          const p0 = project(c0[0], L.curY, c0[1], effYaw, effPitch);
+          const p1 = project(c1[0], L.curY, c1[1], effYaw, effPitch);
+          const p2 = project(c2[0], L.curY, c2[1], effYaw, effPitch);
+          ctx.beginPath();
+          ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p0.sx, p0.sy); ctx.lineTo(p2.sx, p2.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const lblPos = project(-w - 0.15, L.curY, d + 0.25, effYaw, effPitch);
+        L.el.style.transform = `translate(${lblPos.sx | 0}px,${lblPos.sy | 0}px)`;
+        L.el.style.opacity = is2DBlueprint ? "0" : (anyHi ? "0.62" : "0.92");
+      }
+
+      for (const n of nodeList) {
+        const hi = H.has(n.id);
+        const tg = anyHi ? (hi ? 1 : 0.2) : 1;
+        n.op += (tg - n.op) * 0.14;
+        const bob = RM ? 0 : Math.sin(now / 1100 + n.idx) * 0.05;
+        n.y = (layerState[n.ly].curY + 0.34) + bob + (hi ? 0.14 : 0);
+        const p = project(n.x, n.y, n.z, effYaw, effPitch);
+        n.sx = p.sx; n.sy = p.sy; n.zProj = p.z; n.scale = p.s;
+
+        if (hi && layerState[n.ly].on && morphProgress > 0.35) {
+          const floorPt = project(n.x, layerState[n.ly].curY, n.z, effYaw, effPitch);
+          ctx.save();
+          ctx.strokeStyle = RD.has(n.id) ? palette.red : palette.ink;
+          ctx.globalAlpha = 0.55;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(n.sx, n.sy);
+          ctx.lineTo(floorPt.sx, floorPt.sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.ellipse(floorPt.sx, floorPt.sy, 7 * floorPt.s, 3.2 * floorPt.s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      for (const e of edges) {
+        const A = nodes[e.a], B = nodes[e.b];
+        if (!A || !B || !layerState[A.ly].on || !layerState[B.ly].on) continue;
+        const on = HE.has(`${e.a}-${e.b}`) || HE.has(`${e.b}-${e.a}`);
+        e.op += ((on ? 1 : (anyHi ? 0.1 : 0.3)) - e.op) * 0.14;
+        const isRed = on && (RD.has(e.a) || RD.has(e.b) || e.x);
+
+        const midX = (A.x + B.x) / 2;
+        const midY = (A.y + B.y) / 2 + (A.ly === B.ly ? 0.95 : 0);
+        const midZ = (A.z + B.z) / 2;
+        const p0 = { sx: A.sx, sy: A.sy };
+        const pm = project(midX, midY, midZ, effYaw, effPitch);
+        const p1 = { sx: B.sx, sy: B.sy };
+
+        ctx.save();
+        ctx.globalAlpha = e.op;
+        ctx.strokeStyle = on ? (isRed ? palette.red : palette.ink) : palette.mute;
+        ctx.lineWidth = on ? 2.2 : 1.0;
+        if (e.x) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p0.sx, p0.sy);
+        ctx.quadraticCurveTo(pm.sx, pm.sy, p1.sx, p1.sy);
+        ctx.stroke();
+
+        if (on && !RM) {
+          const t = (now / 1600 + e.ph) % 1;
+          const omt = 1 - t;
+          const qx = omt * omt * p0.sx + 2 * omt * t * pm.sx + t * t * p1.sx;
+          const qy = omt * omt * p0.sy + 2 * omt * t * pm.sy + t * t * p1.sy;
+          ctx.setLineDash([]);
+          ctx.fillStyle = isRed ? palette.red : palette.hl;
+          ctx.beginPath();
+          ctx.arc(qx, qy, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      const sortedNodes = [...nodeList].sort((a, b) => b.zProj - a.zProj);
+      for (const n of sortedNodes) {
+        if (!layerState[n.ly].on) continue;
+        const hi = H.has(n.id);
+        const isRed = RD.has(n.id);
+        const rot = RM ? 0.4 : (now / 2600 + n.idx);
+
+        let fill = palette.paper2;
+        let stroke = palette.g;
+        if (isRed) {
+          fill = palette.red;
+          stroke = palette.red;
+        } else if (n.kind === "d" || n.kind === "a") {
+          fill = hi ? palette.ink : palette.paper2;
+          stroke = palette.ink;
+        } else if (n.kind === "e") {
+          fill = palette.paper;
+          stroke = palette.ink;
+        } else if (n.kind === "p" || n.kind === "t") {
+          fill = hi ? palette.ink : palette.g;
+          stroke = hi ? palette.ink : palette.g;
+        } else if (n.kind === "q" || n.kind === "h") {
+          fill = palette.paper;
+          stroke = n.kind === "h" ? palette.red : palette.ink;
+        }
+
+        if (n.kind === "h" || n.kind === "q" || n.id === selectedId) {
+          ctx.save();
+          ctx.globalAlpha = n.op;
+          ctx.strokeStyle = n.kind === "h" ? palette.red : palette.ink;
+          ctx.lineWidth = n.id === selectedId ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.ellipse(n.sx, n.sy + 10 * n.scale, 18 * n.scale, 8 * n.scale, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawPolyhedron(n, n.sx, n.sy, n.scale, rot, effYaw, effPitch, fill, stroke, n.op, n.kind === "s", hi);
+      }
+
+      // Deterministic 2D screen-space label de-overlapping pass
+      const hudExclusion = ["#hudTop", "#cap", "#lay", "#rcpt.on"]
+        .map(sel => $(sel))
+        .filter(Boolean)
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          return { x0: r.left - 4, y0: r.top - 4, x1: r.right + 4, y1: r.bottom + 4 };
+        });
+
+      const placedBoxes = [...hudExclusion];
+      const priorityNodes = [...nodeList].sort((a, b) => {
+        const pa = (a.id === selectedId ? 2 : H.has(a.id) ? 1 : 0);
+        const pb = (b.id === selectedId ? 2 : H.has(b.id) ? 1 : 0);
+        if (pa !== pb) return pb - pa;
+        return a.zProj - b.zProj;
+      });
+
+      for (const n of priorityNodes) {
+        if (!layerState[n.ly].on) continue;
+        const hi = H.has(n.id);
+        n.lb.classList.toggle("hi", hi && !!n.full);
+        const lw = Math.max(54, n.short.length * 7.2 + 16);
+        const lh = hi && n.full ? 38 : 22;
+
+        const candidates = [
+          [n.sx + 12, n.sy - 20],
+          [n.sx + 12, n.sy + 8],
+          [n.sx - lw - 12, n.sy - 20],
+          [n.sx - lw - 12, n.sy + 8]
+        ];
+        let chosen = null;
+        for (const [cx, cy] of candidates) {
+          const box = { x0: cx, y0: cy, x1: cx + lw, y1: cy + lh };
+          if (box.x0 < 8 || box.x1 > innerWidth - 8 || box.y0 < 8 || box.y1 > innerHeight - 8) continue;
+          if (!placedBoxes.some(pb => boxesCollide(box, pb))) {
+            chosen = { cx, cy, box };
+            break;
+          }
+        }
+        if (chosen) {
+          placedBoxes.push(chosen.box);
+          n.lb.style.transform = `translate(${chosen.cx | 0}px,${chosen.cy | 0}px)`;
+          n.lb.style.opacity = anyHi ? (hi ? "1" : "0.3") : "0.84";
+        } else if (hi) {
+          n.lb.style.transform = `translate(${(n.sx + 12) | 0}px,${(n.sy - 20) | 0}px)`;
+          n.lb.style.opacity = "0.95";
+        } else {
+          n.lb.style.opacity = "0";
+        }
+      }
+    }
+
+    async function bootstrap() {
+      const resp = await fetch("/api/graph");
+      const data = await resp.json();
+      liveHealth = data.health;
+      $("#healthLabel").textContent = `Health ${liveHealth.score}/100 (${liveHealth.total_issues} issues)`;
+      $("#storeMeta").textContent = `${data.decisions.length} decisions, ${data.components.length} components, ${data.edges.length} edges (${data.db_path})`;
+
+      data.people.forEach((p, i) => addNode(p.id, p.label, p.owns.length ? `owns ${p.owns.join(", ")}` : p.role, 0, "p", i));
+      data.agents.forEach((a, i) => addNode(a.id, a.label, a.model || "coding agent", 0, "a", data.people.length + i));
+      data.decisions.forEach((d, i) => {
+        const kind = d.status === "superseded" ? "s" : d.status === "proposed" ? "q" : (!d.receipts?.length ? "h" : "d");
+        addNode(d.id, d.id, d.label, 1, kind, i);
+        const rc = d.receipts?.[0];
+        receiptsByNode[d.id] = rc
+          ? {
+              id: d.id,
+              st: `${d.status}${d.forbid_patterns?.length ? `, forbids [${d.forbid_patterns.join(", ")}]` : ""}`,
+              quote: rc.quote,
+              sourceText: rc.source_text,
+              src: `${rc.source_ref}, owner ${(d.proposers || []).join(", ") || "team"}`,
+              meta: `${d.decided_at}, verbatim span [${rc.span_start}:${rc.span_end}]`
+            }
+          : {
+              id: d.id,
+              st: `${d.status}, MISSING EVIDENCE`,
+              fallback: "No verbatim Evidence node is attached to this Decision. Flagged by dg health.",
+              src: `${d.label} (no Evidence node)`,
+              meta: `${d.decided_at}, evidence gap`
+            };
+      });
+      data.files.forEach((f, i) => {
+        const short = f.id.split("/").pop();
+        addNode(f.id, short, f.id, 2, "f", i);
+      });
+      data.components.forEach((c, i) => addNode(c.id, c.label, "component", 2, "c", data.files.length + i));
+      data.tasks.forEach((t, i) => addNode(t.id, t.id, t.label, 2, "t", data.files.length + data.components.length + i));
+      data.evidence.forEach((e, i) => addNode(e.id, e.source_id, e.ref, 3, "e", i));
+
+      data.edges.forEach(e => {
+        if (nodes[e.src] && nodes[e.dst]) {
+          edges.push({ a: e.src, b: e.dst, rel: e.rel, x: e.rel === "CONFLICTS_WITH", op: 0.3, ph: Math.random() });
+        }
+      });
+
+      go("guard", 0);
+      requestAnimationFrame(tick);
+    }
+
+    bootstrap().catch(err => {
+      $("#txt").textContent = `Failed to load graph from Relate API: ${err}`;
+    });
+  })();
+  </script>
+</body>
+</html>
