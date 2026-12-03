@@ -507,10 +507,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       </div>
 
       <nav id="stageNav" aria-label="Showcase stages">
-        <button type="button" class="nav-pill" data-stage="0" aria-pressed="true">01 Overview</button>
+        <button type="button" class="nav-pill" data-stage="0" aria-pressed="false">01 Overview</button>
         <button type="button" class="nav-pill" data-stage="1" aria-pressed="false">02 Guard</button>
         <button type="button" class="nav-pill" data-stage="2" aria-pressed="false">03 Blast</button>
-        <button type="button" class="nav-pill" data-stage="3" aria-pressed="false">04 Health</button>
+        <button type="button" class="nav-pill" data-stage="3" aria-pressed="true">04 Health</button>
         <button type="button" class="nav-pill" data-stage="4" aria-pressed="false">05 Setup</button>
       </nav>
 
@@ -529,7 +529,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
     <main id="showcaseFrame">
       <!-- 01 OVERVIEW: Live Interactive 3D Layered + 4D Time Graph -->
-      <section id="panel-0" class="stage-panel active" aria-label="3D and 4D graph overview">
+      <section id="panel-0" class="stage-panel" aria-label="3D and 4D graph overview">
         <div id="canvasBox">
           <canvas id="c" aria-label="Interactive 3D layered and 4D time graph"></canvas>
           <div id="canvasTopBar">
@@ -622,7 +622,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       </section>
 
       <!-- 04 HEALTH: Pixel-Faithful Stitch Radial Gauge + 3 Clean Cards -->
-      <section id="panel-3" class="stage-panel" aria-label="Deterministic health audit">
+      <section id="panel-3" class="stage-panel active" aria-label="Deterministic health audit">
         <div class="health-row">
           <div class="gauge-wrap" aria-label="Health score radial gauge">
             <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
@@ -699,7 +699,7 @@ blast D-009 92.97 ms (median)</pre>
       </section>
 
       <footer id="frameFooter">
-        <span id="footerStage">Stage 01 / 05 · Overview</span>
+        <span id="footerStage">Stage 04 / 05 · Health</span>
         <span>Relate by Neo4j Hackathon 2026</span>
       </footer>
     </main>
@@ -745,7 +745,7 @@ blast D-009 92.97 ms (median)</pre>
       "Stage 05 / 05 · Setup"
     ];
 
-    let activeStage = 0; // Start on 01 Overview (HD 3D + 4D interactive studio) inside Stitch frame
+    let activeStage = 3; // Opens cleanly on Stage 04 Health (matching Stitch preview) or click 01..05!
     let liveGraph = null;
     let liveHealth = { score: 55, total_issues: 3, unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
     const receiptsByNode = {};
@@ -904,77 +904,10 @@ blast D-009 92.97 ms (median)</pre>
     };
     const NODE_ERA = { "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0, "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1, "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2, "T-19": 3 };
     const ERA_LABELS = ["4D Time: Jan 2025", "4D Time: Aug 2025", "4D Time: Sep 2025", "4D Time: Live Now"];
-    function makeOcta(r) { return { v: [[0,r,0],[r,0,0],[0,0,r],[-r,0,0],[0,0,-r],[0,-r,0]], f: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]] }; }
-    function makeBox(w, h, d) { const hw=w/2,hh=h/2,hd=d/2; return { v: [[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]], f: [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]] }; }
-    function makeTetra(r) { const a=r*0.94,b=-r*0.33; return { v: [[0,r,0],[0,b,a],[a*0.866,b,-a*0.5],[-a*0.866,b,-a*0.5]], f: [[0,1,2],[0,2,3],[0,3,1],[1,3,2]] }; }
-    const SHAPES = { rule: makeOcta(0.42), person: makeOcta(0.34), proof: makeBox(0.76,0.08,0.5), comp: makeBox(0.62,0.3,0.62), task: makeTetra(0.4) };
-
-    const stars = Array.from({ length: 52 }, (_, i) => ({
-      x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 16 - 8,
-      y: (Math.cos(i * 78.233) * 19341.123 % 1) * 8 - 4,
-      z: (Math.sin(i * 39.425) * 91823.7 % 1) * 14 - 7,
-      r: 0.8 + (i % 3) * 0.45,
-      sp: 0.5 + (i % 4) * 0.2
-    }));
-    const shockwaves = [];
     const nodes = {}, nodeList = [], allEdges = [], layerVis = [true, true, true];
-    let era = 3, timelapse = false, tlTimer = 0, selectedId = "D-014", hoveredId = null;
+    let era = 3, timelapse = false, tlTimer = 0, selectedId = "D-014";
     let yaw = 0.56, pitch = 0.34, dist = 16.5, tyaw = 0.56, tpitch = 0.34, tdist = 16.5;
-    let dragging = false, dragMoved = false, lastPt = [0, 0], mouseX = -999, mouseY = -999, cW = 640, cH = 460;
-
-    function mixHex(c1, c2, t) {
-      const h = c => c.startsWith("#") ? [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)] : [242,200,100];
-      const a = h(c1), b = h(c2);
-      return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
-    }
-
-    function draw3DShape(n, cx, cy, scFactor, rot, ey, ep, fillCol, strokeCol, alpha, isWire, glow) {
-      const sh = SHAPES[n.kind] || SHAPES.rule;
-      const cs = Math.cos(rot), sn = Math.sin(rot);
-      const pts = sh.v.map(([vx, vy, vz]) => {
-        const rx = vx * cs - vz * sn, rz = vx * sn + vz * cs;
-        const cyv = Math.cos(ey), syv = Math.sin(ey), cpv = Math.cos(ep), spv = Math.sin(ep);
-        const x1 = rx * cyv - rz * syv, z1 = rx * syv + rz * cyv;
-        const y2 = vy * cpv - z1 * spv, z2 = vy * spv + z1 * cpv;
-        return { x: cx + x1 * 44 * scFactor, y: cy - y2 * 44 * scFactor, vx: rx, vy, vz: rz, z: z2 };
-      });
-      const faces = sh.f.map(idx => {
-        const p = idx.map(k => pts[k]);
-        const ax = p[1].vx - p[0].vx, ay = p[1].vy - p[0].vy, az = p[1].vz - p[0].vz;
-        const bx = p[2].vx - p[0].vx, by = p[2].vy - p[0].vy, bz = p[2].vz - p[0].vz;
-        const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-        const len = Math.hypot(nx, ny, nz) || 1;
-        const light = Math.max(0.12, Math.min(1, ((nx/len)*-0.42 + (ny/len)*0.82 + (nz/len)*0.38) * 0.5 + 0.52));
-        return { p, light, z: idx.reduce((s, k) => s + pts[k].z, 0) / idx.length };
-      }).sort((a, b) => b.z - a.z);
-
-      ctx.save();
-      if (glow) {
-        ctx.globalAlpha = alpha * 0.24;
-        ctx.fillStyle = strokeCol;
-        ctx.beginPath(); ctx.arc(cx, cy, 22 * scFactor, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = isWire ? alpha * 0.55 : alpha;
-      for (const f of faces) {
-        ctx.beginPath();
-        f.p.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
-        ctx.closePath();
-        if (!isWire) {
-          ctx.fillStyle = mixHex(themeColors.surface, fillCol, 0.28 + f.light * 0.72);
-          ctx.fill();
-        }
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = isWire ? 1.1 : (glow ? 1.55 : 0.95);
-        if (isWire) ctx.setLineDash([3, 3]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      ctx.restore();
-    }
-
-    function boxesCollide(a, b) {
-      return !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1);
-    }
+    let dragging = false, dragMoved = false, lastPt = [0, 0], cW = 640, cH = 460;
 
     function resizeCanvas() {
       const r = canvasBox.getBoundingClientRect();
@@ -1029,33 +962,20 @@ blast D-009 92.97 ms (median)</pre>
       slabLabels[ly].el.style.display = layerVis[ly] ? "" : "none";
       nodeList.forEach(n => { if (n.ly === ly) n.lb.style.display = layerVis[ly] ? "" : "none"; });
     }));
-    function setEra(newEra) {
-      const prev = era;
-      era = newEra;
-      $("#timeSlider").value = String(era);
-      $("#timeLabel").textContent = ERA_LABELS[era];
-      if (era > prev) {
-        nodeList.forEach(n => {
-          if (n.birthEra === era) shockwaves.push({ x: n.x, y: n.y, z: n.z, start: performance.now(), color: themeColors.gold });
-        });
-      }
-    }
     $("#timeSlider").addEventListener("input", e => {
       timelapse = false; $("#timelapseBtn").setAttribute("aria-pressed", "false"); clearInterval(tlTimer);
-      setEra(Number(e.target.value));
+      era = Number(e.target.value); $("#timeLabel").textContent = ERA_LABELS[era];
     });
     $("#timelapseBtn").addEventListener("click", () => {
       timelapse = !timelapse; $("#timelapseBtn").setAttribute("aria-pressed", String(timelapse)); clearInterval(tlTimer);
       if (timelapse) {
-        setEra(0);
-        tlTimer = setInterval(() => { setEra((era + 1) % 4); }, 1800);
+        era = 0; $("#timeSlider").value = "0"; $("#timeLabel").textContent = ERA_LABELS[0];
+        tlTimer = setInterval(() => { era = (era + 1) % 4; $("#timeSlider").value = String(era); $("#timeLabel").textContent = ERA_LABELS[era]; }, 1800);
       }
     });
 
     canvas.addEventListener("pointerdown", e => { dragging = true; dragMoved = false; lastPt = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener("pointermove", e => {
-      const r = canvasBox.getBoundingClientRect();
-      mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
       if (!dragging) return;
       const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
       if (Math.hypot(dx, dy) > 3) dragMoved = true;
@@ -1065,10 +985,11 @@ blast D-009 92.97 ms (median)</pre>
     canvas.addEventListener("pointerup", e => {
       dragging = false;
       if (!dragMoved) {
-        let hit = null, best = 28;
+        const r = canvasBox.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        let hit = null, best = 26;
         for (const n of nodeList) {
           if (!layerVis[n.ly] || n.birthEra > era) continue;
-          const d = Math.hypot(n.sx - mouseX, n.sy - mouseY);
+          const d = Math.hypot(n.sx - mx, n.sy - my);
           if (d < best) { best = d; hit = n; }
         }
         if (hit) selectCanvasNode(hit);
@@ -1089,111 +1010,45 @@ blast D-009 92.97 ms (median)</pre>
       yaw += (tyaw + orbit - yaw) * 0.08; pitch += (tpitch - pitch) * 0.08; dist += (tdist - dist) * 0.08;
       ctx.clearRect(0, 0, cW, cH);
 
-      // Subtle 3D starfield depth
-      for (const st of stars) {
-        const dz = RM ? st.z : ((st.z + now * 0.00035 * st.sp + 7) % 14) - 7;
-        const sp = project(st.x, st.y, dz, yaw, pitch);
-        if (sp.sx < 0 || sp.sx > cW || sp.sy < 0 || sp.sy > cH) continue;
-        ctx.fillStyle = `rgba(${themeColors.rgbText}, ${Math.min(0.4, sp.s * 0.22)})`;
-        ctx.beginPath(); ctx.arc(sp.sx, sp.sy, st.r * sp.s, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // 3 Glass Slabs + Hairline Architectural Grids
       for (const L of LAYERS) {
         if (!layerVis[L.ly]) continue;
-        const c0 = project(-5.2, L.y - 0.25, -2.8, yaw, pitch), c1 = project(5.2, L.y - 0.25, -2.8, yaw, pitch), c2 = project(5.2, L.y - 0.25, 2.8, yaw, pitch), c3 = project(-5.2, L.y - 0.25, 2.8, yaw, pitch);
+        const c0 = project(-5.2, L.y, -2.8, yaw, pitch), c1 = project(5.2, L.y, -2.8, yaw, pitch), c2 = project(5.2, L.y, 2.8, yaw, pitch), c3 = project(-5.2, L.y, 2.8, yaw, pitch);
         ctx.save(); ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.closePath();
-        ctx.fillStyle = `rgba(${themeColors.rgbSurface}, 0.34)`; ctx.fill();
-        ctx.strokeStyle = `rgba(${themeColors.rgbGold}, ${L.ly === 1 ? 0.36 : 0.18})`; ctx.lineWidth = 1; ctx.stroke();
-        ctx.strokeStyle = `rgba(${themeColors.rgbGold}, 0.07)`; ctx.lineWidth = 0.65;
-        for (let gx = -3.6; gx <= 3.6; gx += 1.8) {
-          const ga = project(gx, L.y - 0.25, -2.8, yaw, pitch), gb = project(gx, L.y - 0.25, 2.8, yaw, pitch);
-          ctx.beginPath(); ctx.moveTo(ga.sx, ga.sy); ctx.lineTo(gb.sx, gb.sy); ctx.stroke();
-        }
-        ctx.restore();
-        const lb = project(-5.3, L.y - 0.1, 0, yaw, pitch);
+        ctx.fillStyle = `rgba(${themeColors.rgbSurface}, 0.36)`; ctx.fill();
+        ctx.strokeStyle = `rgba(${themeColors.rgbGold}, ${L.ly === 1 ? 0.35 : 0.16})`; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+        const lb = project(-5.4, L.y, 0, yaw, pitch);
         slabLabels[L.ly].el.style.transform = `translate(${Math.max(12, lb.sx) | 0}px, ${Math.max(58, Math.min(cH - 64, lb.sy)) | 0}px)`;
       }
 
-      hoveredId = null; let bestHover = 26;
       for (const n of nodeList) {
         const bob = RM ? 0 : Math.sin(now / 1200 + n.idx) * 0.06;
-        const isSel = n.id === selectedId;
-        const p = project(n.x, LAYERS[n.ly].y + 0.16 + bob + (isSel ? 0.12 : 0), n.z, yaw, pitch);
+        const p = project(n.x, LAYERS[n.ly].y + 0.12 + bob, n.z, yaw, pitch);
         n.sx = p.sx; n.sy = p.sy; n.zProj = p.z; n.s = p.s;
-        if (layerVis[n.ly] && n.birthEra <= era) {
-          const d = Math.hypot(p.sx - mouseX, p.sy - mouseY);
-          if (d < bestHover) { bestHover = d; hoveredId = n.id; }
-          if (isSel || n.id === hoveredId) {
-            const fl = project(n.x, LAYERS[n.ly].y - 0.25, n.z, yaw, pitch);
-            ctx.save(); ctx.strokeStyle = themeColors.gold; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(fl.sx, fl.sy); ctx.stroke(); ctx.setLineDash([]);
-            ctx.beginPath(); ctx.ellipse(fl.sx, fl.sy, 8 * fl.s, 3.6 * fl.s, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-          }
-        }
       }
-      canvas.style.cursor = dragging ? "grabbing" : (hoveredId ? "pointer" : "grab");
 
-      // Curved Luminous Arcs + Animated Golden Sparks
       for (const e of allEdges) {
         const a = nodes[e.a], b = nodes[e.b];
         if (!a || !b || !layerVis[a.ly] || !layerVis[b.ly] || a.birthEra > era || b.birthEra > era) continue;
-        const hi = a.id === selectedId || b.id === selectedId || a.id === hoveredId || b.id === hoveredId || e.rel === "CONFLICTS_WITH";
-        const pm = project((a.x + b.x) / 2, (a.y + b.y) / 2 + (a.ly === b.ly ? 0.85 : 0.2), (a.z + b.z) / 2, yaw, pitch);
-        ctx.save(); ctx.globalAlpha = hi ? 0.88 : 0.22;
+        const hi = a.id === selectedId || b.id === selectedId || e.rel === "CONFLICTS_WITH";
+        ctx.save(); ctx.globalAlpha = hi ? 0.86 : 0.2;
         ctx.strokeStyle = e.rel === "CONFLICTS_WITH" ? themeColors.danger : hi ? themeColors.gold : themeColors.muted;
-        ctx.lineWidth = hi ? 2.0 : 0.85;
-        if (e.rel === "CONFLICTS_WITH" || e.rel === "SUPERSEDES") ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.quadraticCurveTo(pm.sx, pm.sy, b.sx, b.sy); ctx.stroke();
-        if (!RM && hi) {
-          const t = (now / 1500 + (e.ph || 0)) % 1, omt = 1 - t;
-          const qx = omt * omt * a.sx + 2 * omt * t * pm.sx + t * t * b.sx, qy = omt * omt * a.sy + 2 * omt * t * pm.sy + t * t * b.sy;
-          ctx.setLineDash([]); ctx.fillStyle = e.rel === "CONFLICTS_WITH" ? themeColors.danger : themeColors.goldBright;
-          ctx.beginPath(); ctx.arc(qx, qy, 3.6, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+        ctx.lineWidth = hi ? 1.8 : 0.8;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
       }
 
-      // 4D Crystal-Birth Shockwave Ripples
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i], age = (now - sw.start) / 900;
-        if (age >= 1) { shockwaves.splice(i, 1); continue; }
-        const p = project(sw.x, sw.y, sw.z, yaw, pitch);
-        ctx.save(); ctx.globalAlpha = (1 - age) * 0.72; ctx.strokeStyle = sw.color; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.ellipse(p.sx, p.sy, (12 + age * 42) * p.s, (5 + age * 18) * p.s, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
-
-      // Depth-sorted HD Faceted 3D Polyhedra
       const sorted = [...nodeList].sort((a, b) => b.zProj - a.zProj);
       for (const n of sorted) {
-        if (!layerVis[n.ly] || n.birthEra > era) continue;
-        const hi = n.id === selectedId || n.id === hoveredId;
-        const col = (n.id === "D-014" || n.id === "D-016" || n.id === "D-017") ? themeColors.danger : n.kind === "comp" ? themeColors.stale : (n.id === "D-018" || n.id === "D-012") ? themeColors.ok : themeColors.gold;
-        const supGhost = (n.id === "D-003" && era >= 1);
-        const rot = RM ? 0.45 : (now / 2500 + n.idx);
-        draw3DShape(n, n.sx, n.sy, n.s * (hi ? 1.25 : 1), rot, yaw, pitch, col, hi ? themeColors.text : col, supGhost ? 0.42 : 0.96, supGhost, hi);
-      }
-
-      // Overlap-Free Screen-Space Label Placement
-      const boxRect = canvasBox.getBoundingClientRect();
-      const placed = ["#canvasTopBar", "#canvasTimeBar"].map(sel => $(sel)).filter(Boolean).map(el => {
-        const r = el.getBoundingClientRect();
-        return { x0: r.left - boxRect.left - 6, y0: r.top - boxRect.top - 6, x1: r.right - boxRect.left + 6, y1: r.bottom - boxRect.top + 6 };
-      });
-      const prio = [...nodeList].sort((a, b) => ((b.id === selectedId || b.id === hoveredId ? 2 : 0) - (a.id === selectedId || a.id === hoveredId ? 2 : 0)) || (a.zProj - b.zProj));
-      for (const n of prio) {
-        const want = layerVis[n.ly] && n.birthEra <= era && (n.id === selectedId || n.id === hoveredId || n.ly === 1 || n.kind === "person");
-        if (!want) { n.lb.style.opacity = "0"; continue; }
-        const lw = Math.max(54, n.short.length * 7.5 + 18), lh = 26;
-        const cands = [[n.sx + 12, n.sy - 14], [n.sx + 12, n.sy + 10], [n.sx - lw - 12, n.sy - 14]];
-        let pick = null;
-        for (const [cx, cy] of cands) {
-          const bx = { x0: cx, y0: cy, x1: cx + lw, y1: cy + lh };
-          if (bx.x0 < 8 || bx.x1 > cW - 8 || bx.y0 < 8 || bx.y1 > cH - 8) continue;
-          if (!placed.some(pb => boxesCollide(bx, pb))) { pick = { cx, cy, bx }; break; }
-        }
-        if (pick) { placed.push(pick.bx); n.lb.style.transform = `translate(${pick.cx | 0}px, ${pick.cy | 0}px)`; n.lb.style.opacity = "0.95"; }
-        else { n.lb.style.opacity = "0"; }
+        const show = layerVis[n.ly] && n.birthEra <= era;
+        n.lb.style.opacity = show && (n.id === selectedId || n.ly === 1 || n.kind === "person") ? "0.94" : "0";
+        if (!show) continue;
+        const r = Math.max(4, (n.id === selectedId ? 10 : 6.5) * n.s);
+        ctx.save();
+        ctx.fillStyle = n.id === "D-014" || n.id === "D-016" || n.id === "D-017" ? themeColors.danger : n.kind === "comp" ? themeColors.stale : n.id === "D-018" ? themeColors.ok : themeColors.gold;
+        ctx.globalAlpha = n.id === "D-003" && era >= 1 ? 0.35 : 0.95;
+        ctx.beginPath(); ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2); ctx.fill();
+        if (n.id === selectedId) { ctx.strokeStyle = themeColors.text; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.restore();
+        n.lb.style.transform = `translate(${(n.sx + 10) | 0}px, ${(n.sy - 12) | 0}px)`;
       }
     }
 
@@ -1213,9 +1068,8 @@ blast D-009 92.97 ms (median)</pre>
       });
       liveGraph.components.forEach(c => addNode(c.id, c.label, "Core system", 0, "comp", 0));
       liveGraph.tasks.forEach(t => addNode(t.id, t.id, t.label, 0, "task", NODE_ERA[t.id] ?? 2));
-      liveGraph.edges.forEach(e => { if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel, ph: Math.random() }); });
+      liveGraph.edges.forEach(e => { if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel }); });
 
-      setStage(0);
       if (nodes["D-014"]) selectCanvasNode(nodes["D-014"]);
       runProposeCheck();
       loadBlast("D-009");
