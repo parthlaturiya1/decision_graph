@@ -7,7 +7,8 @@ setup:
 	$(PYTHON) -m pip install -e ".[dev]"
 
 seed:
-	@echo "Stub: seed target will be implemented in P1/P2."
+	$(PYTHON) scripts/build_fixture.py --output data/fixture/tidewater
+	PYTHONPATH=src $(PYTHON) -m decisiongraph.ingest --fixture data/fixture/tidewater --db data/decisiongraph.rl
 
 demo:
 	@echo "Stub: demo target will be implemented in P4."

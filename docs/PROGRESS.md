@@ -1,38 +1,36 @@
 # DecisionGraph Progress
 
+## Done (P2)
+- Implemented `src/decisiongraph/ingest.py` (deterministic, zero-LLM ingestion):
+  - Parses `data/fixture/tidewater` git history (`Commit`, `TOUCHES`, `IMPLEMENTS`), `docs/adr/ADR-*.md`, `docs/pr_comments.json`, `docs/ownership.json`, and `docs/tasks.json`.
+  - Validates every Evidence quote via `validate_evidence_quote()` against its Source text before writing any nodes (for ADRs, validates against the ADR body prior to `## Evidence Quote` so fabricated quotes fail loudly with `ProvenanceError`; only `D-011` with `Evidence-Mode: none` is permitted without evidence).
+  - Idempotently merges all 113 nodes (40 Commits, 5 Components, 11 Decisions, 10 Evidence, 25 Files, 5 People, 13 Sources, 4 Tasks) and 139 relationships across all 13 spec relationship types using batched `UNWIND ... MERGE` Cypher statements.
+- Wired `make seed` in `Makefile` (`scripts/build_fixture.py` + `decisiongraph.ingest`) and added `python -m decisiongraph.ingest --json`.
+- Added `tests/test_ingest.py` verifying idempotent seeding, exact Tidewater graph topology (D-014/PR-142/D-018, D-012->D-003->T-19, D-016/D-017 conflict, D-011 zero evidence, D-009 4-hop chain to Alex), and `ProvenanceError` rejection on tampered ADR/PR quotes or missing evidence.
+- Verified `ruff check .` (0 errors) and `pytest -v` (16/16 passed).
+
 ## Done (P1)
-- Implemented `src/decisiongraph/relate_client.py` (the sole module touching Relate):
-  - Dual-mode backend (`auto`, `native`, `cli`, selectable via `backend=` or `DG_RELATE_BACKEND`), automatically falling back to `relate` CLI subprocess when `relate._native` is blocked by Windows Application Control.
-  - Typed exceptions (`RelateConflictError`, `RelateValidationError`, `RelateTimeoutError`, `RelateUnavailableError`) with actionable hints.
-  - Automatic exponential backoff + jitter retry on write/lock conflicts (CLI exit code `5` / native `retryable=True`).
-  - `--fetch-params` JSON binding for multiline/quoted strings, lists, dicts, and `null`; `execute_script()` for batched DDL; `info()` wrapper for `relate info`.
-- Implemented `src/decisiongraph/schema.py`:
-  - Typed enums and dataclasses for all 9 node labels (`Person`, `Agent`, `Component`, `File`, `Commit`, `Decision`, `Evidence`, `Source`, `Task`) and all 13 relationship types from `PROJECT_SPEC.md`.
-  - Strict `validate_evidence_quote()` provenance check enforcing exact verbatim substring and character span alignment (`ProvenanceError`).
-  - Idempotent `apply_schema()` and `verify_schema()` creating all 9 uniqueness constraints, 3 range indexes, and 1 fulltext index (`decision_ft`).
-- Implemented `scripts/build_fixture.py`:
-  - Deterministically generates the synthetic "Tidewater" checkout API repository at `data/fixture/tidewater` (25 files, 40 commits with fixed UTC timestamps and `@tidewater.synthetic` authors, identical `head_sha` across runs).
-  - Includes 10 ADR markdown files (`docs/adr/ADR-*.md`), PR review comments (`docs/pr_comments.json`, including Maya's PR-142 outage quote for `D-014`), `docs/ownership.json`, and `docs/tasks.json` (`T-19`, `T-31`, `T-32`, `T-35`).
-- Added `tests/test_relate_client.py`, `tests/test_schema.py`, and `tests/test_build_fixture.py`; updated `pyproject.toml` (`pythonpath = ["src"]`) and `docs/RELATE_NOTES.md`.
-- Verified `ruff check .` (0 errors) and `pytest -v` (12/12 passed).
+- Implemented `src/decisiongraph/relate_client.py` (dual-mode `auto`/`native`/`cli`, conflict retry on exit code `5`, `--fetch-params` JSON binding, `execute_script()`, `run_in_tx()`, `info()`).
+- Implemented `src/decisiongraph/schema.py` (9 node models, 13 relationship types, 9 uniqueness constraints, 3 range indexes, `decision_ft` fulltext index, `validate_evidence_quote()`).
+- Implemented `scripts/build_fixture.py` (deterministic Tidewater repo: 25 files, 40 commits, fixed dates, `HEAD` `95c4d63a6f0506394510def32395c8a87862694a`).
 
 ## Done (P0)
 - Verified `Relate v1.5.0` CLI, installed `relate-db 1.5.0`, `pytest 9.2.0`, and `ruff 0.17.6` in `.venv`.
-- Created `docs/RELATE_NOTES.md` and proved `.rl` persistence across OS processes via `scripts/spike.py`.
-- Created initial project skeleton (`Makefile`, `pyproject.toml`, `LICENSE`, `.gitignore`, `README.md`, `docs/`, `src/decisiongraph/`, `tests/`).
+- Created `docs/RELATE_NOTES.md`, proved `.rl` persistence across OS processes (`scripts/spike.py`), and initialized repo skeleton.
 
-## Next (P2)
-- Implement `src/decisiongraph/ingest.py` to deterministically parse `data/fixture/tidewater` (git history, ADRs, `pr_comments.json`, `ownership.json`, `tasks.json`) into `data/decisiongraph.rl`.
-- Enforce verbatim Evidence quote validation during ingestion (fail loudly on non-verbatim quotes).
-- Wire `make seed` (and `dg seed` entry point / helper) so running `make seed` twice produces the exact same graph idempotently.
-- Add P2 ingestion and quote-rejection tests.
+## Next (P3)
+- Implement the deterministic reasoning core (`src/decisiongraph/queries.py`, `src/decisiongraph/guard.py`, `src/decisiongraph/health.py`):
+  - `brief` (file paths -> components -> active decisions, quotes, owners, superseded history)
+  - `guard` (diff/plan text -> `forbid_patterns` on touched components + superseded dependency flags + receipts + allowed alternatives)
+  - `blast` (multi-hop traversal decision -> component -> tasks -> blocked tasks -> owners with depth and stale dependency flags)
+  - `health` (evidence gaps, unowned decisions, circular `BLOCKS`, stale dependencies, unresolved conflicts, deterministic health score)
+- Verify acceptance tests 3, 4, and 8 plus a broken-graph cycle/orphan test.
 
 ## Blockers / Unverified
 - **Windows Host Policy:** Windows Application Control blocks unsigned `relate/_native.pyd`, so local execution runs through the verified `relate.exe` CLI backend in `relate_client.py`. Native `relate.connect()` execution (`db.autocommit = False` / `commit()`) remains **UNVERIFIED** on this host and will be verified in Linux CI.
-- **GNU `make`:** `make` is not installed on Windows PowerShell on this machine (tests and scripts ran via `.venv\Scripts\python.exe`). `Makefile` targets remain aligned for Linux/Git Bash/CI.
+- **GNU `make`:** `make` is not installed on Windows PowerShell on this machine; `Makefile` targets remain aligned for Linux/Git Bash/CI.
 
 ## Verified Facts
-- `relate query` rejects `BEGIN`/`COMMIT` keywords with exit code `6` (`validation_error`); single-statement Cypher is the atomic transaction boundary on CLI.
-- `--fetch-params N=PATH` cleanly binds JSON maps, lists, multiline strings, quotes, and `null`.
+- Double-running `python -m decisiongraph.ingest --json` against `data/decisiongraph.rl` is idempotent: `113` nodes and `139` relationships on both runs.
+- `relate query` rejects `BEGIN`/`COMMIT` keywords with exit code `6`; single-statement Cypher is the atomic transaction boundary on CLI.
 - All 9 uniqueness constraints, 3 range indexes, and `decision_ft` fulltext index go `ONLINE` immediately on `.rl` stores.
-- `scripts/build_fixture.py` produces deterministic commit SHA `95c4d63a6f0506394510def32395c8a87862694a` across repeated builds.
