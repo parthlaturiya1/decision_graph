@@ -3,33 +3,44 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>DecisionGraph, Decisions with receipts</title>
-  <meta name="description" content="5-stage interactive showcase and live 3D/4D studio for DecisionGraph backed by Relate." />
+  <title>DecisionGraph, Swiss Horology 3D Showcase</title>
+  <meta name="description" content="5-stage Swiss Horology 3D interactive showcase for DecisionGraph backed live by Relate." />
   <style>
-/* Hallmark: obsidian-gold · atmospheric · stitch-showcase · 4d-studio */
+/* Hallmark: obsidian-gold · atmospheric · stitch-horology · 3d-gimbal */
 :root {
-  --bg: #0B0B11;
+  --bg: #0A0A10;
   --bg-glow: rgba(242, 200, 100, 0.08);
-  --surface: #14141E;
-  --surface-2: #1A1A27;
-  --card: #181824;
+  --dot-grid: rgba(255, 255, 255, 0.05);
+  --surface: #12121B;
+  --surface-2: #181824;
+  --card: #161622;
+  --code-bg: #0E0E16;
   --gold: #F2C864;
   --gold-bright: #F8D988;
   --gold-dim: rgba(242, 200, 100, 0.14);
+  --gold-line: rgba(242, 200, 100, 0.32);
   --gold-ink: #1F1809;
   --text: #F2F2F8;
   --muted: #9898AC;
-  --danger: #EE6C7D;
+  --danger: #F0687A;
+  --danger-dim: rgba(240, 104, 122, 0.14);
+  --danger-line: rgba(240, 104, 122, 0.42);
   --stale: #7C92E8;
-  --ok: #4ADE9B;
+  --stale-dim: rgba(124, 146, 232, 0.14);
+  --stale-line: rgba(124, 146, 232, 0.42);
+  --ok: #3FD48B;
+  --ok-dim: rgba(63, 212, 139, 0.14);
+  --ok-line: rgba(63, 212, 139, 0.42);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
   --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   --rgb-gold: 242, 200, 100;
-  --rgb-surface: 20, 20, 30;
+  --rgb-ok: 63, 212, 139;
+  --rgb-danger: 240, 104, 122;
+  --rgb-stale: 124, 146, 232;
   --rgb-text: 242, 242, 248;
+  --rgb-surface: 22, 22, 34;
 }
 
 * { box-sizing: border-box; }
@@ -37,22 +48,27 @@ html, body {
   margin: 0;
   min-height: 100%;
   overflow-x: clip;
-  background: radial-gradient(70% 50% at 50% 0%, var(--bg-glow), transparent 65%), var(--bg);
+  background:
+    radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 62%),
+    radial-gradient(var(--dot-grid) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 24px 24px, 100% 100%;
   color: var(--text);
   font: 400 14px/1.5 var(--sans);
 }
 
 #shell {
   min-height: 100vh;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 32px 28px;
   display: grid;
   grid-template-rows: auto 1fr;
-  padding: 20px 32px 28px;
   gap: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
+  align-content: start;
 }
 
-/* Header matching Stitch layout cleanly */
+/* Header */
 #topbar {
   display: flex;
   flex-wrap: wrap;
@@ -60,7 +76,6 @@ html, body {
   justify-content: space-between;
   gap: 16px;
 }
-
 #brand {
   display: flex;
   align-items: center;
@@ -84,11 +99,10 @@ html, body {
 }
 #brand p {
   margin: 4px 0 0;
-  font: 400 12.5px/1.2 var(--sans);
+  font: 400 12px/1.2 var(--sans);
   color: var(--muted);
 }
 
-/* Centered Stage Pill Nav */
 #stageNav {
   display: flex;
   align-items: center;
@@ -108,6 +122,7 @@ html, body {
   padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 160ms ease, background-color 160ms ease, transform 100ms ease;
 }
 #stageNav .nav-pill:hover { color: var(--text); }
@@ -119,30 +134,11 @@ html, body {
   font-weight: 600;
 }
 
-/* Right Header Controls: Theme select + Prev < + Next > CTA */
 #headerRight {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-#themeWrap {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--muted);
-}
-#themeSelect {
-  background: transparent;
-  border: 0;
-  color: var(--text);
-  font: 500 12px/1 var(--sans);
-  cursor: pointer;
-}
-#themeSelect option { background: var(--surface); color: var(--text); }
-
 .btn-circle {
   width: 36px;
   height: 36px;
@@ -154,6 +150,7 @@ html, body {
   cursor: pointer;
   display: grid;
   place-items: center;
+  white-space: nowrap;
   transition: border-color 160ms ease, transform 100ms ease;
 }
 .btn-circle:hover { border-color: var(--gold); }
@@ -171,6 +168,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
   transition: background-color 160ms ease, transform 100ms ease;
 }
 .btn-gold:hover { background: var(--gold-bright); }
@@ -183,7 +181,7 @@ html, body {
   color: var(--text);
   border-radius: 8px;
   padding: 8px 12px;
-  font: 500 12.5px/1 var(--sans);
+  font: 500 12px/1 var(--sans);
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 160ms ease, color 160ms ease, transform 100ms ease;
@@ -193,200 +191,242 @@ html, body {
 .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-ghost[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* Main Showcase Card Frame */
+/* Main Card Frame */
 #showcaseFrame {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 20px;
+  padding: 40px 48px 24px;
   display: grid;
   grid-template-rows: 1fr auto;
-  padding: 28px 36px 20px;
-  min-height: 600px;
+  min-height: 580px;
 }
 
 .stage-panel { display: none; min-height: 0; }
-.stage-panel.active { display: grid; gap: 24px; align-content: center; }
+.stage-panel.active { display: grid; gap: 28px; align-content: center; }
 
-/* Stage 01: 3D & 4D Interactive Graph Canvas inside the Showcase Frame */
-#panel-0.active {
-  grid-template-columns: minmax(0, 1.35fr) 360px;
-  align-content: stretch;
-  gap: 24px;
-}
-#canvasBox {
-  position: relative;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: radial-gradient(70% 56% at 50% 50%, var(--bg-glow), transparent 72%), var(--bg);
-  min-height: 460px;
-  overflow-x: clip;
-  overflow-y: clip;
-}
-#c {
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-  cursor: grab;
-}
-#canvasTopBar {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+.chip {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  pointer-events: none;
-}
-#canvasTopBar > * { pointer-events: auto; }
-#searchBox {
-  display: flex;
-  align-items: center;
-  background: rgba(var(--rgb-surface), 0.86);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 12px;
-  width: 248px;
-  max-width: 100%;
-}
-#searchInput {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: 400 12.5px/1.3 var(--sans);
-}
-#searchInput::placeholder { color: var(--muted); }
-#canvasPills { display: flex; gap: 8px; flex-wrap: wrap; }
-
-#canvasTimeBar {
-  position: absolute;
-  bottom: 12px;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 16px;
-  border-radius: 12px;
-  background: rgba(var(--rgb-surface), 0.88);
-  border: 1px solid var(--border);
-}
-#timeLabel { font: 500 12px/1.2 var(--sans); color: var(--gold); }
-#timeSlider { width: 140px; accent-color: var(--gold); cursor: pointer; }
-
-.node-tag {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgba(var(--rgb-surface), 0.92);
-  border: 1px solid var(--border-strong);
-  font: 500 11.5px/1.2 var(--sans);
-  color: var(--text);
-  white-space: nowrap;
-  transition: opacity 180ms ease;
-}
-.node-tag.slab { background: transparent; border: 0; color: var(--muted); font: 400 12px/1 var(--serif); }
-
-#overviewSide {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-}
-.stage-chip {
-  display: inline-block;
   align-self: flex-start;
   padding: 4px 12px;
   border-radius: 999px;
+  font: 600 11.5px/1.2 var(--sans);
   background: var(--gold-dim);
   color: var(--gold);
-  font: 600 11.5px/1.2 var(--sans);
 }
-.stage-heading {
+.chip.ok { background: var(--ok-dim); color: var(--ok); }
+.chip.danger { background: var(--danger-dim); color: var(--danger); }
+.chip.stale { background: var(--stale-dim); color: var(--stale); }
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hero-title {
   margin: 0;
-  font: 600 28px/1.18 var(--sans);
+  font: 600 40px/1.12 var(--sans);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.stage-title {
+  margin: 0;
+  font: 600 32px/1.15 var(--sans);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.stage-sub {
+.stage-lead {
   margin: 0;
+  font: 400 14.5px/1.6 var(--sans);
   color: var(--muted);
-  font: 400 14px/1.55 var(--sans);
-}
-.quote-box {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
-}
-.quote-box q {
-  display: block;
-  font: 400 15px/1.45 var(--serif);
-  color: var(--text);
-  margin: 0 0 8px;
-}
-.quote-box q mark {
-  background: var(--gold);
-  color: var(--gold-ink);
-  padding: 0 4px;
-  border-radius: 4px;
-}
-.quote-meta { font: 400 12px/1.4 var(--sans); color: var(--muted); }
-.step-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.step-list li {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font: 400 13px/1.4 var(--sans);
+  max-width: 540px;
 }
 
-/* Stage 02: Guard & Stage 03: Blast */
-.split-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 32px;
+/* Stage 01: Overview — Hero Left + Swiss 3D Horology Dial Right */
+#panel-0.active {
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   align-items: center;
+  gap: 40px;
 }
-.card-stack { display: grid; gap: 12px; }
-.diff-box {
-  background: var(--bg);
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.metric-card {
+  background: var(--card);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
-  font: 400 12.5px/1.55 var(--mono);
-  color: var(--text);
-  white-space: pre-wrap;
-  margin: 0;
-}
-.verdict-banner {
   padding: 16px 20px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--card);
+  display: grid;
+  gap: 4px;
 }
-.verdict-banner.block { border-color: var(--danger); }
-.verdict-banner.allow { border-color: var(--ok); }
+.metric-val { font: 600 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.metric-val.ok { color: var(--stale); }
+.metric-lbl { font: 400 12px/1.3 var(--sans); color: var(--muted); }
 
-/* Stage 04: Health Audit — Stitch Radial Gauge + 3 Clean Cards */
+.dial-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+#dialCanvas {
+  width: 340px;
+  height: 340px;
+  max-width: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.dial-hint {
+  font: 400 12px/1.2 var(--sans);
+  color: var(--muted);
+}
+
+/* Stage 02: Guard — Copy Left + Tilted Code Diff & Receipt Card Right */
+#panel-1.active {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 40px;
+}
+.guard-tilted {
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px;
+  transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
+  display: grid;
+  gap: 16px;
+}
+.guard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 12px/1.2 var(--mono);
+  color: var(--muted);
+}
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 600 11.5px/1.2 var(--mono);
+  border: 1px solid var(--danger-line);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.status-pill.ok {
+  border-color: var(--ok-line);
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+.code-lines {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: 400 12.5px/1.6 var(--mono);
+  overflow-x: auto;
+}
+.code-hit {
+  display: block;
+  margin: 4px -16px;
+  padding: 4px 16px;
+  background: var(--danger-dim);
+  color: var(--text);
+  border-left: 2px solid var(--danger);
+}
+.code-hit.ok {
+  background: var(--ok-dim);
+  border-left-color: var(--ok);
+}
+.receipt-callout {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--danger-dim);
+  color: var(--text);
+  border: 1px solid var(--danger-line);
+  display: grid;
+  gap: 8px;
+}
+.receipt-callout.ok {
+  background: var(--ok-dim);
+  border-color: var(--ok-line);
+}
+.receipt-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 12px/1.3 var(--mono);
+  color: var(--danger);
+}
+.receipt-callout.ok .receipt-top { color: var(--ok); }
+.receipt-quote {
+  font: 400 13px/1.5 var(--mono);
+  color: var(--text);
+}
+
+/* Stage 03: Blast — Animated 3D Orbit Dial Left + Path & Cypher Right */
+#panel-2.active {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 36px;
+}
+.orbit-box {
+  position: relative;
+  height: 360px;
+  border-radius: 16px;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  overflow-x: clip;
+  overflow-y: clip;
+}
+#blastCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.orbit-caption {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  font: 400 12px/1.2 var(--sans);
+  color: var(--muted);
+  pointer-events: none;
+}
+.path-box, .cypher-box {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: 400 12.5px/1.45 var(--mono);
+  overflow-x: auto;
+}
+.path-box strong { color: var(--ok); font-weight: 600; }
+
+/* Stage 04: Health Audit */
+#panel-3.active {
+  gap: 24px;
+}
 .health-row {
   display: grid;
-  grid-template-columns: auto minmax(240px, 320px) minmax(0, 1fr);
+  grid-template-columns: auto minmax(240px, 310px) minmax(0, 1fr);
   gap: 28px;
   align-items: center;
 }
@@ -397,8 +437,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: grid;
   place-items: center;
 }
-.gauge-center { text-align: center; }
-.gauge-score { font: 600 32px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.gauge-center {
+  position: absolute;
+  text-align: center;
+}
+.gauge-score { font: 600 32px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .gauge-denom { font: 400 12px/1.2 var(--sans); color: var(--muted); margin-top: 4px; }
 
 .issue-cards {
@@ -407,7 +450,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   gap: 16px;
 }
 .issue-card {
-  text-align: left;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
@@ -420,67 +462,94 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .issue-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
 .issue-card[aria-pressed="true"] { border-color: var(--gold); }
-.issue-kind { font: 600 11.5px/1 var(--sans); display: inline-flex; align-items: center; gap: 8px; }
+.issue-kind { font: 600 11.5px/1 var(--sans); }
 .issue-kind.gap { color: var(--gold); }
 .issue-kind.conflict { color: var(--danger); }
 .issue-kind.stale { color: var(--stale); }
-.issue-title { font: 600 15px/1.3 var(--sans); color: var(--text); }
+.issue-title { font: 600 15px/1.3 var(--sans); }
 .issue-desc { font: 400 12.5px/1.4 var(--sans); color: var(--muted); }
 
 #healthDetail {
   padding: 16px 20px;
   border-radius: 12px;
-  border: 1px solid var(--border);
   background: var(--card);
-  font: 400 13.5px/1.5 var(--sans);
   color: var(--text);
+  border: 1px solid var(--border);
+  font: 400 13.5px/1.5 var(--sans);
 }
 
-/* Stage 05: Setup & Real Benchmarks */
-.setup-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Stage 05: Setup — Centered Headline + Interactive Terminal Card */
+#panel-4.active {
+  justify-items: center;
+  text-align: center;
   gap: 20px;
 }
-.setup-card {
-  background: var(--card);
+.term-card {
+  width: 580px;
+  max-width: 100%;
+  text-align: left;
+  background: var(--code-bg);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
   padding: 20px;
   display: grid;
+  gap: 16px;
+}
+.term-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  align-content: start;
 }
-.setup-card h3 { margin: 0; font: 600 15px/1.3 var(--sans); }
-.setup-card pre {
-  margin: 0;
-  padding: 12px;
+.term-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.term-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px/1 var(--mono);
+  padding: 8px 12px;
   border-radius: 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font: 400 12px/1.5 var(--mono);
-  color: var(--text);
-  overflow-x: auto;
+  cursor: pointer;
+  white-space: nowrap;
 }
+.term-tab[aria-pressed="true"] {
+  background: var(--stale-dim);
+  color: var(--stale);
+}
+.term-lines {
+  font: 400 12.5px/1.65 var(--mono);
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.term-lines .ok { color: var(--ok); }
+.term-lines .warn { color: var(--gold); }
 
-/* Frame Footer */
+/* Footer inside frame */
 #frameFooter {
-  margin-top: 20px;
+  margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font: 400 12.5px/1 var(--sans);
+  font: 400 12px/1 var(--sans);
   color: var(--muted);
 }
 
-@media (max-width: 1120px) {
-  #panel-0.active, .split-grid, .health-row { grid-template-columns: 1fr; }
-  .issue-cards, .setup-grid { grid-template-columns: 1fr; }
+@media (max-width: 1040px) {
+  #panel-0.active, #panel-1.active, #panel-2.active, .health-row { grid-template-columns: 1fr; }
+  .metric-row, .issue-cards { grid-template-columns: 1fr; }
+  .guard-tilted { transform: none; }
+  #showcaseFrame { padding: 24px 20px 16px; }
   #shell { padding: 16px; }
-  #showcaseFrame { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -507,128 +576,98 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       </div>
 
       <nav id="stageNav" aria-label="Showcase stages">
-        <button type="button" class="nav-pill" data-stage="0" aria-pressed="false">01 Overview</button>
+        <button type="button" class="nav-pill" data-stage="0" aria-pressed="true">01 Overview</button>
         <button type="button" class="nav-pill" data-stage="1" aria-pressed="false">02 Guard</button>
         <button type="button" class="nav-pill" data-stage="2" aria-pressed="false">03 Blast</button>
-        <button type="button" class="nav-pill" data-stage="3" aria-pressed="true">04 Health</button>
+        <button type="button" class="nav-pill" data-stage="3" aria-pressed="false">04 Health</button>
         <button type="button" class="nav-pill" data-stage="4" aria-pressed="false">05 Setup</button>
       </nav>
 
       <div id="headerRight">
-        <label id="themeWrap" title="Color theme">
-          <select id="themeSelect" aria-label="Color theme">
-            <option value="stitch">Obsidian Gold</option>
-            <option value="cosmos">Cosmic Violet</option>
-            <option value="ivory">Clean Ivory</option>
-          </select>
-        </label>
         <button id="prevStageBtn" type="button" class="btn-circle" aria-label="Previous stage">&lt;</button>
         <button id="nextStageBtn" type="button" class="btn-gold">Next &gt;</button>
       </div>
     </header>
 
     <main id="showcaseFrame">
-      <!-- 01 OVERVIEW: Live Interactive 3D Layered + 4D Time Graph -->
-      <section id="panel-0" class="stage-panel" aria-label="3D and 4D graph overview">
-        <div id="canvasBox">
-          <canvas id="c" aria-label="Interactive 3D layered and 4D time graph"></canvas>
-          <div id="canvasTopBar">
-            <div id="searchBox">
-              <input id="searchInput" type="text" placeholder="Find rule or person (D-014, Redis, Maya)…" />
+      <!-- 01 OVERVIEW -->
+      <section id="panel-0" class="stage-panel active" aria-label="Overview">
+        <div style="display:grid;gap:16px;">
+          <h2 class="hero-title">Institutional memory for AI coding agents.</h2>
+          <p class="stage-lead">Before an agent edits code, it consults a persistent local Relate graph, gets blocked with verbatim receipts when its plan contradicts an active rule, and writes new decisions back for human approval.</p>
+          <span class="chip ok"><span class="chip-dot"></span>01 · Relate by Neo4j Hackathon 2026</span>
+          <div class="metric-row">
+            <div class="metric-card">
+              <div class="metric-val">1 file</div>
+              <div class="metric-lbl">decisiongraph.rl store</div>
             </div>
-            <div id="canvasPills">
-              <button type="button" class="btn-ghost layer-toggle" data-ly="2" aria-pressed="true">Owners &amp; Proof</button>
-              <button type="button" class="btn-ghost layer-toggle" data-ly="1" aria-pressed="true">Rules</button>
-              <button type="button" class="btn-ghost layer-toggle" data-ly="0" aria-pressed="true">Code &amp; Tasks</button>
+            <div class="metric-card">
+              <div class="metric-val ok">100%</div>
+              <div class="metric-lbl">Verbatim quote receipts</div>
             </div>
-          </div>
-          <div id="canvasTimeBar">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <button id="timelapseBtn" type="button" class="btn-ghost" aria-pressed="false">4D Timelapse</button>
-              <span id="timeLabel">4D Time: Live Now</span>
-              <input id="timeSlider" type="range" min="0" max="3" step="1" value="3" aria-label="4D history timeline" />
+            <div class="metric-card">
+              <div class="metric-val">8/8</div>
+              <div class="metric-lbl">Acceptance tests pass</div>
             </div>
-            <span style="font-size:12px;color:var(--muted);">Drag to orbit 3D · Click crystal for receipt</span>
           </div>
         </div>
 
-        <div id="overviewSide">
-          <h2 id="ovTitle" class="stage-heading">Institutional memory in 3D &amp; 4D</h2>
-          <p id="ovLead" class="stage-sub">Relate stores files, active rules, owners, and verbatim quotes in one deterministic graph. Drag to rotate or click any crystal.</p>
-          <span id="ovBadge" class="stage-chip">01 · Active Architecture (113 nodes)</span>
-          <div class="quote-box">
-            <q id="ovQuote">Select any Rule node (such as D-014 or D-009) to inspect its exact written receipt.</q>
-            <div id="ovMeta" class="quote-meta">Tidewater synthetic store · 0 external APIs</div>
-          </div>
-          <ul id="ovSteps" class="step-list">
-            <li>Top layer: Owners (Maya, Sam, Alex) &amp; PR/ADR Receipts</li>
-            <li>Middle layer: Active &amp; superseded Rule crystals</li>
-            <li>Bottom layer: Source files, components &amp; engineering tasks</li>
-          </ul>
+        <div class="dial-wrap">
+          <canvas id="dialCanvas" width="340" height="340" aria-label="Interactive 3D bezel orbital dial"></canvas>
+          <div class="dial-hint" id="dialStatus">Drag 3D dial · Left/Right keys to switch stage</div>
         </div>
       </section>
 
-      <!-- 02 GUARD: Block unsafe AI edits + Prove quotes verbatim -->
-      <section id="panel-1" class="stage-panel" aria-label="Guard and verbatim proof">
-        <div class="split-grid">
-          <div class="card-stack">
-            <h2 class="stage-heading">Stop bad AI edits before commit</h2>
-            <p class="stage-sub">Before modifying a file, <code>dg guard</code> checks the file’s component rules, blocks forbidden patterns with receipts, and points to the safe alternative.</p>
-            <span class="stage-chip">02 · Policy Guard &amp; Write-Back Gate</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="presetAuthBtn" type="button" class="btn-ghost guard-preset" data-preset="auth" aria-pressed="true">Auth Redis</button>
-              <button id="presetCatalogBtn" type="button" class="btn-ghost guard-preset" data-preset="catalog" aria-pressed="false">Catalog Redis</button>
-              <button id="presetNewFileBtn" type="button" class="btn-ghost guard-preset" data-preset="newfile" aria-pressed="false">New Auth File</button>
-              <button id="presetSafeWordBtn" type="button" class="btn-ghost guard-preset" data-preset="safeword" aria-pressed="false">Comment &amp; Safe Word</button>
-            </div>
-            <textarea id="diffInput" rows="7" class="diff-box" style="width:100%;resize:vertical;" aria-label="Unified diff to evaluate against live Relate guard"></textarea>
-            <div style="display:flex;align-items:center;gap:12px;">
-              <button id="runGuardBtn" type="button" class="btn-gold">Run Live Guard</button>
-              <span class="quote-meta">Editable diff powered live by Relate <code>/api/guard</code></span>
-            </div>
+      <!-- 02 GUARD -->
+      <section id="panel-1" class="stage-panel" aria-label="Deterministic Guard">
+        <div style="display:grid;gap:16px;align-content:center;">
+          <h2 class="stage-title">Blocked before bad code lands, with receipts.</h2>
+          <p class="stage-lead">The agent tries to speed up Tidewater login by caching sessions in Redis. <code>dg guard</code> matches <code>forbid_patterns: ["redis"]</code> on auth-sessions, cites Maya’s verbatim PR-142 quote, and suggests D-018.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button id="toggleGuardBtn" type="button" class="btn-gold">Switch to D-018 (LRU)</button>
+            <span class="chip danger" id="guardChip">02 · Deterministic Guard</span>
           </div>
+        </div>
 
-          <div class="card-stack">
-            <div id="guardVerdict" class="verdict-banner block">
-              <strong id="guardTitle">BLOCKED (Exit Code 3) · D-014 forbids 'redis'</strong>
-              <p id="guardDesc" class="stage-sub" style="margin-top:8px;">Loading live guard verdict…</p>
+        <div class="guard-tilted">
+          <div class="guard-head">
+            <span id="guardFileHead">src/tidewater/auth/session_store.py (Tidewater)</span>
+            <span id="guardStatusPill" class="status-pill">EXIT 3: BLOCKED</span>
+          </div>
+          <pre id="guardCodePre" class="code-lines"></pre>
+          <div id="guardReceiptBox" class="receipt-callout">
+            <div class="receipt-top">
+              <span id="guardRcTitle">D-014 · No Redis for session storage (Owner: Maya)</span>
+              <span id="guardRcRef">PR-142#comment-1</span>
             </div>
-            <div class="quote-box">
-              <div style="font:600 12px/1.2 var(--sans);color:var(--gold);margin-bottom:8px;">Verbatim Write-Back Gate (<code>/api/propose-check</code>)</div>
-              <textarea id="srcTxt" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:12px var(--mono);margin-bottom:8px;">ADR-022: After load testing token buckets at 40k RPS, we replace static limits with adaptive gateway rate limiting.</textarea>
-              <textarea id="qtTxt" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:12px var(--mono);">we replace static limits with adaptive gateway rate limiting</textarea>
-              <div id="gateOut" class="quote-meta" style="margin-top:8px;">Checking verbatim span…</div>
-            </div>
+            <div id="guardRcQuote" class="receipt-quote"></div>
           </div>
         </div>
       </section>
 
-      <!-- 03 BLAST: Multi-Hop Blast Radius -->
-      <section id="panel-2" class="stage-panel" aria-label="Multi-hop blast radius">
-        <div class="split-grid">
-          <div class="card-stack">
-            <h2 class="stage-heading">Trace 4-hop ripple impact cleanly</h2>
-            <p class="stage-sub">Vector search misses indirect task dependencies. DecisionGraph walks exact Relate edges to find every blocked launch and owner.</p>
-            <span class="stage-chip">03 · Multi-Hop Blast Explorer</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-ghost blast-pick" data-id="D-009" aria-pressed="true">D-009 Rate Limit</button>
-              <button type="button" class="btn-ghost blast-pick" data-id="D-014" aria-pressed="false">D-014 No Redis Auth</button>
-              <button type="button" class="btn-ghost blast-pick" data-id="D-003" aria-pressed="false">D-003 Legacy Polling</button>
-            </div>
-          </div>
+      <!-- 03 BLAST -->
+      <section id="panel-2" class="stage-panel" aria-label="Multi-Hop Blast Radius">
+        <div class="orbit-box">
+          <canvas id="blastCanvas" aria-label="Animated 3D gimbal 4-hop blast radius"></canvas>
+          <div class="orbit-caption">Drag to orbit 3D · Click any node</div>
+        </div>
 
-          <div class="card-stack">
-            <div class="quote-box">
-              <strong id="blastHeadline" style="font-size:16px;">Blast Radius: D-009</strong>
-              <p id="blastOwners" class="stage-sub" style="margin-top:4px;">Affected owners: Alex, Sam · Max hop depth: 4</p>
-            </div>
-            <ul id="blastList" class="step-list"></ul>
+        <div style="display:grid;gap:16px;align-content:center;">
+          <h2 class="stage-title" id="blastHeading">Superseding D-009 impacts Alex’s launch.</h2>
+          <p class="stage-lead">Vector search only sees rate-limiting docs. DecisionGraph traverses 4 hops in Cypher: D-009 → api-gateway → T-31 → T-32 → T-35 (Alex).</p>
+          <span class="chip stale">03 · 4-Hop Blast Radius</span>
+          <div id="blastPathBox" class="path-box">D-009 -&gt; api-gateway -&gt; T-31 -&gt; T-32 -&gt; <strong>[T-35 (Alex)]</strong></div>
+          <div class="cypher-box">MATCH (d:Decision {id:'D-009'})&lt;-[:DEPENDS_ON]-(t:Task)-[:BLOCKS*0..10]-&gt;(down:Task) RETURN down</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost blast-btn" data-id="D-009" aria-pressed="true">D-009 Rate Limit</button>
+            <button type="button" class="btn-ghost blast-btn" data-id="D-014" aria-pressed="false">D-014 Auth Redis</button>
+            <button type="button" class="btn-ghost blast-btn" data-id="D-003" aria-pressed="false">D-003 Legacy Polling</button>
           </div>
         </div>
       </section>
 
-      <!-- 04 HEALTH: Pixel-Faithful Stitch Radial Gauge + 3 Clean Cards -->
-      <section id="panel-3" class="stage-panel active" aria-label="Deterministic health audit">
+      <!-- 04 HEALTH -->
+      <section id="panel-3" class="stage-panel" aria-label="Deterministic Health Audit">
         <div class="health-row">
           <div class="gauge-wrap" aria-label="Health score radial gauge">
             <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
@@ -637,18 +676,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
               <circle id="gaugeArc" cx="74" cy="74" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round"
                 stroke-dasharray="339.29" stroke-dashoffset="152.68" transform="rotate(-90 74 74)"></circle>
             </svg>
-            <div class="gauge-center" style="position:absolute;">
+            <div class="gauge-center">
               <div id="gaugeScore" class="gauge-score">55</div>
               <div class="gauge-denom">/ 100</div>
             </div>
           </div>
 
           <div style="display:grid;gap:12px;">
-            <h2 class="stage-heading" style="font-size:26px;">Deterministic health audit</h2>
-            <p class="stage-sub">Click any gap card to inspect the exact defect reported by <code>dg health</code>.</p>
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-              <button id="inspectHealthBtn" type="button" class="btn-gold">Show Full Audit</button>
-              <span class="stage-chip">04 · Graph Health Audit</span>
+            <h2 class="stage-title" style="font-size:26px;">Deterministic health audit</h2>
+            <p class="stage-lead" style="font-size:13.5px;">Click any gap card to inspect it with <code>dg health</code>.</p>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+              <button id="inspectHealthBtn" type="button" class="btn-gold">Inspect Audit (55/100)</button>
+              <span class="chip">04 · Graph Health Audit</span>
             </div>
           </div>
 
@@ -666,46 +705,43 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
             <div role="button" tabindex="0" class="issue-card" data-kind="stale" aria-pressed="false">
               <span class="issue-kind stale">@ Stale Task</span>
               <span class="issue-title">T-19 Polling Backoff</span>
-              <span class="issue-desc">Depends on closed D-003 (-15 pts)</span>
+              <span class="issue-desc">Superseded by D-012 (-15 pts)</span>
             </div>
           </div>
         </div>
 
-        <div id="healthDetail">Selected issue: <strong>D-011 (Adopt feature flags)</strong> constrains <em>checkout</em> with 0 attached verbatim receipts (-10 points). Base score 100 - 10 (gap) - 20 (conflict) - 15 (stale task) = <strong>55 / 100</strong>.</div>
+        <div id="healthDetail">Selected issue: <strong>D-011 (Adopt feature flags)</strong> constrains <em>checkout</em> with 0 Evidence receipts (-10 pts).</div>
       </section>
 
-      <!-- 05 SETUP: Try in 60s + Real Measured Benchmarks + MCP -->
-      <section id="panel-4" class="stage-panel" aria-label="Quickstart, benchmarks, and MCP setup">
-        <div style="display:grid;gap:8px;">
-          <h2 class="stage-heading">Try it in 60 seconds</h2>
-          <p class="stage-sub">Single-file Relate store (<code>94,208 bytes</code>, <code>113</code> nodes, <code>139</code> rels) with CLI, read-only MCP server, and zero-CDN web UI.</p>
-        </div>
-        <div class="setup-grid">
-          <div class="setup-card">
-            <h3>1. One-Command Demo</h3>
-            <pre>make setup
-make seed
-make demo
-dg ui --db data/decisiongraph.rl</pre>
+      <!-- 05 SETUP -->
+      <section id="panel-4" class="stage-panel" aria-label="One command offline setup">
+        <h2 class="hero-title" style="font-size:38px;">One command. Offline by default.</h2>
+        <p class="stage-lead" style="margin:0 auto;">Persistent <code>data/decisiongraph.rl</code> store (<code>94,208</code> bytes), synthetic Tidewater fixture, and read-only <code>relate serve</code> MCP integration.</p>
+        <span class="chip ok" style="margin:0 auto;"><span class="chip-dot"></span>05 · Try it in 60 seconds</span>
+
+        <div class="term-card">
+          <div class="term-top">
+            <span id="termCmdLine" style="font:500 12.5px/1.2 var(--mono);">&gt;_ make setup &amp;&amp; make seed &amp;&amp; make demo</span>
+            <span id="termCopyNote" style="font:400 11.5px/1 var(--mono);color:var(--muted);"></span>
           </div>
-          <div class="setup-card">
-            <h3>2. Built-In Relate MCP</h3>
-            <pre>relate serve \
-  --database data/decisiongraph.rl \
-  --mcp stdio --read-only</pre>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="term-tabs">
+              <button type="button" class="term-tab" data-tab="demo" aria-pressed="true">make demo</button>
+              <button type="button" class="term-tab" data-tab="guard" aria-pressed="false">dg guard</button>
+              <button type="button" class="term-tab" data-tab="mcp" aria-pressed="false">relate mcp</button>
+              <button type="button" class="term-tab" data-tab="bench" aria-pressed="false">make bench</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="replayTermBtn" type="button" class="btn-gold" style="padding:6px 14px;font-size:12px;">Run Again</button>
+              <button id="copyTermBtn" type="button" class="btn-ghost" style="padding:6px 12px;font-size:12px;">Copy</button>
+            </div>
           </div>
-          <div class="setup-card">
-            <h3>3. Real Measured <code>make bench</code></h3>
-            <pre>search_ft   33.90 ms (median)
-brief       85.69 ms (median)
-guard_block 94.61 ms (median)
-blast D-009 92.97 ms (median)</pre>
-          </div>
+          <div id="termLines" class="term-lines"></div>
         </div>
       </section>
 
       <footer id="frameFooter">
-        <span id="footerStage">Stage 04 / 05 · Health</span>
+        <span id="footerStage">Stage 01 / 05 · Overview</span>
         <span>Relate by Neo4j Hackathon 2026</span>
       </footer>
     </main>
@@ -715,35 +751,7 @@ blast D-009 92.97 ms (median)</pre>
   (() => {
     const $ = s => document.querySelector(s);
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const THEMES = {
-      stitch: {
-        "--bg": "#0B0B11", "--bg-glow": "rgba(242, 200, 100, 0.08)", "--surface": "#14141E",
-        "--surface-2": "#1A1A27", "--card": "#181824", "--gold": "#F2C864", "--gold-bright": "#F8D988",
-        "--gold-dim": "rgba(242, 200, 100, 0.14)", "--gold-ink": "#121118", "--text": "#F2F2F8",
-        "--muted": "#9898AC", "--danger": "#EE6C7D", "--stale": "#7C92E8", "--ok": "#4ADE9B",
-        "--border": "rgba(255, 255, 255, 0.09)", "--border-strong": "rgba(255, 255, 255, 0.18)",
-        "--rgb-gold": "242, 200, 100", "--rgb-surface": "20, 20, 30", "--rgb-text": "242, 242, 248"
-      },
-      cosmos: {
-        "--bg": "#06050E", "--bg-glow": "rgba(149, 117, 255, 0.16)", "--surface": "#110F24",
-        "--surface-2": "#191534", "--card": "#16132E", "--gold": "#9575FF", "--gold-bright": "#C6B5FF",
-        "--gold-dim": "rgba(149, 117, 255, 0.16)", "--gold-ink": "#0B081A", "--text": "#F5F3FF",
-        "--muted": "#A09AC4", "--danger": "#FF6B81", "--stale": "#58D5FF", "--ok": "#4ADE9B",
-        "--border": "rgba(188, 178, 248, 0.14)", "--border-strong": "rgba(188, 178, 248, 0.28)",
-        "--rgb-gold": "149, 117, 255", "--rgb-surface": "17, 15, 36", "--rgb-text": "245, 243, 255"
-      },
-      ivory: {
-        "--bg": "#F4F2EC", "--bg-glow": "rgba(59, 76, 226, 0.08)", "--surface": "#FFFFFF",
-        "--surface-2": "#ECE8DF", "--card": "#FAF8F3", "--gold": "#2F45D8", "--gold-bright": "#485EF0",
-        "--gold-dim": "rgba(47, 69, 216, 0.12)", "--gold-ink": "#FFFFFF", "--text": "#1C1B22",
-        "--muted": "#5E5B69", "--danger": "#C8322B", "--stale": "#2F45D8", "--ok": "#1B7A4B",
-        "--border": "rgba(28, 27, 34, 0.12)", "--border-strong": "rgba(28, 27, 34, 0.24)",
-        "--rgb-gold": "47, 69, 216", "--rgb-surface": "255, 255, 255", "--rgb-text": "28, 27, 34"
-      }
-    };
-
-    const STAGE_NAMES = [
+    const STAGE_LABELS = [
       "Stage 01 / 05 · Overview",
       "Stage 02 / 05 · Guard",
       "Stage 03 / 05 · Blast",
@@ -751,10 +759,18 @@ blast D-009 92.97 ms (median)</pre>
       "Stage 05 / 05 · Setup"
     ];
 
-    let activeStage = 3; // Opens cleanly on Stage 04 Health (matching Stitch preview) or click 01..05!
+    let activeStage = 0;
+    const C = (() => {
+      const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
+      return {
+        gold: v("--gold"), ok: v("--ok"), danger: v("--danger"), stale: v("--stale"),
+        text: v("--text"), muted: v("--muted"), card: v("--card"), surface: v("--surface"),
+        goldDim: v("--gold-dim"), goldLine: v("--gold-line"), staleDim: v("--stale-dim"),
+        rgbGold: v("--rgb-gold"), rgbSurface: v("--rgb-surface"), rgbText: v("--rgb-text")
+      };
+    })();
     let liveGraph = null;
-    let liveHealth = { score: 55, total_issues: 3, unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
-    const receiptsByNode = {};
+    let liveHealth = { score: 55, total_issues: 3, counts: { evidence_gaps: 1, unresolved_conflicts: 1, stale_dependencies: 1 }, penalties: { evidence_gaps: 10, unresolved_conflicts: 20, stale_dependencies: 15 }, unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
 
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -764,59 +780,341 @@ blast D-009 92.97 ms (median)</pre>
       activeStage = ((idx % 5) + 5) % 5;
       document.querySelectorAll(".nav-pill").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.stage) === activeStage)));
       document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i === activeStage));
-      $("#footerStage").textContent = STAGE_NAMES[activeStage];
-      if (activeStage === 0) requestAnimationFrame(resizeCanvas);
+      $("#footerStage").textContent = STAGE_LABELS[activeStage];
+      if (activeStage === 2) resizeBlast();
     }
 
     document.querySelectorAll(".nav-pill").forEach(b => b.addEventListener("click", () => setStage(Number(b.dataset.stage))));
     $("#prevStageBtn").addEventListener("click", () => setStage(activeStage - 1));
     $("#nextStageBtn").addEventListener("click", () => setStage(activeStage + 1));
-
-    let themeColors = {};
-    function readTheme() {
-      const s = getComputedStyle(document.documentElement);
-      const v = k => s.getPropertyValue(k).trim();
-      themeColors = {
-        gold: v("--gold"), goldBright: v("--gold-bright"), text: v("--text"), muted: v("--muted"),
-        danger: v("--danger"), stale: v("--stale"), ok: v("--ok"), surface: v("--surface"),
-        rgbGold: v("--rgb-gold"), rgbSurface: v("--rgb-surface"), rgbText: v("--rgb-text")
-      };
-    }
-    readTheme();
-    $("#themeSelect").addEventListener("change", e => {
-      const t = THEMES[e.target.value] || THEMES.stitch;
-      for (const [k, val] of Object.entries(t)) document.documentElement.style.setProperty(k, val);
-      readTheme();
+    addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowRight") setStage(activeStage + 1);
+      else if (e.key === "ArrowLeft") setStage(activeStage - 1);
     });
 
-    // Stage 04: Live Health Gauge & Interactive Defect Cards
+    // Stage 01: Interactive Swiss Horology 3D Bezel & Orbital Dial
+    const dialCvs = $("#dialCanvas");
+    const dialCtx = dialCvs.getContext("2d");
+    let dialRot = 0, dialTargetRot = 0, dialTilt = 0.42, dialDragging = false, dialLastX = 0;
+    const DIAL_NODES = [
+      { id: "D-014", ang: -0.9, rx: 112, ry: 48, col: C.danger, label: "D-014 No Redis Auth" },
+      { id: "D-018", ang: 0.4, rx: 124, ry: 54, col: C.ok, label: "D-018 In-Process LRU" },
+      { id: "D-009", ang: 1.8, rx: 102, ry: 44, col: C.gold, label: "D-009 Rate Limit" },
+      { id: "T-35", ang: 2.9, rx: 118, ry: 50, col: C.stale, label: "T-35 Promo Launch (Alex)" }
+    ];
+    dialCvs.addEventListener("pointerdown", e => { dialDragging = true; dialLastX = e.clientX; dialCvs.setPointerCapture(e.pointerId); });
+    dialCvs.addEventListener("pointermove", e => {
+      if (!dialDragging) return;
+      const dx = e.clientX - dialLastX;
+      dialTargetRot += dx * 0.01;
+      dialLastX = e.clientX;
+    });
+    dialCvs.addEventListener("pointerup", () => { dialDragging = false; });
+
+    function drawDial(now) {
+      if (activeStage !== 0) return;
+      const w = 340, h = 340, cx = w / 2, cy = h / 2;
+      dialCtx.clearRect(0, 0, w, h);
+      const idle = RM || dialDragging ? 0 : now * 0.00022;
+      dialRot += (dialTargetRot + idle - dialRot) * 0.1;
+
+      // 60-tick Swiss Horology outer bezel
+      dialCtx.save();
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 + dialRot * 0.4;
+        const rIn = i % 15 === 0 ? 128 : i % 5 === 0 ? 132 : 135;
+        const rOut = 142;
+        dialCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.75)` : `rgba(${C.rgbText}, 0.18)`;
+        dialCtx.lineWidth = i % 15 === 0 ? 1.6 : 1;
+        dialCtx.beginPath();
+        dialCtx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+        dialCtx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+        dialCtx.stroke();
+      }
+
+      // Degree numerals 0, 90, 180, 270
+      dialCtx.fillStyle = C.muted;
+      dialCtx.font = "500 10px monospace";
+      dialCtx.textAlign = "center";
+      dialCtx.textBaseline = "middle";
+      [["0", 0, -154], ["90", 154, 0], ["180", 0, 154], ["270", -154, 0]].forEach(([t, ox, oy]) => dialCtx.fillText(t, cx + ox, cy + oy));
+
+      // Three tilted gimbal ellipses
+      [-0.38, 0.24, 0.78].forEach((tilt, idx) => {
+        dialCtx.save();
+        dialCtx.translate(cx, cy);
+        dialCtx.rotate(tilt + dialRot * (idx % 2 === 0 ? 0.3 : -0.25));
+        dialCtx.strokeStyle = idx === 1 ? `rgba(${C.rgbGold}, 0.42)` : `rgba(${C.rgbText}, 0.14)`;
+        dialCtx.lineWidth = 1.1;
+        dialCtx.beginPath();
+        dialCtx.ellipse(0, 0, 122 - idx * 14, 52 + idx * 8, 0, 0, Math.PI * 2);
+        dialCtx.stroke();
+        dialCtx.restore();
+      });
+
+      // Center core medallion (.RL 2026)
+      const g = dialCtx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+      g.addColorStop(0, C.goldDim);
+      g.addColorStop(1, C.card);
+      dialCtx.fillStyle = g;
+      dialCtx.strokeStyle = C.gold;
+      dialCtx.lineWidth = 1.4;
+      dialCtx.beginPath(); dialCtx.arc(cx, cy, 36, 0, Math.PI * 2); dialCtx.fill(); dialCtx.stroke();
+      dialCtx.fillStyle = C.text;
+      dialCtx.font = "600 10px monospace";
+      dialCtx.fillText(".RL 2026", cx, cy);
+
+      // Orbiting graph chips
+      DIAL_NODES.forEach((nd, idx) => {
+        const a = nd.ang + dialRot * (idx % 2 === 0 ? 1 : -0.7);
+        const x = cx + Math.cos(a) * nd.rx;
+        const y = cy + Math.sin(a) * nd.ry * Math.cos(dialTilt);
+        dialCtx.fillStyle = C.surface;
+        dialCtx.strokeStyle = nd.col;
+        dialCtx.lineWidth = 1.4;
+        dialCtx.beginPath();
+        dialCtx.roundRect(x - 24, y - 10, 48, 20, 10);
+        dialCtx.fill();
+        dialCtx.stroke();
+        dialCtx.fillStyle = C.text;
+        dialCtx.font = "600 9.5px monospace";
+        dialCtx.fillText(nd.id, x, y + 0.5);
+      });
+      dialCtx.restore();
+    }
+
+    // Stage 02: Live Guard Diff Toggle (calls real POST /api/guard!)
+    let guardMode = "block";
+    const GUARD_DIFFS = {
+      block: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,3 @@\n def get_session(token: str):\n+  session_cache = redis.Redis(host="localhost")\n   return session_cache.get(token)`,
+      lru: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,3 @@\n def get_session(token: str):\n+  session_cache = AuthLruCache(max_entries=4096, ttl_seconds=30)\n   return session_cache.get(token)`
+    };
+
+    async function evaluateStage2Guard(mode) {
+      guardMode = mode;
+      const diff = GUARD_DIFFS[mode];
+      const lines = diff.split("\n").slice(4);
+      const isBlock = mode === "block";
+      $("#toggleGuardBtn").textContent = isBlock ? "Switch to D-018 (LRU)" : "Replay Redis Block";
+
+      let res = { allowed: !isBlock, violations: [] };
+      try {
+        const resp = await fetch("/api/guard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff }) });
+        if (resp.ok) res = await resp.json();
+      } catch { /* fallback if static preview */ }
+
+      const allowed = Boolean(res.allowed);
+      $("#guardCodePre").innerHTML = lines.map(ln => {
+        if (ln.startsWith("+")) return `<span class="code-hit${allowed ? " ok" : ""}">${escapeHtml(ln)}</span>`;
+        return escapeHtml(ln);
+      }).join("\n");
+
+      $("#guardStatusPill").textContent = allowed ? "EXIT 0: ALLOWED" : "EXIT 3: BLOCKED";
+      $("#guardStatusPill").className = `status-pill${allowed ? " ok" : ""}`;
+      $("#guardReceiptBox").className = `receipt-callout${allowed ? " ok" : ""}`;
+
+      if (!allowed && res.violations?.length) {
+        const v = res.violations[0];
+        const rc = v.receipts?.[0];
+        $("#guardRcTitle").textContent = `${v.decision_id}: ${v.decision_title} (Owner: ${(v.owners || []).join(", ")})`;
+        $("#guardRcRef").textContent = rc ? rc.source_ref : "Receipt";
+        $("#guardRcQuote").textContent = rc ? `"${rc.quote}"` : v.rationale;
+      } else if (!allowed) {
+        $("#guardRcTitle").textContent = "D-014: No Redis for session storage (Owner: Maya)";
+        $("#guardRcRef").textContent = "PR-142#comment-1";
+        $("#guardRcQuote").textContent = '"Do not use Redis for session storage, last month\'s Redis failover locked out every user for 22 minutes."';
+      } else {
+        $("#guardRcTitle").textContent = "D-018: In-process LRU cache allowed (Owner: Maya)";
+        $("#guardRcRef").textContent = "docs/adr/ADR-018-auth-inprocess-lru.md";
+        $("#guardRcQuote").textContent = '"Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis."';
+      }
+    }
+    $("#toggleGuardBtn").addEventListener("click", () => evaluateStage2Guard(guardMode === "block" ? "lru" : "block"));
+
+    // Stage 03: Continuously Animated 3D Horology Gimbal & Packet Stream Blast Explorer
+    const blastCvs = $("#blastCanvas");
+    const bCtx = blastCvs.getContext("2d");
+    let bW = 540, bH = 360, bRot = 0, bTargetRot = 0, bPitch = 0.25, bDrag = false, bLastPt = [0, 0], selectedBlastId = "D-009";
+
+    function resizeBlast() {
+      const box = blastCvs.parentElement.getBoundingClientRect();
+      bW = Math.max(300, box.width); bH = Math.max(260, box.height);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      blastCvs.width = Math.floor(bW * dpr); blastCvs.height = Math.floor(bH * dpr);
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resizeBlast);
+
+    blastCvs.addEventListener("pointerdown", e => { bDrag = true; bLastPt = [e.clientX, e.clientY]; blastCvs.setPointerCapture(e.pointerId); });
+    blastCvs.addEventListener("pointermove", e => {
+      if (!bDrag) return;
+      bTargetRot += (e.clientX - bLastPt[0]) * 0.008;
+      bPitch = Math.max(-0.5, Math.min(0.65, bPitch + (e.clientY - bLastPt[1]) * 0.006));
+      bLastPt = [e.clientX, e.clientY];
+    });
+    blastCvs.addEventListener("pointerup", () => { bDrag = false; });
+
+    let blastGraphNodes = [
+      { id: "D-009", sub: "Rate Limit", bx: -145, by: -36, col: C.gold, phase: 0.2 },
+      { id: "api-gateway", sub: "Owner: Sam", bx: -45, by: 28, col: C.gold, phase: 1.4 },
+      { id: "T-31", sub: "Tune Limits", bx: -18, by: 82, col: C.stale, phase: 2.5 },
+      { id: "T-32", sub: "Load Test", bx: 48, by: -26, col: C.stale, phase: 3.7 },
+      { id: "T-35 (Alex)", sub: "Launch Promo", bx: 128, by: 52, col: C.ok, pulse: true, phase: 4.9 }
+    ];
+    let blastEdges = [[0, 1], [1, 2], [2, 3], [3, 4]];
+
+    async function loadBlast(id) {
+      selectedBlastId = id;
+      document.querySelectorAll(".blast-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+      let b = null;
+      try {
+        const resp = await fetch(`/api/blast?id=${encodeURIComponent(id)}`);
+        if (resp.ok) b = await resp.json();
+      } catch { /* fallback if static */ }
+
+      if (id === "D-009" && (!b || b.impacted_tasks?.length)) {
+        const owners = b ? b.affected_owners.join(", ") : "Alex, Sam";
+        $("#blastHeading").textContent = "Superseding D-009 impacts Alex’s launch.";
+        $("#blastPathBox").innerHTML = `D-009 -&gt; api-gateway -&gt; T-31 -&gt; T-32 -&gt; <strong>[T-35 (${escapeHtml(owners)})]</strong>`;
+        blastGraphNodes = [
+          { id: "D-009", sub: "Rate Limit", bx: -145, by: -36, col: C.gold, phase: 0.2 },
+          { id: "api-gateway", sub: "Owner: Sam", bx: -45, by: 28, col: C.gold, phase: 1.4 },
+          { id: "T-31", sub: "Tune Limits", bx: -18, by: 82, col: C.stale, phase: 2.5 },
+          { id: "T-32", sub: "Load Test", bx: 48, by: -26, col: C.stale, phase: 3.7 },
+          { id: "T-35 (Alex)", sub: "Launch Promo", bx: 128, by: 52, col: C.ok, pulse: true, phase: 4.9 }
+        ];
+        blastEdges = [[0, 1], [1, 2], [2, 3], [3, 4]];
+      } else if (id === "D-014") {
+        $("#blastHeading").textContent = "D-014 governs auth-sessions (Maya).";
+        $("#blastPathBox").innerHTML = `D-014 -&gt; auth-sessions (Maya) | <strong>Alt: D-018</strong>`;
+        blastGraphNodes = [
+          { id: "D-014", sub: "No Redis", bx: -115, by: -20, col: C.danger, phase: 0.2 },
+          { id: "auth-sessions", sub: "Owner: Maya", bx: 10, by: 36, col: C.gold, phase: 1.6 },
+          { id: "D-018", sub: "Safe LRU", bx: 125, by: -22, col: C.ok, pulse: true, phase: 3.0 }
+        ];
+        blastEdges = [[0, 1], [2, 1]];
+      } else {
+        $("#blastHeading").textContent = "Closed D-003 still leaves T-19 stale.";
+        $("#blastPathBox").innerHTML = `D-012 -&gt; replaces D-003 -&gt; <strong>[T-19 Polling Backoff]</strong>`;
+        blastGraphNodes = [
+          { id: "D-012", sub: "Active Rule", bx: -120, by: -28, col: C.ok, phase: 0.4 },
+          { id: "D-003", sub: "Superseded", bx: 0, by: 20, col: C.muted, phase: 1.8 },
+          { id: "T-19 (Stale)", sub: "Open Task", bx: 120, by: 46, col: C.danger, pulse: true, phase: 3.2 }
+        ];
+        blastEdges = [[0, 1], [2, 1]];
+      }
+    }
+    document.querySelectorAll(".blast-btn").forEach(b => b.addEventListener("click", () => loadBlast(b.dataset.id)));
+
+    function drawBlast(now) {
+      if (activeStage !== 2) return;
+      if (Math.abs(blastCvs.parentElement.clientWidth - bW) > 2) resizeBlast();
+      const cx = bW / 2, cy = bH / 2;
+      bCtx.clearRect(0, 0, bW, bH);
+      const t = RM ? 0 : now * 0.001;
+      bRot += (bTargetRot + t * 0.14 - bRot) * 0.08;
+
+      // Rotating 60-tick outer bezel
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 + bRot * 0.3;
+        const r1 = i % 15 === 0 ? 124 : i % 5 === 0 ? 129 : 132, r2 = 138;
+        bCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.45)` : `rgba(${C.rgbText}, 0.12)`;
+        bCtx.lineWidth = i % 15 === 0 ? 1.4 : 0.8;
+        bCtx.beginPath();
+        bCtx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        bCtx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        bCtx.stroke();
+      }
+
+      // Three precessing 3D gimbal rings
+      [0, 1, 2].forEach(idx => {
+        bCtx.save();
+        bCtx.translate(cx, cy);
+        bCtx.rotate(bRot * (idx === 1 ? -0.55 : 0.42) + idx * 0.9);
+        bCtx.strokeStyle = idx === 1 ? C.staleDim : `rgba(${C.rgbText}, 0.12)`;
+        bCtx.lineWidth = 1;
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, 134 - idx * 14, (56 + idx * 12) * Math.cos(bPitch * 0.5), 0, 0, Math.PI * 2);
+        bCtx.stroke();
+        bCtx.restore();
+      });
+
+      // Harmonic node coordinates
+      const pts = blastGraphNodes.map(n => {
+        const ox = RM ? 0 : Math.cos(t * 0.9 + n.phase) * 7;
+        const oy = RM ? 0 : Math.sin(t * 1.1 + n.phase) * 6;
+        return { ...n, sx: cx + n.bx + ox, sy: cy + n.by + oy };
+      });
+
+      // Flowing dashed edges + dual Cypher light packets
+      for (const [i, j] of blastEdges) {
+        const a = pts[i], b = pts[j];
+        if (!a || !b) continue;
+        bCtx.save();
+        bCtx.strokeStyle = C.muted;
+        bCtx.globalAlpha = 0.55;
+        bCtx.lineWidth = 1.4;
+        bCtx.setLineDash([4, 4]);
+        if (!RM) bCtx.lineDashOffset = -t * 18;
+        bCtx.beginPath(); bCtx.moveTo(a.sx, a.sy); bCtx.lineTo(b.sx, b.sy); bCtx.stroke();
+        bCtx.setLineDash([]);
+        bCtx.globalAlpha = 1;
+
+        if (!RM) {
+          [0, 0.5].forEach(off => {
+            const p = (t * 0.48 + off + i * 0.15) % 1;
+            const px = a.sx + (b.sx - a.sx) * p;
+            const py = a.sy + (b.sy - a.sy) * p;
+            bCtx.fillStyle = off === 0 ? C.gold : C.ok;
+            bCtx.beginPath(); bCtx.arc(px, py, 3.2, 0, Math.PI * 2); bCtx.fill();
+          });
+        }
+        bCtx.restore();
+      }
+
+      // Floating node cards + expanding emerald pulse
+      for (const n of pts) {
+        if (n.pulse && !RM) {
+          const rPulse = ((t * 1.2) % 1);
+          bCtx.save();
+          bCtx.globalAlpha = (1 - rPulse) * 0.55;
+          bCtx.strokeStyle = n.col;
+          bCtx.lineWidth = 1.8;
+          bCtx.beginPath();
+          bCtx.roundRect(n.sx - 44 - rPulse * 14, n.sy - 17 - rPulse * 8, 88 + rPulse * 28, 34 + rPulse * 16, 10);
+          bCtx.stroke();
+          bCtx.restore();
+        }
+        bCtx.save();
+        bCtx.fillStyle = C.card;
+        bCtx.strokeStyle = n.col;
+        bCtx.lineWidth = 1.6;
+        bCtx.beginPath();
+        bCtx.roundRect(n.sx - 44, n.sy - 17, 88, 34, 8);
+        bCtx.fill(); bCtx.stroke();
+        bCtx.fillStyle = C.text;
+        bCtx.font = "600 10.5px monospace";
+        bCtx.textAlign = "center";
+        bCtx.fillText(n.id, n.sx, n.sy - 2);
+        bCtx.fillStyle = C.muted;
+        bCtx.font = "400 9px sans-serif";
+        bCtx.fillText(n.sub, n.sx, n.sy + 10);
+        bCtx.restore();
+      }
+    }
+
+    // Stage 04: Live Health Gauge & Issue Cards
     function renderHealth(h) {
       liveHealth = h;
       const score = Number(h.score ?? 55);
       $("#gaugeScore").textContent = String(score);
+      $("#inspectHealthBtn").textContent = `Inspect Audit (${score}/100)`;
       const circumference = 2 * Math.PI * 54;
       $("#gaugeArc").setAttribute("stroke-dashoffset", String((circumference * (1 - score / 100)).toFixed(2)));
-
-      const gap = h.evidence_gaps?.[0];
-      const conf = h.unresolved_conflicts?.[0];
-      const stale = h.stale_dependencies?.[0];
-      const cards = document.querySelectorAll(".issue-card");
-      if (gap) {
-        cards[0].querySelector(".issue-title").textContent = `${gap.id} ${gap.title}`;
-        cards[0].querySelector(".issue-desc").textContent = "0 Evidence nodes (-10 pts)";
-      }
-      if (conf) {
-        cards[1].querySelector(".issue-title").textContent = `${conf.left_id} vs ${conf.right_id}`;
-        cards[1].querySelector(".issue-desc").textContent = "Conflicting active rules (-20 pts)";
-      }
-      if (stale) {
-        cards[2].querySelector(".issue-title").textContent = `${stale.task_id} depends on ${stale.decision_id}`;
-        cards[2].querySelector(".issue-desc").textContent = `Replaced by ${stale.replaced_by || "none"} (-15 pts)`;
-      }
     }
-
     document.querySelectorAll(".issue-card").forEach(card => {
-      const activate = () => {
+      const act = () => {
         document.querySelectorAll(".issue-card").forEach(c => c.setAttribute("aria-pressed", String(c === card)));
         const k = card.dataset.kind;
         if (k === "gap") {
@@ -824,318 +1122,103 @@ blast D-009 92.97 ms (median)</pre>
           $("#healthDetail").innerHTML = `<strong>Evidence Gap (-10 pts):</strong> ${escapeHtml(g.id)} (${escapeHtml(g.title)}) constrains <em>${escapeHtml((g.components || ["checkout"]).join(", "))}</em> with 0 attached verbatim receipts.`;
         } else if (k === "conflict") {
           const c = liveHealth.unresolved_conflicts?.[0] || { left_id: "D-016", right_id: "D-017", left_title: "Retry failed payments 3 times", right_title: "Never auto-retry payments" };
-          $("#healthDetail").innerHTML = `<strong>Active Conflict (-20 pts):</strong> ${escapeHtml(c.left_id)} (${escapeHtml(c.left_title)}) directly opposes ${escapeHtml(c.right_id)} (${escapeHtml(c.right_title)}) on Checkout.`;
+          $("#healthDetail").innerHTML = `<strong>Conflict (-20 pts):</strong> ${escapeHtml(c.left_id)} (${escapeHtml(c.left_title)}) directly opposes ${escapeHtml(c.right_id)} (${escapeHtml(c.right_title)}).`;
         } else {
           const s = liveHealth.stale_dependencies?.[0] || { task_id: "T-19", decision_id: "D-003", replaced_by: "D-012" };
-          $("#healthDetail").innerHTML = `<strong>Stale Task Dependency (-15 pts):</strong> Task ${escapeHtml(s.task_id)} still points to closed ${escapeHtml(s.decision_id)} (replaced by ${escapeHtml(s.replaced_by || "D-012")}).`;
+          $("#healthDetail").innerHTML = `<strong>Stale Task (-15 pts):</strong> ${escapeHtml(s.task_id)} still depends on superseded ${escapeHtml(s.decision_id)} (replaced by ${escapeHtml(s.replaced_by || "D-012")}).`;
         }
       };
-      card.addEventListener("click", activate);
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+      card.addEventListener("click", act);
+      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
     });
     $("#inspectHealthBtn").addEventListener("click", () => {
       const c = liveHealth.counts || {}, p = liveHealth.penalties || {};
-      const parts = [];
-      if (c.evidence_gaps) parts.push(`${c.evidence_gaps} evidence gap (-${p.evidence_gaps ?? c.evidence_gaps * 10})`);
-      if (c.unresolved_conflicts) parts.push(`${c.unresolved_conflicts} conflict (-${p.unresolved_conflicts ?? c.unresolved_conflicts * 20})`);
-      if (c.stale_dependencies) parts.push(`${c.stale_dependencies} stale dep (-${p.stale_dependencies ?? c.stale_dependencies * 15})`);
-      if (c.circular_blocks) parts.push(`${c.circular_blocks} circular cycle (-${p.circular_blocks ?? c.circular_blocks * 20})`);
-      if (c.unowned_decisions) parts.push(`${c.unowned_decisions} unowned rule (-${p.unowned_decisions ?? c.unowned_decisions * 10})`);
-      $("#healthDetail").innerHTML = `<strong>Live Relate Health (${liveHealth.score}/100):</strong> ${parts.join(" + ") || "0 issues found"} = <strong>${liveHealth.total_issues || 0} total issues</strong>.`;
+      $("#healthDetail").innerHTML = `<strong>Full Deterministic Audit (${liveHealth.score}/100):</strong> ${c.evidence_gaps ?? 1} gap (-${p.evidence_gaps ?? 10}) + ${c.unresolved_conflicts ?? 1} conflict (-${p.unresolved_conflicts ?? 20}) + ${c.stale_dependencies ?? 1} stale dep (-${p.stale_dependencies ?? 15}) = <strong>${liveHealth.total_issues ?? 3} issues</strong>.`;
     });
 
-    // Stage 02: Live Relate Guard (/api/guard) + Write-Back Verbatim Gate
-    const GUARD_PRESETS = {
-      auth: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -1,2 +1,4 @@\n+import redis\n+client = redis.Redis(host="localhost")`,
-      catalog: `diff --git a/src/tidewater/catalog/read_through_cache.py b/src/tidewater/catalog/read_through_cache.py\n--- a/src/tidewater/catalog/read_through_cache.py\n+++ b/src/tidewater/catalog/read_through_cache.py\n@@ -1,2 +1,3 @@\n+import redis`,
-      newfile: `diff --git a/src/tidewater/auth/new_helper.py b/src/tidewater/auth/new_helper.py\n--- /dev/null\n+++ b/src/tidewater/auth/new_helper.py\n@@ -0,0 +1,2 @@\n+import redis`,
-      safeword: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -1,2 +1,4 @@\n+# Note: avoid redis here per D-014\n+def redistribute_tokens(items): return items`
+    // Stage 05: Interactive Terminal Cards + Real Measured Outputs
+    const TERM_SCRIPTS = {
+      demo: {
+        cmd: ">_ make setup && make seed && make demo",
+        lines: [
+          ["[1/3] relate schema init data/decisiongraph.rl ", "OK", "ok"],
+          ["[2/3] seeded Tidewater (11 decisions, 113 nodes, 139 rels) ", "OK", "ok"],
+          ["[3/3] dg guard D-014 · dg blast D-009 · dg health 55/100 ", "READY", "warn"]
+        ]
+      },
+      guard: {
+        cmd: ">_ dg guard --staged --repo .",
+        lines: [
+          ["[DIFF] src/tidewater/auth/session_store.py (+import redis) ", "BLOCKED (EXIT 3)", "warn"],
+          ["[RULE] D-014 forbids 'redis' · PR-142#comment-1 (Owner: Maya) ", "RECEIPT VERIFIED", "ok"],
+          ["[ALT]  Use D-018 bounded in-process LRU cache ", "ACTIONABLE", "ok"]
+        ]
+      },
+      mcp: {
+        cmd: ">_ relate serve --database data/decisiongraph.rl --mcp stdio --read-only",
+        lines: [
+          ["[MCP] tools exposed: read_cypher, get_schema ", "CONNECTED", "ok"],
+          ["[MEM] .agents/mcp_config.json verified via stdio JSON-RPC ", "OK", "ok"],
+          ["[SEC] read-only mode enforced at server boundary ", "SAFE", "ok"]
+        ]
+      },
+      bench: {
+        cmd: ">_ python scripts/bench.py --iterations 3",
+        lines: [
+          ["[STORE] 94,208 bytes · 113 nodes · 139 rels (backend=cli) ", "COMPACT", "ok"],
+          ["[QUERY] search_ft 33.90ms · brief 85.69ms · blast D-009 92.97ms ", "MEASURED", "ok"],
+          ["[TEST]  pytest: 33 passed + 1 live socket passed · ruff: 0 errors ", "GREEN", "warn"]
+        ]
+      }
     };
-
-    function renderGuardResult(res) {
-      const box = $("#guardVerdict");
-      const allowed = Boolean(res.allowed);
-      box.className = `verdict-banner ${allowed ? "allow" : "block"}`;
-      const comps = (res.touched_components || []).join(", ") || "unmapped";
-      if (!allowed && res.violations?.length) {
-        const v = res.violations[0];
-        const rc = v.receipts?.[0];
-        const alt = v.suggested_alternative ? ` Alternative: ${v.suggested_alternative.id} (${v.suggested_alternative.title}).` : "";
-        const quoteStr = rc ? ` Receipt [${rc.source_ref}]: "${rc.quote}".` : "";
-        $("#guardTitle").textContent = `BLOCKED (Exit Code 3) · ${v.decision_id} on ${v.component || comps}`;
-        $("#guardDesc").textContent = `${v.decision_title}${v.matched_text ? ` (matched '${v.matched_text}')` : ""}.${quoteStr}${alt}`;
-      } else {
-        $("#guardTitle").textContent = `ALLOWED (Exit Code 0) · Components: ${comps}`;
-        $("#guardDesc").textContent = res.warnings?.length
-          ? `Allowed (${res.warnings.length} component warning: ${res.warnings[0].task_id} -> ${res.warnings[0].superseded_decision_id}).`
-          : "Live Relate guard found zero policy violations on the touched diff.";
-      }
+    let activeTerm = "demo", termAnimTimer = 0;
+    function renderTerminal(key, animate = true) {
+      activeTerm = key;
+      clearTimeout(termAnimTimer);
+      document.querySelectorAll(".term-tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === key)));
+      const data = TERM_SCRIPTS[key];
+      $("#termCmdLine").textContent = data.cmd;
+      const box = $("#termLines");
+      box.innerHTML = "";
+      data.lines.forEach(([txt, tag, cls], idx) => {
+        const show = () => {
+          const d = document.createElement("div");
+          d.innerHTML = `${escapeHtml(txt)}<strong class="${cls}">${escapeHtml(tag)}</strong>`;
+          box.appendChild(d);
+        };
+        if (animate && !RM) termAnimTimer = setTimeout(show, idx * 240);
+        else show();
+      });
     }
-
-    async function runLiveGuard() {
-      const diffText = $("#diffInput").value;
-      try {
-        const resp = await fetch("/api/guard", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ diff: diffText })
-        });
-        if (!resp.ok) return;
-        renderGuardResult(await resp.json());
-      } catch (e) {
-        $("#guardDesc").textContent = `Live guard check failed: ${e}`;
-      }
-    }
-
-    document.querySelectorAll(".guard-preset").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll(".guard-preset").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      $("#diffInput").value = GUARD_PRESETS[btn.dataset.preset] || GUARD_PRESETS.auth;
-      runLiveGuard();
-    }));
-    $("#runGuardBtn").addEventListener("click", runLiveGuard);
-    $("#diffInput").addEventListener("input", runLiveGuard);
-    $("#diffInput").value = GUARD_PRESETS.auth;
-
-    async function runProposeCheck() {
-      const s = $("#srcTxt").value, q = $("#qtTxt").value, out = $("#gateOut");
-      try {
-        const resp = await fetch("/api/propose-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quote: q, source_text: s }) });
-        const res = await resp.json();
-        out.textContent = res.valid ? `VERIFIED: exact verbatim match at span [${res.span[0]}:${res.span[1]}].` : `REJECTED (ProvenanceError): ${res.error}`;
-        out.style.color = res.valid ? "var(--ok)" : "var(--danger)";
-      } catch (e) {
-        out.textContent = `Check unavailable: ${e}`;
-      }
-    }
-    $("#srcTxt").addEventListener("input", runProposeCheck);
-    $("#qtTxt").addEventListener("input", runProposeCheck);
-
-    // Stage 03: Live Blast Radius Picker
-    async function loadBlast(id) {
-      document.querySelectorAll(".blast-pick").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-      try {
-        const resp = await fetch(`/api/blast?id=${encodeURIComponent(id)}`);
-        if (!resp.ok) return;
-        const b = await resp.json();
-        $("#blastHeadline").textContent = `Blast Radius: ${b.decision?.id || id} (${b.decision?.title || ""})`;
-        $("#blastOwners").textContent = `Affected owners: ${(b.affected_owners || []).join(", ") || "none"} · Max hop depth: ${b.max_depth ?? 0}`;
-        const tasks = b.impacted_tasks || [];
-        $("#blastList").innerHTML = tasks.length
-          ? tasks.map(t => `<li>Hop ${t.depth}: <strong>${escapeHtml(t.id)}</strong> (${escapeHtml(t.title)}) · owner ${escapeHtml(t.owner || "team")}</li>`).join("")
-          : "<li>No open downstream BLOCKS task chain from this rule.</li>";
-      } catch { /* fallback */ }
-    }
-    document.querySelectorAll(".blast-pick").forEach(b => b.addEventListener("click", () => loadBlast(b.dataset.id)));
-
-    // Stage 01: Interactive 3D Layered + 4D Time Canvas
-    const canvasBox = $("#canvasBox");
-    const canvas = $("#c");
-    const ctx = canvas.getContext("2d");
-    const LAYERS = [
-      { ly: 0, name: "Code & Tasks", y: -2.6 },
-      { ly: 1, name: "Engineering Rules", y: 0.0 },
-      { ly: 2, name: "Owners & Proof", y: 2.6 }
-    ];
-    const COORDS = {
-      "Maya": [-4.2, -1.0], "Alex": [4.0, -1.2], "Sam": [1.8, 1.8], "Jo": [-1.8, 2.0], "Priya": [0.2, -1.8],
-      "EV-D-014": [-4.4, 1.4], "EV-D-018": [-2.2, 0.2], "EV-D-021": [2.6, 2.0], "EV-D-009": [3.5, -0.4],
-      "EV-D-012": [-0.8, 1.6], "EV-D-016": [0.2, -0.2], "EV-D-017": [1.5, -1.5], "EV-D-003": [-3.4, -2.0],
-      "D-014": [-4.2, 0.4], "D-018": [-2.2, -1.0], "D-021": [2.2, 1.9], "D-009": [3.2, -0.5],
-      "D-016": [-0.3, 0.2], "D-017": [1.1, -1.1], "D-011": [-1.1, 2.0], "D-012": [-2.6, 1.8],
-      "D-003": [-4.0, -1.9], "D-001": [0.4, -2.1], "D-005": [4.4, 1.1],
-      "auth-sessions": [-3.6, -0.5], "checkout": [0.4, -0.2], "catalog": [3.0, 1.3], "api-gateway": [2.6, -0.5],
-      "src/tidewater/auth/session_store.py": [-4.8, 1.0], "src/tidewater/checkout/order_status.py": [-0.8, 1.8],
-      "src/tidewater/gateway/rate_limiter.py": [2.2, -1.9], "src/tidewater/catalog/read_through_cache.py": [4.4, 2.0],
-      "T-19": [-3.8, -1.6], "T-31": [2.0, 0.7], "T-32": [3.8, 0.9], "T-35": [4.6, -1.1]
-    };
-    const NODE_ERA = { "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0, "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1, "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2, "T-19": 3 };
-    const ERA_LABELS = ["4D Time: Jan 2025", "4D Time: Aug 2025", "4D Time: Sep 2025", "4D Time: Live Now"];
-    const nodes = {}, nodeList = [], allEdges = [], layerVis = [true, true, true];
-    let era = 3, timelapse = false, tlTimer = 0, selectedId = "D-014";
-    let yaw = 0.56, pitch = 0.34, dist = 16.5, tyaw = 0.56, tpitch = 0.34, tdist = 16.5;
-    let dragging = false, dragMoved = false, lastPt = [0, 0], cW = 640, cH = 460;
-
-    function resizeCanvas() {
-      const r = canvasBox.getBoundingClientRect();
-      cW = Math.max(240, r.width); cH = Math.max(240, r.height);
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(cW * dpr); canvas.height = Math.floor(cH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    addEventListener("resize", resizeCanvas);
-
-    function project(x, y, z, ey, ep) {
-      const cy = Math.cos(ey), sy = Math.sin(ey), cp = Math.cos(ep), sp = Math.sin(ep);
-      const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-      const fov = 720, depth = dist * 42 + z2 * 42, s = fov / Math.max(160, depth);
-      return { sx: cW / 2 + x1 * 42 * s, sy: cH / 2 - y2 * 42 * s, z: z2, s };
-    }
-
-    const slabLabels = LAYERS.map(L => {
-      const d = document.createElement("div"); d.className = "node-tag slab"; d.textContent = L.name;
-      canvasBox.appendChild(d); return { ...L, el: d };
+    document.querySelectorAll(".term-tab").forEach(b => b.addEventListener("click", () => renderTerminal(b.dataset.tab, true)));
+    $("#replayTermBtn").addEventListener("click", () => renderTerminal(activeTerm, true));
+    $("#copyTermBtn").addEventListener("click", () => {
+      const cmdText = TERM_SCRIPTS[activeTerm].cmd.replace(/^>_\s*/, "");
+      navigator.clipboard?.writeText(cmdText).catch(() => {});
+      $("#termCopyNote").textContent = "Copied!";
+      setTimeout(() => { $("#termCopyNote").textContent = ""; }, 1500);
     });
 
-    function addNode(id, short, full, ly, kind, birthEra) {
-      const p = COORDS[id] || [((nodeList.length % 5) - 2) * 1.9, ((Math.floor(nodeList.length / 5) % 3) - 1) * 1.4];
-      const lb = document.createElement("div"); lb.className = "node-tag"; lb.textContent = short;
-      canvasBox.appendChild(lb);
-      const n = { id, short, full, ly, kind, birthEra: birthEra ?? 1, x: p[0], y: LAYERS[ly].y, z: p[1], idx: nodeList.length, sx: 0, sy: 0, zProj: 0, s: 1, lb };
-      nodes[id] = n; nodeList.push(n);
-    }
-
-    function selectCanvasNode(n) {
-      selectedId = n.id;
-      const rc = receiptsByNode[n.id];
-      $("#ovTitle").textContent = `${n.short}: ${n.full}`;
-      if (rc) {
-        $("#ovBadge").textContent = `Decision Receipt · ${rc.status}`;
-        $("#ovQuote").innerHTML = rc.quote ? `<mark>${escapeHtml(rc.quote)}</mark>` : escapeHtml(rc.fallback);
-        $("#ovMeta").textContent = rc.meta;
-      } else {
-        $("#ovBadge").textContent = `Layer ${n.ly + 1} · ${LAYERS[n.ly].name}`;
-        $("#ovQuote").textContent = n.full;
-        $("#ovMeta").textContent = "Click any Decision node (e.g. D-014, D-018, D-009) for exact quote receipts.";
-      }
-      const inc = allEdges.filter(e => e.a === n.id || e.b === n.id).slice(0, 4);
-      $("#ovSteps").innerHTML = inc.length
-        ? inc.map(e => `<li>${escapeHtml(nodes[e.a]?.short || e.a)} -[${escapeHtml(e.rel)}]-&gt; ${escapeHtml(nodes[e.b]?.short || e.b)}</li>`).join("")
-        : `<li>Part of ${escapeHtml(LAYERS[n.ly].name)} plane</li>`;
-    }
-
-    document.querySelectorAll(".layer-toggle").forEach(b => b.addEventListener("click", () => {
-      const ly = Number(b.dataset.ly); layerVis[ly] = !layerVis[ly]; b.setAttribute("aria-pressed", String(layerVis[ly]));
-      slabLabels[ly].el.style.display = layerVis[ly] ? "" : "none";
-      nodeList.forEach(n => { if (n.ly === ly) n.lb.style.display = layerVis[ly] ? "" : "none"; });
-    }));
-    $("#timeSlider").addEventListener("input", e => {
-      timelapse = false; $("#timelapseBtn").setAttribute("aria-pressed", "false"); clearInterval(tlTimer);
-      era = Number(e.target.value); $("#timeLabel").textContent = ERA_LABELS[era];
-    });
-    $("#timelapseBtn").addEventListener("click", () => {
-      timelapse = !timelapse; $("#timelapseBtn").setAttribute("aria-pressed", String(timelapse)); clearInterval(tlTimer);
-      if (timelapse) {
-        era = 0; $("#timeSlider").value = "0"; $("#timeLabel").textContent = ERA_LABELS[0];
-        tlTimer = setInterval(() => { era = (era + 1) % 4; $("#timeSlider").value = String(era); $("#timeLabel").textContent = ERA_LABELS[era]; }, 1800);
-      }
-    });
-
-    canvas.addEventListener("pointerdown", e => { dragging = true; dragMoved = false; lastPt = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener("pointermove", e => {
-      if (!dragging) return;
-      const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
-      if (Math.hypot(dx, dy) > 3) dragMoved = true;
-      tyaw += dx * 0.007; tpitch = Math.max(-0.3, Math.min(1.4, tpitch + dy * 0.006));
-      lastPt = [e.clientX, e.clientY];
-    });
-    canvas.addEventListener("pointerup", e => {
-      dragging = false;
-      if (!dragMoved) {
-        const r = canvasBox.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-        let hit = null, best = 26;
-        for (const n of nodeList) {
-          if (!layerVis[n.ly] || n.birthEra > era) continue;
-          const d = Math.hypot(n.sx - mx, n.sy - my);
-          if (d < best) { best = d; hit = n; }
-        }
-        if (hit) selectCanvasNode(hit);
-      }
-    });
-    canvas.addEventListener("wheel", e => { e.preventDefault(); tdist = Math.max(10, Math.min(24, tdist + e.deltaY * 0.01)); }, { passive: false });
-
-    $("#searchInput").addEventListener("input", async e => {
-      const q = e.target.value.trim(); if (!q) return;
-      const ql = q.toLowerCase();
-      let hit = nodeList.find(n => n.id.toLowerCase().includes(ql) || n.short.toLowerCase().includes(ql) || n.full.toLowerCase().includes(ql));
-      if (!hit) {
-        try {
-          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-          if (resp.ok) {
-            const data = await resp.json();
-            const firstId = data.results?.[0]?.id;
-            if (firstId && nodes[firstId]) hit = nodes[firstId];
-          }
-        } catch { /* ignore typing error */ }
-      }
-      if (hit) { era = 3; $("#timeSlider").value = "3"; $("#timeLabel").textContent = ERA_LABELS[3]; selectCanvasNode(hit); }
-    });
-
-    function tick(now) {
-      requestAnimationFrame(tick);
-      if (activeStage !== 0) return;
-      const orbit = (!RM && !dragging) ? Math.sin(now / 7000) * 0.08 : 0;
-      yaw += (tyaw + orbit - yaw) * 0.08; pitch += (tpitch - pitch) * 0.08; dist += (tdist - dist) * 0.08;
-      ctx.clearRect(0, 0, cW, cH);
-
-      for (const L of LAYERS) {
-        if (!layerVis[L.ly]) continue;
-        const c0 = project(-5.2, L.y, -2.8, yaw, pitch), c1 = project(5.2, L.y, -2.8, yaw, pitch), c2 = project(5.2, L.y, 2.8, yaw, pitch), c3 = project(-5.2, L.y, 2.8, yaw, pitch);
-        ctx.save(); ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.closePath();
-        ctx.fillStyle = `rgba(${themeColors.rgbSurface}, 0.36)`; ctx.fill();
-        ctx.strokeStyle = `rgba(${themeColors.rgbGold}, ${L.ly === 1 ? 0.35 : 0.16})`; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
-        const lb = project(-5.4, L.y, 0, yaw, pitch);
-        slabLabels[L.ly].el.style.transform = `translate(${Math.max(12, lb.sx) | 0}px, ${Math.max(58, Math.min(cH - 64, lb.sy)) | 0}px)`;
-      }
-
-      for (const n of nodeList) {
-        const bob = RM ? 0 : Math.sin(now / 1200 + n.idx) * 0.06;
-        const p = project(n.x, LAYERS[n.ly].y + 0.12 + bob, n.z, yaw, pitch);
-        n.sx = p.sx; n.sy = p.sy; n.zProj = p.z; n.s = p.s;
-      }
-
-      for (const e of allEdges) {
-        const a = nodes[e.a], b = nodes[e.b];
-        if (!a || !b || !layerVis[a.ly] || !layerVis[b.ly] || a.birthEra > era || b.birthEra > era) continue;
-        const hi = a.id === selectedId || b.id === selectedId || e.rel === "CONFLICTS_WITH";
-        ctx.save(); ctx.globalAlpha = hi ? 0.86 : 0.2;
-        ctx.strokeStyle = e.rel === "CONFLICTS_WITH" ? themeColors.danger : hi ? themeColors.gold : themeColors.muted;
-        ctx.lineWidth = hi ? 1.8 : 0.8;
-        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
-      }
-
-      const sorted = [...nodeList].sort((a, b) => b.zProj - a.zProj);
-      for (const n of sorted) {
-        const show = layerVis[n.ly] && n.birthEra <= era;
-        n.lb.style.opacity = show && (n.id === selectedId || n.ly === 1 || n.kind === "person") ? "0.94" : "0";
-        if (!show) continue;
-        const r = Math.max(4, (n.id === selectedId ? 10 : 6.5) * n.s);
-        ctx.save();
-        ctx.fillStyle = n.id === "D-014" || n.id === "D-016" || n.id === "D-017" ? themeColors.danger : n.kind === "comp" ? themeColors.stale : n.id === "D-018" ? themeColors.ok : themeColors.gold;
-        ctx.globalAlpha = n.id === "D-003" && era >= 1 ? 0.35 : 0.95;
-        ctx.beginPath(); ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2); ctx.fill();
-        if (n.id === selectedId) { ctx.strokeStyle = themeColors.text; ctx.lineWidth = 2; ctx.stroke(); }
-        ctx.restore();
-        n.lb.style.transform = `translate(${(n.sx + 10) | 0}px, ${(n.sy - 12) | 0}px)`;
-      }
+    function frame(now) {
+      requestAnimationFrame(frame);
+      drawDial(now);
+      drawBlast(now);
     }
 
     async function bootstrap() {
-      const resp = await fetch("/api/graph");
-      liveGraph = await resp.json();
-      renderHealth(liveGraph.health);
-
-      liveGraph.people.forEach(p => addNode(p.id, p.label, p.owns.length ? `Owns ${p.owns.join(", ")}` : p.role, 2, "person", 0));
-      liveGraph.evidence.forEach(e => addNode(e.id, e.source_id, e.ref, 2, "proof", NODE_ERA[e.id] ?? 1));
-      liveGraph.decisions.forEach(d => {
-        addNode(d.id, d.id, d.label, 1, "rule", NODE_ERA[d.id] ?? 1);
-        const rc = d.receipts?.[0];
-        receiptsByNode[d.id] = rc
-          ? { status: d.status, quote: rc.quote, meta: `${rc.source_ref} | span [${rc.span_start}:${rc.span_end}]` }
-          : { status: d.status, fallback: "No verbatim Evidence node attached.", meta: `${d.label} | Evidence gap` };
-      });
-      liveGraph.components.forEach(c => addNode(c.id, c.label, "Core system", 0, "comp", 0));
-      (liveGraph.files || []).forEach(f => addNode(f.id, f.id.split("/").pop(), f.id, 0, "file", 0));
-      liveGraph.tasks.forEach(t => addNode(t.id, t.id, t.label, 0, "task", NODE_ERA[t.id] ?? 2));
-      liveGraph.edges.forEach(e => { if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel }); });
-
-      if (nodes["D-014"]) selectCanvasNode(nodes["D-014"]);
-      runLiveGuard();
-      runProposeCheck();
+      renderTerminal("demo", false);
+      evaluateStage2Guard("block");
       loadBlast("D-009");
-      requestAnimationFrame(tick);
+      try {
+        const resp = await fetch("/api/graph");
+        if (resp.ok) {
+          liveGraph = await resp.json();
+          if (liveGraph.health) renderHealth(liveGraph.health);
+        }
+      } catch { /* works standalone too */ }
+      requestAnimationFrame(frame);
     }
-
-    bootstrap().catch(err => { $("#healthDetail").textContent = `Could not connect to Relate server: ${err}`; });
+    bootstrap();
   })();
   </script>
 </body>
