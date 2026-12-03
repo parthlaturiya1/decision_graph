@@ -9,19 +9,20 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from decisiongraph.guard import guard  # noqa: E402
-from decisiongraph.health import health  # noqa: E402
-from decisiongraph.ingest import ingest_fixture  # noqa: E402
-from decisiongraph.queries import blast, brief, search_decisions  # noqa: E402
-from decisiongraph.relate_client import RelateClient  # noqa: E402
-from decisiongraph.schema import SourceType  # noqa: E402
-from decisiongraph.writeback import accept_decision, propose_decision  # noqa: E402
+from decisiongraph.guard import guard
+from decisiongraph.health import health
+from decisiongraph.ingest import ingest_fixture
+from decisiongraph.queries import blast, brief, search_decisions
+from decisiongraph.relate_client import RelateClient
+from decisiongraph.schema import SourceType
+from decisiongraph.writeback import accept_decision, propose_decision
 
 BLOCKING_REDIS_DIFF = """diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py
 --- a/src/tidewater/auth/session_store.py
