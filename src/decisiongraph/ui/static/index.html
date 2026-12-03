@@ -284,8 +284,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   gap: 12px;
 }
 #dialCanvas {
-  width: 340px;
-  height: 340px;
+  width: 360px;
+  height: 360px;
   max-width: 100%;
   cursor: grab;
   touch-action: none;
@@ -594,10 +594,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     <main id="showcaseFrame">
       <!-- 01 OVERVIEW -->
       <section id="panel-0" class="stage-panel active" aria-label="Overview">
-        <div style="display:grid;gap:16px;">
-          <h2 class="hero-title">Institutional memory for AI coding agents.</h2>
+        <div style="display:grid;gap:20px;">
+          <h2 class="hero-title">Institutional memory<br>for AI coding agents.</h2>
           <p class="stage-lead">Before an agent edits code, it consults a persistent local Relate graph, gets blocked with verbatim receipts when its plan contradicts an active rule, and writes new decisions back for human approval.</p>
-          <span class="chip ok"><span class="chip-dot"></span>01 · Relate by Neo4j Hackathon 2026</span>
+          <span class="chip" style="border:1px solid var(--gold-line);"><span class="chip-dot" style="background:var(--ok);"></span>01 · Relate by Neo4j Hackathon 2026</span>
           <div class="metric-row">
             <div class="metric-card">
               <div class="metric-val">1 file</div>
@@ -615,7 +615,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         </div>
 
         <div class="dial-wrap">
-          <canvas id="dialCanvas" width="340" height="340" aria-label="Interactive 3D bezel orbital dial"></canvas>
+          <canvas id="dialCanvas" width="360" height="360" aria-label="Interactive 3D bezel orbital dial"></canvas>
           <div class="dial-hint" id="dialStatus">Drag 3D dial · Left/Right keys to switch stage</div>
         </div>
       </section>
@@ -795,15 +795,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
       else if (e.key === "ArrowLeft") setStage(activeStage - 1);
     });
 
-    // Stage 01: Interactive Swiss Horology 3D Bezel & Orbital Dial
+    // Stage 01: Interactive Swiss Horology 3D Bezel & Orbital Dial (HiDPI crisp)
     const dialCvs = $("#dialCanvas");
     const dialCtx = dialCvs.getContext("2d");
-    let dialRot = 0, dialTargetRot = 0, dialTilt = 0.42, dialDragging = false, dialLastX = 0;
+    const dialDpr = Math.min(devicePixelRatio || 1, 2);
+    dialCvs.width = 360 * dialDpr;
+    dialCvs.height = 360 * dialDpr;
+    dialCtx.setTransform(dialDpr, 0, 0, dialDpr, 0, 0);
+
+    let dialRot = 0, dialTargetRot = 0, dialDragging = false, dialLastX = 0;
     const DIAL_NODES = [
-      { id: "D-014", ang: -0.9, rx: 112, ry: 48, col: C.danger, label: "D-014 No Redis Auth" },
-      { id: "D-018", ang: 0.4, rx: 124, ry: 54, col: C.ok, label: "D-018 In-Process LRU" },
-      { id: "D-009", ang: 1.8, rx: 102, ry: 44, col: C.gold, label: "D-009 Rate Limit" },
-      { id: "T-35", ang: 2.9, rx: 118, ry: 50, col: C.stale, label: "T-35 Promo Launch (Alex)" }
+      { id: "D-014", ang: -1.18, rx: 86, ry: 82, col: C.gold, dot: C.gold },
+      { id: "T-35", ang: 0.72, rx: 94, ry: 80, col: C.danger, dot: C.danger }
     ];
     dialCvs.addEventListener("pointerdown", e => { dialDragging = true; dialLastX = e.clientX; dialCvs.setPointerCapture(e.pointerId); });
     dialCvs.addEventListener("pointermove", e => {
@@ -816,18 +819,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
     function drawDial(now) {
       if (activeStage !== 0) return;
-      const w = 340, h = 340, cx = w / 2, cy = h / 2;
+      const w = 360, h = 360, cx = w / 2, cy = h / 2;
       dialCtx.clearRect(0, 0, w, h);
-      const idle = RM || dialDragging ? 0 : now * 0.00022;
+      const idle = RM || dialDragging ? 0 : now * 0.00024;
       dialRot += (dialTargetRot + idle - dialRot) * 0.1;
 
-      // 60-tick Swiss Horology outer bezel
       dialCtx.save();
+      // Subtle radial glow behind sphere
+      const backGlow = dialCtx.createRadialGradient(cx, cy, 12, cx, cy, 138);
+      backGlow.addColorStop(0, C.goldDim);
+      backGlow.addColorStop(1, "transparent");
+      dialCtx.fillStyle = backGlow;
+      dialCtx.beginPath(); dialCtx.arc(cx, cy, 138, 0, Math.PI * 2); dialCtx.fill();
+
+      // 60-tick outer Swiss Horology bezel
       for (let i = 0; i < 60; i++) {
-        const a = (i / 60) * Math.PI * 2 + dialRot * 0.4;
-        const rIn = i % 15 === 0 ? 128 : i % 5 === 0 ? 132 : 135;
-        const rOut = 142;
-        dialCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.75)` : `rgba(${C.rgbText}, 0.18)`;
+        const a = (i / 60) * Math.PI * 2 + dialRot * 0.32;
+        const rIn = i % 15 === 0 ? 132 : i % 5 === 0 ? 136 : 139;
+        const rOut = 146;
+        dialCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.85)` : `rgba(${C.rgbText}, 0.2)`;
         dialCtx.lineWidth = i % 15 === 0 ? 1.6 : 1;
         dialCtx.beginPath();
         dialCtx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
@@ -835,48 +845,55 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         dialCtx.stroke();
       }
 
+      // Crosshair axes & outer dotted meridian
+      dialCtx.strokeStyle = `rgba(${C.rgbText}, 0.1)`;
+      dialCtx.lineWidth = 1;
+      dialCtx.setLineDash([2, 4]);
+      dialCtx.beginPath(); dialCtx.arc(cx, cy, 118, 0, Math.PI * 2); dialCtx.stroke();
+      dialCtx.beginPath();
+      dialCtx.moveTo(cx - 126, cy); dialCtx.lineTo(cx + 126, cy);
+      dialCtx.moveTo(cx, cy - 126); dialCtx.lineTo(cx, cy + 126);
+      dialCtx.stroke();
+      dialCtx.setLineDash([]);
+
       // Degree numerals 0, 90, 180, 270
       dialCtx.fillStyle = C.muted;
       dialCtx.font = "500 10px monospace";
       dialCtx.textAlign = "center";
       dialCtx.textBaseline = "middle";
-      [["0", 0, -154], ["90", 154, 0], ["180", 0, 154], ["270", -154, 0]].forEach(([t, ox, oy]) => dialCtx.fillText(t, cx + ox, cy + oy));
+      [["0", 0, -162], ["90", 162, 0], ["180", 0, 162], ["270", -162, 0]].forEach(([t, ox, oy]) => dialCtx.fillText(t, cx + ox, cy + oy));
 
-      // Faint radial tick ring & crosshair guides
-      dialCtx.strokeStyle = `rgba(${C.rgbText}, 0.08)`;
-      dialCtx.lineWidth = 1;
-      dialCtx.setLineDash([2, 4]);
-      dialCtx.beginPath(); dialCtx.arc(cx, cy, 108, 0, Math.PI * 2); dialCtx.stroke();
-      dialCtx.setLineDash([]);
-
-      // Three tilted gimbal ellipses
-      [-0.42, 0.22, 0.84].forEach((tilt, idx) => {
+      // Three orthogonal / tilted 3D armillary gimbal rings
+      [
+        { rot: -0.34 + dialRot * 0.35, rx: 122, ry: 44, hi: true },
+        { rot: 0.28 - dialRot * 0.28, rx: 120, ry: 60, hi: false },
+        { rot: 1.48 + dialRot * 0.2, rx: 112, ry: 52, hi: false }
+      ].forEach(ring => {
         dialCtx.save();
         dialCtx.translate(cx, cy);
-        dialCtx.rotate(tilt + dialRot * (idx % 2 === 0 ? 0.3 : -0.25));
-        dialCtx.strokeStyle = idx === 1 ? `rgba(${C.rgbGold}, 0.45)` : `rgba(${C.rgbText}, 0.14)`;
-        dialCtx.lineWidth = 1.1;
+        dialCtx.rotate(ring.rot);
+        dialCtx.strokeStyle = ring.hi ? `rgba(${C.rgbGold}, 0.48)` : `rgba(${C.rgbText}, 0.16)`;
+        dialCtx.lineWidth = ring.hi ? 1.25 : 1;
         dialCtx.beginPath();
-        dialCtx.ellipse(0, 0, 124 - idx * 14, 52 + idx * 8, 0, 0, Math.PI * 2);
+        dialCtx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
         dialCtx.stroke();
         dialCtx.restore();
       });
 
-      // Center core medallion with golden isometric cube icon + .RL 2026
-      const g = dialCtx.createRadialGradient(cx, cy, 4, cx, cy, 42);
-      g.addColorStop(0, C.goldDim);
-      g.addColorStop(1, C.card);
+      // Center obsidian medallion + glowing gold border + isometric hexagon cube + .RL 2026
+      const g = dialCtx.createRadialGradient(cx, cy, 4, cx, cy, 44);
+      g.addColorStop(0, C.card);
+      g.addColorStop(1, C.surface);
       dialCtx.fillStyle = g;
       dialCtx.strokeStyle = C.gold;
-      dialCtx.lineWidth = 1.5;
-      dialCtx.beginPath(); dialCtx.arc(cx, cy, 38, 0, Math.PI * 2); dialCtx.fill(); dialCtx.stroke();
+      dialCtx.lineWidth = 1.6;
+      dialCtx.beginPath(); dialCtx.arc(cx, cy, 42, 0, Math.PI * 2); dialCtx.fill(); dialCtx.stroke();
 
-      // Draw crisp isometric wireframe hexagon cube above .RL 2026
       dialCtx.save();
-      dialCtx.translate(cx, cy - 8);
+      dialCtx.translate(cx, cy - 10);
       dialCtx.strokeStyle = C.gold;
-      dialCtx.lineWidth = 1.4;
-      const hr = 11;
+      dialCtx.lineWidth = 1.5;
+      const hr = 11.5;
       dialCtx.beginPath();
       for (let k = 0; k < 6; k++) {
         const a = (k * Math.PI) / 3 - Math.PI / 2;
@@ -895,19 +912,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
       dialCtx.restore();
 
       dialCtx.fillStyle = C.text;
-      dialCtx.font = "600 9.5px monospace";
-      dialCtx.fillText(".RL 2026", cx, cy + 14);
+      dialCtx.font = "600 10px monospace";
+      dialCtx.fillText(".RL · 2026", cx, cy + 16);
 
-      // Orbiting graph chips
+      // Cleanly spaced orbiting node pills (never colliding with center sphere)
       DIAL_NODES.forEach((nd, idx) => {
-        const a = nd.ang + dialRot * (idx % 2 === 0 ? 1 : -0.7);
+        const a = nd.ang + dialRot * (idx % 2 === 0 ? 0.55 : -0.45);
         const x = cx + Math.cos(a) * nd.rx;
-        const y = cy + Math.sin(a) * nd.ry * Math.cos(dialTilt);
+        const y = cy + Math.sin(a) * nd.ry;
         dialCtx.fillStyle = C.surface;
         dialCtx.strokeStyle = nd.col;
-        dialCtx.lineWidth = 1.4;
+        dialCtx.lineWidth = 1.3;
         dialCtx.beginPath();
-        dialCtx.roundRect(x - 24, y - 10, 48, 20, 10);
+        dialCtx.roundRect(x - 26, y - 11, 52, 22, 11);
         dialCtx.fill();
         dialCtx.stroke();
         dialCtx.fillStyle = C.text;
