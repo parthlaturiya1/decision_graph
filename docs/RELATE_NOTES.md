@@ -60,6 +60,8 @@ All verified via `relate --database ... --json -c ...`:
   - Natively supported on nodes, e.g. `forbid_patterns: ['redis', 'elasticache']`, returned cleanly as JSON arrays.
 - **Verified DecisionGraph schema DDL (`SHOW CONSTRAINTS; SHOW INDEXES;`):**
   - All 9 node uniqueness constraints (`Person.name`, `Agent.id`, `Component.name`, `File.path`, `Commit.sha`, `Decision.id`, `Evidence.id`, `Source.id`, `Task.id`), 3 range indexes (`Decision.status`, `Source.type`, `Task.status`), and 1 `FULLTEXT` index (`decision_ft` on `Decision[title, rationale]`) create cleanly with `IF NOT EXISTS` and report `state: "ONLINE"`.
+- **Variable-length multi-hop traversals:**
+  - Verified against `data/decisiongraph.rl`: `OPTIONAL MATCH p=(t0)-[:BLOCKS*0..10]->(tn:Task)` with `CASE WHEN p IS NULL THEN [] ELSE [x IN nodes(p) | x.id] END` and `length(p)` executes cleanly in ~4–6 ms.
 
 ## 6. Exit Codes & Concurrency / Write-Conflict Behavior
 Verified via `relate agent-context` and concurrent subprocess stress test on a `.rl` file:
