@@ -3,1685 +3,1080 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>DecisionGraph 4D Observatory</title>
-  <meta name="description" content="Interactive 3D layered and 4D time-evolving architectural studio for DecisionGraph backed by Relate, showing rules, blast radius, and verbatim proof." />
+  <title>DecisionGraph, Decisions with receipts</title>
+  <meta name="description" content="5-stage interactive showcase and live 3D/4D studio for DecisionGraph backed by Relate." />
   <style>
-/* Hallmark: midnight · atmospheric · cosmic-eclipse · 4d-studio */
+/* Hallmark: obsidian-gold · atmospheric · stitch-showcase · 4d-studio */
 :root {
-  --bg: #05040C;
-  --bg-2: #0B0918;
-  --surface: #110F24;
-  --surface-2: #191534;
-  --accent: #9575FF;
-  --accent-bright: #C6B5FF;
-  --cyan: #58D5FF;
-  --glow-core: rgba(149, 117, 255, 0.42);
-  --glow-rim: rgba(218, 206, 255, 0.88);
-  --glow-fade: rgba(12, 10, 28, 0);
-  --text: #F5F3FF;
-  --muted: #A09AC4;
-  --danger: #FF6B81;
+  --bg: #0B0B11;
+  --bg-glow: rgba(242, 200, 100, 0.08);
+  --surface: #14141E;
+  --surface-2: #1A1A27;
+  --card: #181824;
+  --gold: #F2C864;
+  --gold-bright: #F8D988;
+  --gold-dim: rgba(242, 200, 100, 0.14);
+  --gold-ink: #1F1809;
+  --text: #F2F2F8;
+  --muted: #9898AC;
+  --danger: #EE6C7D;
+  --stale: #7C92E8;
   --ok: #4ADE9B;
-  --gold: #F8D06B;
-  --ink-on-accent: #0A0718;
-  --border: rgba(188, 178, 248, 0.14);
-  --border-strong: rgba(188, 178, 248, 0.3);
-  --backdrop: rgba(4, 3, 12, 0.78);
-  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --rgb-surface: 17, 15, 36;
-  --rgb-accent: 149, 117, 255;
-  --rgb-cyan: 88, 213, 255;
-  --rgb-text: 245, 243, 255;
+  --rgb-gold: 242, 200, 100;
+  --rgb-surface: 20, 20, 30;
+  --rgb-text: 242, 242, 248;
 }
 
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   overflow-x: clip;
-  overflow-y: clip;
-  background: var(--bg);
+  background: radial-gradient(70% 50% at 50% 0%, var(--bg-glow), transparent 65%), var(--bg);
   color: var(--text);
   font: 400 14px/1.5 var(--sans);
-  transition: background-color 260ms ease, color 260ms ease;
 }
 
-#app {
+#shell {
+  min-height: 100vh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100%;
-  width: 100%;
+  grid-template-rows: auto 1fr;
+  padding: 20px 32px 28px;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-/* Header */
+/* Header matching Stitch layout cleanly */
 #topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 24px;
-  background: var(--bg-2);
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
-  z-index: 10;
 }
 
 #brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
+}
+#logoMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--gold-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 #brand h1 {
   margin: 0;
-  font: 500 20px/1.1 var(--serif);
-  letter-spacing: -0.02em;
+  font: 600 16px/1.15 var(--sans);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-#tagline {
-  font: 400 13px/1.2 var(--sans);
+#brand p {
+  margin: 4px 0 0;
+  font: 400 12.5px/1.2 var(--sans);
   color: var(--muted);
 }
 
-#tabs {
+/* Centered Stage Pill Nav */
+#stageNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+#stageNav .nav-pill {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--sans);
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 100ms ease;
+}
+#stageNav .nav-pill:hover { color: var(--text); }
+#stageNav .nav-pill:active { transform: translateY(1px); }
+#stageNav .nav-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+#stageNav .nav-pill[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+
+/* Right Header Controls: Theme select + Prev < + Next > CTA */
+#headerRight {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
-#tabs .tab-btn {
-  font: 500 13px/1 var(--sans);
+#themeWrap {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
   color: var(--muted);
+}
+#themeSelect {
   background: transparent;
   border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 8px 12px;
+  color: var(--text);
+  font: 500 12px/1 var(--sans);
   cursor: pointer;
-  white-space: nowrap;
-  transition: color 160ms ease, border-color 160ms ease, transform 100ms ease;
 }
-#tabs .tab-btn:hover { color: var(--text); }
-#tabs .tab-btn:active { transform: translateY(1px); }
-#tabs .tab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-#tabs .tab-btn[aria-pressed="true"] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
+#themeSelect option { background: var(--surface); color: var(--text); }
 
-#topActions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.btn-outline {
-  background: transparent;
+.btn-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font: 500 12.5px/1 var(--sans);
+  background: transparent;
   color: var(--text);
+  font: 600 14px/1 var(--sans);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 160ms ease, transform 100ms ease;
+}
+.btn-circle:hover { border-color: var(--gold); }
+.btn-circle:active { transform: translateY(1px); }
+.btn-circle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-gold {
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: var(--gold-ink);
+  border-radius: 999px;
+  padding: 8px 20px;
+  font: 600 13px/1 var(--sans);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: border-color 160ms ease, color 160ms ease, transform 100ms ease;
+  transition: background-color 160ms ease, transform 100ms ease;
 }
-.btn-outline:hover { border-color: var(--accent); color: var(--accent-bright); }
-.btn-outline:active { transform: translateY(1px); }
-.btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-outline[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent-bright);
-}
-.btn-outline select {
-  background: var(--bg-2);
-  border: 0;
+.btn-gold:hover { background: var(--gold-bright); }
+.btn-gold:active { transform: translateY(1px); }
+.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-ghost {
+  border: 1px solid var(--border-strong);
+  background: transparent;
   color: var(--text);
+  border-radius: 8px;
+  padding: 8px 12px;
   font: 500 12.5px/1 var(--sans);
   cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 160ms ease, color 160ms ease, transform 100ms ease;
 }
-.btn-primary {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  padding: 8px 16px;
-  font: 600 12.5px/1 var(--sans);
-  color: var(--ink-on-accent);
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, transform 100ms ease;
-}
-.btn-primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
-.btn-primary:active { transform: translateY(1px); }
-.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-.dot-status {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--danger);
-  display: inline-block;
-}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.btn-ghost:active { transform: translateY(1px); }
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-ghost[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* Main Split Workspace */
-#workspace {
+/* Main Showcase Card Frame */
+#showcaseFrame {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  min-height: 0;
-  height: 100%;
+  grid-template-rows: 1fr auto;
+  padding: 28px 36px 20px;
+  min-height: 600px;
 }
 
-/* 3D + 4D Viewport */
-#stageWrap {
+.stage-panel { display: none; min-height: 0; }
+.stage-panel.active { display: grid; gap: 24px; align-content: center; }
+
+/* Stage 01: 3D & 4D Interactive Graph Canvas inside the Showcase Frame */
+#panel-0.active {
+  grid-template-columns: minmax(0, 1.35fr) 360px;
+  align-content: stretch;
+  gap: 24px;
+}
+#canvasBox {
   position: relative;
-  min-width: 0;
-  min-height: 0;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: radial-gradient(70% 56% at 50% 50%, var(--bg-glow), transparent 72%), var(--bg);
+  min-height: 460px;
   overflow-x: clip;
   overflow-y: clip;
-  background: var(--bg);
 }
-
-#cosmos {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(64% 54% at 50% 50%, var(--glow-core), var(--glow-fade) 72%),
-    radial-gradient(96% 68% at 50% 108%, var(--glow-fade) 52%, var(--bg) 100%);
-}
-#eclipseRing {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 600px;
-  height: 600px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border-top: 2px solid var(--glow-rim);
-  background: radial-gradient(circle at 50% 14%, rgba(var(--rgb-accent), 0.28) 0%, var(--bg) 38%, var(--glow-fade) 74%);
-  pointer-events: none;
-  opacity: 0.92;
-}
-
 #c {
-  position: relative;
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
   cursor: grab;
-  z-index: 1;
 }
-#c.dragging { cursor: grabbing; }
-
-/* Stage Top Bar */
-#stageTop {
+#canvasTopBar {
   position: absolute;
-  top: 16px;
-  left: 20px;
-  right: 20px;
+  top: 12px;
+  left: 16px;
+  right: 16px;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  pointer-events: none;
-  z-index: 4;
-}
-
-#searchGroup {
-  pointer-events: auto;
-  display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(var(--rgb-surface), 0.8);
-  color: var(--text);
+  pointer-events: none;
+}
+#canvasTopBar > * { pointer-events: auto; }
+#searchBox {
+  display: flex;
+  align-items: center;
+  background: rgba(var(--rgb-surface), 0.86);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 4px 12px;
-  width: 316px;
+  width: 248px;
   max-width: 100%;
 }
 #searchInput {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
+  width: 100%;
   border: 0;
+  background: transparent;
   color: var(--text);
-  font: 400 13px/1.3 var(--sans);
-  padding: 4px 0;
+  font: 400 12.5px/1.3 var(--sans);
 }
 #searchInput::placeholder { color: var(--muted); }
+#canvasPills { display: flex; gap: 8px; flex-wrap: wrap; }
 
-#layerPills, #viewControls {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Bottom 4D Time Scrubber + Guided Story Bar */
-#stageBottom {
+#canvasTimeBar {
   position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 16px;
-  display: grid;
-  gap: 12px;
-  justify-items: center;
-  pointer-events: none;
-  z-index: 4;
-}
-
-#timeRail {
-  pointer-events: auto;
-  width: 720px;
-  max-width: 100%;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 8px 16px;
-  background: rgba(var(--rgb-surface), 0.84);
-  color: var(--text);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  background: rgba(var(--rgb-surface), 0.88);
+  border: 1px solid var(--border);
 }
-#timeMeta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-#timeLabel {
-  font: 600 12px/1.2 var(--sans);
-  color: var(--cyan);
-  min-width: 170px;
-}
-#timeSlider {
-  width: 180px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-#eraButtons {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.era-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font: 500 11.5px/1.1 var(--sans);
-  color: var(--muted);
-  cursor: pointer;
-}
-.era-btn:hover { color: var(--text); }
-.era-btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--text);
-}
+#timeLabel { font: 500 12px/1.2 var(--sans); color: var(--gold); }
+#timeSlider { width: 140px; accent-color: var(--gold); cursor: pointer; }
 
-#storyBar {
-  pointer-events: auto;
-  width: 720px;
-  max-width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
-  background: rgba(var(--rgb-surface), 0.9);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-}
-#storyStepTag {
-  font: 600 12px/1.2 var(--sans);
-  color: var(--accent-bright);
-  margin-bottom: 4px;
-}
-#txt {
-  margin: 0;
-  font: 400 13.5px/1.45 var(--sans);
-  color: var(--text);
-}
-#storyNav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-#dots {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-#dots .step-dot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--border-strong);
-  cursor: pointer;
-  transition: transform 160ms ease, background-color 160ms ease;
-}
-#dots .step-dot.on {
-  background: var(--accent);
-  transform: scale(1.25);
-}
-
-/* Crisp Projected 3D Labels (screen-space collision-solved) */
-.node-pill {
+.node-tag {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
-  text-align: center;
-  transition: opacity 200ms ease;
-  will-change: transform;
-  z-index: 3;
-  white-space: nowrap;
-}
-.node-pill strong {
-  display: block;
-  font: 600 12px/1.2 var(--sans);
-  color: var(--text);
   padding: 4px 8px;
   border-radius: 8px;
   background: rgba(var(--rgb-surface), 0.92);
   border: 1px solid var(--border-strong);
-}
-.node-pill span {
-  display: block;
-  margin-top: 4px;
-  font: 400 11.5px/1.2 var(--sans);
-  color: var(--muted);
-}
-.node-pill.warn strong { border-color: var(--danger); color: var(--danger); }
-.node-pill.ok strong { border-color: var(--ok); color: var(--ok); }
-.node-pill.selected strong { border-color: var(--cyan); }
-.node-pill.slab {
-  font: 500 12px/1 var(--serif);
-  color: var(--muted);
-}
-.node-pill.slab strong {
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  font: 500 12.5px/1 var(--serif);
-  padding: 0;
-}
-
-#hoverTip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(var(--rgb-surface), 0.96);
+  font: 500 11.5px/1.2 var(--sans);
   color: var(--text);
-  border: 1px solid var(--border-strong);
-  font: 400 12px/1.35 var(--sans);
-  z-index: 8;
-  opacity: 0;
-  transition: opacity 120ms ease;
-  max-width: 240px;
+  white-space: nowrap;
+  transition: opacity 180ms ease;
 }
+.node-tag.slab { background: transparent; border: 0; color: var(--muted); font: 400 12px/1 var(--serif); }
 
-/* Right Plain-English Inspector */
-#inspector {
-  background: var(--bg-2);
-  color: var(--text);
-  border-left: 1px solid var(--border);
-  padding: 24px;
+#overviewSide {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 16px;
-  overflow-y: auto;
-  min-height: 0;
-  z-index: 6;
 }
-
-#summaryTitle {
-  margin: 0;
-  font: 500 24px/1.2 var(--serif);
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.status-badge {
+.stage-chip {
   display: inline-block;
   align-self: flex-start;
-  font: 600 12px/1 var(--sans);
-  padding: 8px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  color: var(--accent-bright);
-  background: rgba(var(--rgb-accent), 0.12);
+  background: var(--gold-dim);
+  color: var(--gold);
+  font: 600 11.5px/1.2 var(--sans);
 }
-.status-badge.danger {
-  color: var(--danger);
-  border-color: var(--danger);
-  background: transparent;
-}
-.status-badge.ok {
-  color: var(--ok);
-  border-color: var(--ok);
-  background: transparent;
-}
-#summaryLead {
+.stage-heading {
   margin: 0;
-  font: 400 14px/1.55 var(--sans);
-  color: var(--muted);
+  font: 600 28px/1.18 var(--sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
-
-#proofCard {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
+.stage-sub {
+  margin: 0;
+  color: var(--muted);
+  font: 400 14px/1.55 var(--sans);
+}
+.quote-box {
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px 20px;
 }
-.section-label {
-  margin: 0 0 8px;
-  font: 600 12px/1.2 var(--sans);
-  color: var(--muted);
-  text-wrap: balance;
-}
-#rq {
+.quote-box q {
   display: block;
-  margin: 8px 0 12px;
-  font: 400 15.5px/1.45 var(--serif);
+  font: 400 15px/1.45 var(--serif);
   color: var(--text);
+  margin: 0 0 8px;
 }
-#rq mark {
-  background: linear-gradient(var(--gold), var(--gold)) 0 92%/0 92% no-repeat;
-  color: var(--ink-on-accent);
+.quote-box q mark {
+  background: var(--gold);
+  color: var(--gold-ink);
   padding: 0 4px;
   border-radius: 4px;
-  transition: background-size 600ms 140ms ease-out;
 }
-.js #proofCard.on #rq mark { background-size: 100% 92%; }
-#rm {
-  font: 400 12px/1.5 var(--mono);
-  color: var(--muted);
-}
-
-#stepsSection {
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-}
-#hopTrace {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-#hopTrace li {
+.quote-meta { font: 400 12px/1.4 var(--sans); color: var(--muted); }
+.step-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.step-list li {
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(var(--rgb-surface), 0.68);
-  color: var(--text);
-  font: 400 13px/1.4 var(--sans);
   border: 1px solid var(--border);
+  background: var(--card);
+  font: 400 13px/1.4 var(--sans);
 }
 
-#cliNote {
-  margin-top: auto;
-  padding-top: 12px;
+/* Stage 02: Guard & Stage 03: Blast */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 32px;
+  align-items: center;
+}
+.card-stack { display: grid; gap: 12px; }
+.diff-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  font: 400 12.5px/1.55 var(--mono);
+  color: var(--text);
+  white-space: pre-wrap;
+  margin: 0;
+}
+.verdict-banner {
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+}
+.verdict-banner.block { border-color: var(--danger); }
+.verdict-banner.allow { border-color: var(--ok); }
+
+/* Stage 04: Health Audit — Stitch Radial Gauge + 3 Clean Cards */
+.health-row {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 320px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.gauge-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: grid;
+  place-items: center;
+}
+.gauge-center { text-align: center; }
+.gauge-score { font: 600 32px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.gauge-denom { font: 400 12px/1.2 var(--sans); color: var(--muted); margin-top: 4px; }
+
+.issue-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.issue-card {
+  text-align: left;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  transition: border-color 160ms ease, transform 120ms ease;
+}
+.issue-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.issue-card[aria-pressed="true"] { border-color: var(--gold); }
+.issue-kind { font: 600 11.5px/1 var(--sans); display: inline-flex; align-items: center; gap: 8px; }
+.issue-kind.gap { color: var(--gold); }
+.issue-kind.conflict { color: var(--danger); }
+.issue-kind.stale { color: var(--stale); }
+.issue-title { font: 600 15px/1.3 var(--sans); color: var(--text); }
+.issue-desc { font: 400 12.5px/1.4 var(--sans); color: var(--muted); }
+
+#healthDetail {
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font: 400 13.5px/1.5 var(--sans);
+  color: var(--text);
+}
+
+/* Stage 05: Setup & Real Benchmarks */
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.setup-card {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.setup-card h3 { margin: 0; font: 600 15px/1.3 var(--sans); }
+.setup-card pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font: 400 12px/1.5 var(--mono);
+  color: var(--text);
+  overflow-x: auto;
+}
+
+/* Frame Footer */
+#frameFooter {
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
-  font: 400 12px/1.4 var(--sans);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 400 12.5px/1 var(--sans);
   color: var(--muted);
 }
-#cliNote code {
-  font-family: var(--mono);
-  color: var(--text);
-}
 
-/* Modal */
-#modalBackdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--backdrop);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 20;
-}
-#modalBackdrop.open { display: flex; }
-#modalCard {
-  width: 600px;
-  max-width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 24px;
-  color: var(--text);
-}
-#modalCard h2 {
-  margin: 0 0 4px;
-  font: 500 22px/1.2 var(--serif);
-  text-wrap: balance;
-}
-.tabular { font-variant-numeric: tabular-nums; }
-
-@media (max-width: 1040px) {
-  #workspace {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(420px, 1fr) auto;
-  }
-  #inspector {
-    border-left: 0;
-    border-top: 1px solid var(--border);
-    max-height: 290px;
-  }
+@media (max-width: 1120px) {
+  #panel-0.active, .split-grid, .health-row { grid-template-columns: 1fr; }
+  .issue-cards, .setup-grid { grid-template-columns: 1fr; }
+  #shell { padding: 16px; }
+  #showcaseFrame { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #proofCard.on #rq mark { transition: none; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
   </style>
 </head>
 <body>
-  <div id="app">
+  <div id="shell">
     <header id="topbar">
       <div id="brand">
-        <h1>DecisionGraph</h1>
-        <span id="tagline">3D rules &amp; 4D decision timeline</span>
+        <div id="logoMark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="12" r="2.5"></circle>
+            <circle cx="18" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="18" r="2.5"></circle>
+            <line x1="8.3" y1="10.9" x2="15.7" y2="7.1"></line>
+            <line x1="8.3" y1="13.1" x2="15.7" y2="16.9"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>DecisionGraph</h1>
+          <p>Decisions with receipts.</p>
+        </div>
       </div>
 
-      <nav id="tabs" aria-label="Guided views">
-        <button type="button" class="tab-btn" data-s="guard">1. Stop Bad Edits</button>
-        <button type="button" class="tab-btn" data-s="blast">2. See Impact</button>
-        <button type="button" class="tab-btn" data-s="health">3. Check Health</button>
+      <nav id="stageNav" aria-label="Showcase stages">
+        <button type="button" class="nav-pill" data-stage="0" aria-pressed="false">01 Overview</button>
+        <button type="button" class="nav-pill" data-stage="1" aria-pressed="false">02 Guard</button>
+        <button type="button" class="nav-pill" data-stage="2" aria-pressed="false">03 Blast</button>
+        <button type="button" class="nav-pill" data-stage="3" aria-pressed="true">04 Health</button>
+        <button type="button" class="nav-pill" data-stage="4" aria-pressed="false">05 Setup</button>
       </nav>
 
-      <div id="topActions">
-        <label class="btn-outline" title="Choose color theme">
-          <span>Theme</span>
-          <select id="paletteSelect" aria-label="Color theme">
-            <option value="cosmos">Cosmic Eclipse</option>
-            <option value="sapphire">Midnight Sapphire</option>
-            <option value="amber">Lumen Amber</option>
+      <div id="headerRight">
+        <label id="themeWrap" title="Color theme">
+          <select id="themeSelect" aria-label="Color theme">
+            <option value="stitch">Obsidian Gold</option>
+            <option value="cosmos">Cosmic Violet</option>
             <option value="ivory">Clean Ivory</option>
           </select>
         </label>
-        <button id="healthBtn" type="button" class="btn-outline">
-          <span class="dot-status"></span>
-          <span class="tabular" id="healthLabel">Health 55/100</span>
-        </button>
-        <button id="proposeBtn" type="button" class="btn-primary">Test a Rule</button>
+        <button id="prevStageBtn" type="button" class="btn-circle" aria-label="Previous stage">&lt;</button>
+        <button id="nextStageBtn" type="button" class="btn-gold">Next &gt;</button>
       </div>
     </header>
 
-    <div id="workspace">
-      <section id="stageWrap" aria-label="Interactive 3D and 4D viewport">
-        <div id="cosmos"></div>
-        <div id="eclipseRing"></div>
-        <canvas id="c" aria-label="Interactive 3D and 4D layered graph"></canvas>
-        <div id="hoverTip" role="tooltip"></div>
-
-        <div id="stageTop">
-          <div id="searchGroup">
-            <input id="searchInput" type="text" placeholder="Search rules or systems (D-014, Redis, Maya)…" />
+    <main id="showcaseFrame">
+      <!-- 01 OVERVIEW: Live Interactive 3D Layered + 4D Time Graph -->
+      <section id="panel-0" class="stage-panel" aria-label="3D and 4D graph overview">
+        <div id="canvasBox">
+          <canvas id="c" aria-label="Interactive 3D layered and 4D time graph"></canvas>
+          <div id="canvasTopBar">
+            <div id="searchBox">
+              <input id="searchInput" type="text" placeholder="Find rule or person (D-014, Redis, Maya)…" />
+            </div>
+            <div id="canvasPills">
+              <button type="button" class="btn-ghost layer-toggle" data-ly="2" aria-pressed="true">Owners &amp; Proof</button>
+              <button type="button" class="btn-ghost layer-toggle" data-ly="1" aria-pressed="true">Rules</button>
+              <button type="button" class="btn-ghost layer-toggle" data-ly="0" aria-pressed="true">Code &amp; Tasks</button>
+            </div>
           </div>
-
-          <div id="layerPills" aria-label="Toggle 3D planes">
-            <button type="button" class="btn-outline layer-btn" data-ly="2" aria-pressed="true">People &amp; Proof</button>
-            <button type="button" class="btn-outline layer-btn" data-ly="1" aria-pressed="true">Rules</button>
-            <button type="button" class="btn-outline layer-btn" data-ly="0" aria-pressed="true">Code &amp; Tasks</button>
-          </div>
-
-          <div id="viewControls">
-            <button id="scopeBtn" type="button" class="btn-outline" aria-pressed="false" title="Show every node or focus on active steps">Full Graph</button>
-            <button id="resetCamBtn" type="button" class="btn-outline" title="Reset 3D camera angle">Reset 3D</button>
-            <button id="playBtn" type="button" class="btn-outline" title="Play or pause guided 4D tour">Pause</button>
+          <div id="canvasTimeBar">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button id="timelapseBtn" type="button" class="btn-ghost" aria-pressed="false">4D Timelapse</button>
+              <span id="timeLabel">4D Time: Live Now</span>
+              <input id="timeSlider" type="range" min="0" max="3" step="1" value="3" aria-label="4D history timeline" />
+            </div>
+            <span style="font-size:12px;color:var(--muted);">Drag to orbit 3D · Click crystal for receipt</span>
           </div>
         </div>
 
-        <div id="stageBottom">
-          <div id="timeRail" aria-label="4D Timeline Scrubber">
-            <div id="timeMeta">
-              <button id="timelapseBtn" type="button" class="btn-outline" aria-pressed="false">4D Timelapse</button>
-              <span id="timeLabel" class="tabular">4D Time: Present (Oct 2025)</span>
-              <input id="timeSlider" type="range" min="0" max="3" step="1" value="3" aria-label="Scrub history in 4D time" />
+        <div id="overviewSide">
+          <h2 id="ovTitle" class="stage-heading">Institutional memory in 3D &amp; 4D</h2>
+          <p id="ovLead" class="stage-sub">Relate stores files, active rules, owners, and verbatim quotes in one deterministic graph. Drag to rotate or click any crystal.</p>
+          <span id="ovBadge" class="stage-chip">01 · Active Architecture (113 nodes)</span>
+          <div class="quote-box">
+            <q id="ovQuote">Select any Rule node (such as D-014 or D-009) to inspect its exact written receipt.</q>
+            <div id="ovMeta" class="quote-meta">Tidewater synthetic store · 0 external APIs</div>
+          </div>
+          <ul id="ovSteps" class="step-list">
+            <li>Top layer: Owners (Maya, Sam, Alex) &amp; PR/ADR Receipts</li>
+            <li>Middle layer: Active &amp; superseded Rule crystals</li>
+            <li>Bottom layer: Source files, components &amp; engineering tasks</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 02 GUARD: Block unsafe AI edits + Prove quotes verbatim -->
+      <section id="panel-1" class="stage-panel" aria-label="Guard and verbatim proof">
+        <div class="split-grid">
+          <div class="card-stack">
+            <h2 class="stage-heading">Stop bad AI edits before commit</h2>
+            <p class="stage-sub">Before modifying a file, <code>dg guard</code> checks the file’s component rules, blocks forbidden patterns with receipts, and points to the safe alternative.</p>
+            <span class="stage-chip">02 · Policy Guard &amp; Write-Back Gate</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="testBlockDiffBtn" type="button" class="btn-ghost" aria-pressed="true">Auth Redis Diff (Blocked)</button>
+              <button id="testAllowDiffBtn" type="button" class="btn-ghost" aria-pressed="false">Catalog Redis Diff (Allowed)</button>
             </div>
-            <div id="eraButtons">
-              <button type="button" class="era-btn" data-t="0">Jan 25</button>
-              <button type="button" class="era-btn" data-t="1">Aug 25</button>
-              <button type="button" class="era-btn" data-t="2">Sep 25</button>
-              <button type="button" class="era-btn" data-t="3">Live Now</button>
-            </div>
+            <pre id="diffPreview" class="diff-box"></pre>
           </div>
 
-          <div id="storyBar">
-            <div>
-              <div id="storyStepTag">Step 1 · Drag anywhere to orbit in 3D</div>
-              <p id="txt">Loading 3D layers and 4D history…</p>
+          <div class="card-stack">
+            <div id="guardVerdict" class="verdict-banner block">
+              <strong id="guardTitle">BLOCKED (Exit Code 3) · D-014 forbids 'redis'</strong>
+              <p id="guardDesc" class="stage-sub" style="margin-top:8px;">Loading live guard verdict…</p>
             </div>
-            <div id="storyNav">
-              <button id="prevBtn" type="button" class="btn-outline">Prev</button>
-              <div id="dots" aria-label="Story steps"></div>
-              <button id="nextBtn" type="button" class="btn-outline">Next</button>
+            <div class="quote-box">
+              <div style="font:600 12px/1.2 var(--sans);color:var(--gold);margin-bottom:8px;">Verbatim Write-Back Gate (<code>/api/propose-check</code>)</div>
+              <textarea id="srcTxt" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:12px var(--mono);margin-bottom:8px;">ADR-022: After load testing token buckets at 40k RPS, we replace static limits with adaptive gateway rate limiting.</textarea>
+              <textarea id="qtTxt" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:12px var(--mono);">we replace static limits with adaptive gateway rate limiting</textarea>
+              <div id="gateOut" class="quote-meta" style="margin-top:8px;">Checking verbatim span…</div>
             </div>
           </div>
         </div>
       </section>
 
-      <aside id="inspector" aria-label="Plain-English summary and receipt proof">
-        <h2 id="summaryTitle">DecisionGraph</h2>
-        <span id="statusBadge" class="status-badge">Ready</span>
-        <p id="summaryLead">Drag the canvas to orbit in 3D, scrub time across the 4D bar, or click any glowing crystal to verify its exact receipt.</p>
+      <!-- 03 BLAST: Multi-Hop Blast Radius -->
+      <section id="panel-2" class="stage-panel" aria-label="Multi-hop blast radius">
+        <div class="split-grid">
+          <div class="card-stack">
+            <h2 class="stage-heading">Trace 4-hop ripple impact cleanly</h2>
+            <p class="stage-sub">Vector search misses indirect task dependencies. DecisionGraph walks exact Relate edges to find every blocked launch and owner.</p>
+            <span class="stage-chip">03 · Multi-Hop Blast Explorer</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost blast-pick" data-id="D-009" aria-pressed="true">D-009 Rate Limit</button>
+              <button type="button" class="btn-ghost blast-pick" data-id="D-014" aria-pressed="false">D-014 No Redis Auth</button>
+              <button type="button" class="btn-ghost blast-pick" data-id="D-003" aria-pressed="false">D-003 Legacy Polling</button>
+            </div>
+          </div>
 
-        <div id="proofCard" aria-live="polite">
-          <h2 class="section-label">Exact Source Proof (Receipt)</h2>
-          <q id="rq">Loading verified quote…</q>
-          <div id="rm"></div>
+          <div class="card-stack">
+            <div class="quote-box">
+              <strong id="blastHeadline" style="font-size:16px;">Blast Radius: D-009</strong>
+              <p id="blastOwners" class="stage-sub" style="margin-top:4px;">Affected owners: Alex, Sam · Max hop depth: 4</p>
+            </div>
+            <ul id="blastList" class="step-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 HEALTH: Pixel-Faithful Stitch Radial Gauge + 3 Clean Cards -->
+      <section id="panel-3" class="stage-panel active" aria-label="Deterministic health audit">
+        <div class="health-row">
+          <div class="gauge-wrap" aria-label="Health score radial gauge">
+            <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
+              <circle cx="74" cy="74" r="64" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="2 6"></circle>
+              <circle cx="74" cy="74" r="54" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"></circle>
+              <circle id="gaugeArc" cx="74" cy="74" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="339.29" stroke-dashoffset="152.68" transform="rotate(-90 74 74)"></circle>
+            </svg>
+            <div class="gauge-center" style="position:absolute;">
+              <div id="gaugeScore" class="gauge-score">55</div>
+              <div class="gauge-denom">/ 100</div>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:12px;">
+            <h2 class="stage-heading" style="font-size:26px;">Deterministic health audit</h2>
+            <p class="stage-sub">Click any gap card to inspect the exact defect reported by <code>dg health</code>.</p>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button id="inspectHealthBtn" type="button" class="btn-gold">Show Full Audit</button>
+              <span class="stage-chip">04 · Graph Health Audit</span>
+            </div>
+          </div>
+
+          <div id="healthCards" class="issue-cards">
+            <div role="button" tabindex="0" class="issue-card" data-kind="gap" aria-pressed="true">
+              <span class="issue-kind gap">! Evidence Gap</span>
+              <span class="issue-title">D-011 Feature Flags</span>
+              <span class="issue-desc">0 Evidence nodes (-10 pts)</span>
+            </div>
+            <div role="button" tabindex="0" class="issue-card" data-kind="conflict" aria-pressed="false">
+              <span class="issue-kind conflict">x Conflict</span>
+              <span class="issue-title">D-016 vs D-017</span>
+              <span class="issue-desc">Retry 3x vs Never (-20 pts)</span>
+            </div>
+            <div role="button" tabindex="0" class="issue-card" data-kind="stale" aria-pressed="false">
+              <span class="issue-kind stale">@ Stale Task</span>
+              <span class="issue-title">T-19 Polling Backoff</span>
+              <span class="issue-desc">Depends on closed D-003 (-15 pts)</span>
+            </div>
+          </div>
         </div>
 
-        <div id="stepsSection">
-          <h2 class="section-label">Why This Happens (Step by Step)</h2>
-          <ul id="hopTrace"></ul>
-        </div>
+        <div id="healthDetail">Selected issue: <strong>D-011 (Adopt feature flags)</strong> constrains <em>checkout</em> with 0 attached verbatim receipts (-10 points). Base score 100 - 10 (gap) - 20 (conflict) - 15 (stale task) = <strong>55 / 100</strong>.</div>
+      </section>
 
-        <div id="cliNote"></div>
-      </aside>
-    </div>
-  </div>
-
-  <div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div id="modalCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
-        <div>
-          <h2 id="modalTitle">Modal</h2>
-          <div id="modalSub" style="font:400 13px var(--sans);color:var(--muted);"></div>
+      <!-- 05 SETUP: Try in 60s + Real Measured Benchmarks + MCP -->
+      <section id="panel-4" class="stage-panel" aria-label="Quickstart, benchmarks, and MCP setup">
+        <div style="display:grid;gap:8px;">
+          <h2 class="stage-heading">Try it in 60 seconds</h2>
+          <p class="stage-sub">Single-file Relate store (<code>94,208 bytes</code>, <code>113</code> nodes, <code>139</code> rels) with CLI, read-only MCP server, and zero-CDN web UI.</p>
         </div>
-        <button id="closeModalBtn" type="button" class="btn-outline">Close</button>
-      </div>
-      <div id="modalBody"></div>
-    </div>
+        <div class="setup-grid">
+          <div class="setup-card">
+            <h3>1. One-Command Demo</h3>
+            <pre>make setup
+make seed
+make demo
+dg ui --db data/decisiongraph.rl</pre>
+          </div>
+          <div class="setup-card">
+            <h3>2. Built-In Relate MCP</h3>
+            <pre>relate serve \
+  --database data/decisiongraph.rl \
+  --mcp stdio --read-only</pre>
+          </div>
+          <div class="setup-card">
+            <h3>3. Real Measured <code>make bench</code></h3>
+            <pre>search_ft   33.90 ms (median)
+brief       85.69 ms (median)
+guard_block 94.61 ms (median)
+blast D-009 92.97 ms (median)</pre>
+          </div>
+        </div>
+      </section>
+
+      <footer id="frameFooter">
+        <span id="footerStage">Stage 04 / 05 · Health</span>
+        <span>Relate by Neo4j Hackathon 2026</span>
+      </footer>
+    </main>
   </div>
 
   <script>
   (() => {
-    document.documentElement.classList.add("js");
     const $ = s => document.querySelector(s);
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const THEMES = {
+      stitch: {
+        "--bg": "#0B0B11", "--bg-glow": "rgba(242, 200, 100, 0.08)", "--surface": "#14141E",
+        "--surface-2": "#1A1A27", "--card": "#181824", "--gold": "#F2C864", "--gold-bright": "#F8D988",
+        "--gold-dim": "rgba(242, 200, 100, 0.14)", "--gold-ink": "#121118", "--text": "#F2F2F8",
+        "--muted": "#9898AC", "--danger": "#EE6C7D", "--stale": "#7C92E8", "--ok": "#4ADE9B",
+        "--border": "rgba(255, 255, 255, 0.09)", "--border-strong": "rgba(255, 255, 255, 0.18)",
+        "--rgb-gold": "242, 200, 100", "--rgb-surface": "20, 20, 30", "--rgb-text": "242, 242, 248"
+      },
       cosmos: {
-        "--bg": "#05040C", "--bg-2": "#0B0918", "--surface": "#110F24", "--surface-2": "#191534",
-        "--accent": "#9575FF", "--accent-bright": "#C6B5FF", "--cyan": "#58D5FF",
-        "--glow-core": "rgba(149, 117, 255, 0.42)", "--glow-rim": "rgba(218, 206, 255, 0.88)", "--glow-fade": "rgba(12, 10, 28, 0)",
-        "--text": "#F5F3FF", "--muted": "#A09AC4", "--danger": "#FF6B81", "--ok": "#4ADE9B", "--gold": "#F8D06B", "--ink-on-accent": "#0A0718",
-        "--border": "rgba(188, 178, 248, 0.14)", "--border-strong": "rgba(188, 178, 248, 0.3)",
-        "--backdrop": "rgba(4, 3, 12, 0.78)", "--rgb-surface": "17, 15, 36", "--rgb-accent": "149, 117, 255", "--rgb-cyan": "88, 213, 255", "--rgb-text": "245, 243, 255"
-      },
-      sapphire: {
-        "--bg": "#050812", "--bg-2": "#0A1021", "--surface": "#0F172F", "--surface-2": "#162141",
-        "--accent": "#66A3FF", "--accent-bright": "#A8CCFF", "--cyan": "#5CE1E6",
-        "--glow-core": "rgba(102, 163, 255, 0.38)", "--glow-rim": "rgba(182, 214, 255, 0.82)", "--glow-fade": "rgba(9, 15, 34, 0)",
-        "--text": "#F2F6FF", "--muted": "#93A3C6", "--danger": "#FF6E63", "--ok": "#4FD49A", "--gold": "#F6CA59", "--ink-on-accent": "#071020",
-        "--border": "rgba(160, 186, 238, 0.14)", "--border-strong": "rgba(160, 186, 238, 0.3)",
-        "--backdrop": "rgba(3, 6, 14, 0.78)", "--rgb-surface": "15, 23, 47", "--rgb-accent": "102, 163, 255", "--rgb-cyan": "92, 225, 230", "--rgb-text": "242, 246, 255"
-      },
-      amber: {
-        "--bg": "#0A0711", "--bg-2": "#120D1D", "--surface": "#191328", "--surface-2": "#241B38",
-        "--accent": "#F0A846", "--accent-bright": "#FAD084", "--cyan": "#72E2C6",
-        "--glow-core": "rgba(240, 168, 70, 0.34)", "--glow-rim": "rgba(250, 206, 134, 0.78)", "--glow-fade": "rgba(18, 13, 29, 0)",
-        "--text": "#F8F4FF", "--muted": "#AE9FC4", "--danger": "#FF6C84", "--ok": "#58D69E", "--gold": "#F0A846", "--ink-on-accent": "#130D06",
-        "--border": "rgba(220, 206, 242, 0.14)", "--border-strong": "rgba(220, 206, 242, 0.3)",
-        "--backdrop": "rgba(7, 5, 13, 0.78)", "--rgb-surface": "25, 19, 40", "--rgb-accent": "240, 168, 70", "--rgb-cyan": "114, 226, 198", "--rgb-text": "248, 244, 255"
+        "--bg": "#06050E", "--bg-glow": "rgba(149, 117, 255, 0.16)", "--surface": "#110F24",
+        "--surface-2": "#191534", "--card": "#16132E", "--gold": "#9575FF", "--gold-bright": "#C6B5FF",
+        "--gold-dim": "rgba(149, 117, 255, 0.16)", "--gold-ink": "#0B081A", "--text": "#F5F3FF",
+        "--muted": "#A09AC4", "--danger": "#FF6B81", "--stale": "#58D5FF", "--ok": "#4ADE9B",
+        "--border": "rgba(188, 178, 248, 0.14)", "--border-strong": "rgba(188, 178, 248, 0.28)",
+        "--rgb-gold": "149, 117, 255", "--rgb-surface": "17, 15, 36", "--rgb-text": "245, 243, 255"
       },
       ivory: {
-        "--bg": "#F4F2EC", "--bg-2": "#EAE5DC", "--surface": "#FFFFFF", "--surface-2": "#E4DFD4",
-        "--accent": "#3B4CE2", "--accent-bright": "#5566F6", "--cyan": "#0E85A8",
-        "--glow-core": "rgba(59, 76, 226, 0.14)", "--glow-rim": "rgba(59, 76, 226, 0.42)", "--glow-fade": "rgba(244, 242, 236, 0)",
-        "--text": "#1C1B22", "--muted": "#5E5B69", "--danger": "#C8322B", "--ok": "#1B7A4B", "--gold": "#F5D95B", "--ink-on-accent": "#FFFFFF",
+        "--bg": "#F4F2EC", "--bg-glow": "rgba(59, 76, 226, 0.08)", "--surface": "#FFFFFF",
+        "--surface-2": "#ECE8DF", "--card": "#FAF8F3", "--gold": "#2F45D8", "--gold-bright": "#485EF0",
+        "--gold-dim": "rgba(47, 69, 216, 0.12)", "--gold-ink": "#FFFFFF", "--text": "#1C1B22",
+        "--muted": "#5E5B69", "--danger": "#C8322B", "--stale": "#2F45D8", "--ok": "#1B7A4B",
         "--border": "rgba(28, 27, 34, 0.12)", "--border-strong": "rgba(28, 27, 34, 0.24)",
-        "--backdrop": "rgba(28, 27, 34, 0.32)", "--rgb-surface": "255, 255, 255", "--rgb-accent": "59, 76, 226", "--rgb-cyan": "14, 133, 168", "--rgb-text": "28, 27, 34"
+        "--rgb-gold": "47, 69, 216", "--rgb-surface": "255, 255, 255", "--rgb-text": "28, 27, 34"
       }
     };
 
-    // 3 Vertical 3D Spatial Planes: Bottom (Code & Tasks), Middle (Rules), Top (People & Proof)
-    const LAYERS = [
-      { ly: 0, name: "Layer 1: Code, Systems & Tasks", y: -3.2 },
-      { ly: 1, name: "Layer 2: Engineering Rules", y: 0.0 },
-      { ly: 2, name: "Layer 3: Owners & Proof", y: 3.2 }
+    const STAGE_NAMES = [
+      "Stage 01 / 05 · Overview",
+      "Stage 02 / 05 · Guard",
+      "Stage 03 / 05 · Blast",
+      "Stage 04 / 05 · Health",
+      "Stage 05 / 05 · Setup"
     ];
 
-    // 4D Time Axis Eras (controls which nodes exist, which are superseded, and live health)
-    const TIME_ERAS = [
-      { id: 0, label: "4D Time: Jan 2025 (Foundation)", score: 100, status: "healthy", cutoff: "2025-03-01", desc: "Initial foundation: clean baseline rules (D-001, D-003, D-005) with 100% receipt coverage." },
-      { id: 1, label: "4D Time: Aug 2025 (Guardrails)", score: 85, status: "watch", cutoff: "2025-09-01", desc: "After PR-142 outage, Maya adds D-014 (No Redis in Auth); D-012 replaces D-003 cleanly." },
-      { id: 2, label: "4D Time: Sep 2025 (Drift)", score: 70, status: "warning", cutoff: "2025-10-05", desc: "Two teams add conflicting retry rules (D-016 vs D-017) on Checkout; D-011 lacks proof." },
-      { id: 3, label: "4D Time: Live Now (Oct 2025)", score: 55, status: "critical", cutoff: "2099-01-01", desc: "Task T-19 still relies on old closed D-003, dropping Health to 55/100 until resolved." }
-    ];
-
-    // Fixed spatial coordinates across X and Z on the 3D planes
-    const COORDS = {
-      "Maya": [-4.6, -1.2], "Alex": [4.4, -1.4], "Sam": [1.8, 1.8], "Jo": [-2.0, 2.2], "Priya": [0.2, -2.0],
-      "EV-D-014": [-4.8, 1.6], "EV-D-018": [-2.4, 0.2], "EV-D-021": [2.8, 2.2], "EV-D-009": [3.8, -0.4],
-      "EV-D-012": [-0.8, 1.8], "EV-D-016": [0.2, -0.2], "EV-D-017": [1.6, -1.6], "EV-D-003": [-3.6, -2.2],
-      "D-014": [-4.6, 0.5], "D-018": [-2.4, -1.2], "D-021": [2.4, 2.1], "D-009": [3.4, -0.5],
-      "D-016": [-0.4, 0.2], "D-017": [1.2, -1.2], "D-011": [-1.2, 2.2], "D-012": [-2.8, 2.0],
-      "D-003": [-4.4, -2.1], "D-001": [0.4, -2.4], "D-005": [4.8, 1.2],
-      "src/tidewater/auth/session_store.py": [-5.2, 1.2],
-      "src/tidewater/checkout/order_status.py": [0.2, 1.6],
-      "src/tidewater/gateway/rate_limiter.py": [2.6, -2.0],
-      "src/tidewater/catalog/read_through_cache.py": [4.6, 2.2],
-      "auth-sessions": [-3.8, -0.6], "checkout": [0.4, -0.2], "catalog": [3.2, 1.4],
-      "api-gateway": [2.8, -0.6], "inventory": [-1.6, -2.2],
-      "T-19": [-4.2, -1.8], "T-31": [2.2, 0.8], "T-32": [4.2, 1.0], "T-35": [5.2, -1.2]
-    };
-
-    const NODE_ERA = {
-      "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0,
-      "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1,
-      "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2,
-      "T-19": 3
-    };
-
-    const STORIES = {
-      guard: [
-        {
-          stepLabel: "Step 1 of 2 · Guard intercepts bad AI edit",
-          era: 3,
-          badge: ["Stopped Automatically", "danger"],
-          title: "No Redis in Login Sessions",
-          lead: "An AI coding agent tries to cache login sessions in Redis. DecisionGraph traces session_store.py up through 3D layers and blocks it via Rule D-014.",
-          cmd: "dg guard --diff redis_session.diff",
-          rc: "D-014",
-          focus: ["src/tidewater/auth/session_store.py", "auth-sessions", "D-014", "EV-D-014", "Maya"],
-          focusEdges: [
-            ["src/tidewater/auth/session_store.py", "auth-sessions"],
-            ["D-014", "auth-sessions"],
-            ["D-014", "EV-D-014"],
-            ["Maya", "auth-sessions"]
-          ],
-          red: ["D-014"],
-          cam: [0.58, 0.36, 17.5],
-          steps: [
-            "Layer 1 (Bottom): Agent touches session_store.py inside Auth Sessions.",
-            "Layer 2 (Middle): Active Rule D-014 explicitly forbids 'redis' here.",
-            "Layer 3 (Top): Guard cites Maya's verbatim outage quote in PR-142."
-          ],
-          caption: "Watch energy flow vertically across all 3 layers: File -> Rule D-014 -> Maya's PR-142 receipt."
-        },
-        {
-          stepLabel: "Step 2 of 2 · Approved safe alternative",
-          era: 3,
-          badge: ["Safe Path Ready", "ok"],
-          title: "Use In-Memory LRU Cache Instead",
-          lead: "Instead of leaving the agent stuck, DecisionGraph highlights D-018 (approved in-process LRU) for Auth and D-021 where Redis IS allowed on Catalog.",
-          cmd: "dg brief src/tidewater/auth/session_store.py",
-          rc: "D-018",
-          focus: ["auth-sessions", "D-018", "EV-D-018", "D-021", "catalog"],
-          focusEdges: [
-            ["D-018", "auth-sessions"],
-            ["D-018", "EV-D-018"],
-            ["D-021", "catalog"]
-          ],
-          red: [],
-          cam: [-0.42, 0.34, 18.0],
-          steps: [
-            "Safe option D-018 (LRU cache) unlocks Auth Sessions cleanly.",
-            "Meanwhile D-021 explicitly permits Redis on Catalog.",
-            "The AI receives exact guidance backed by ADR receipts."
-          ],
-          caption: "D-018 gives the safe alternative on Auth while D-021 clarifies where Redis IS permitted."
-        }
-      ],
-      blast: [
-        {
-          stepLabel: "Step 1 of 2 · Ripple blast across 4 hops",
-          era: 3,
-          badge: ["4 Hops Traced", "accent"],
-          title: "What Breaks If We Change Rate Limits?",
-          lead: "Before superseding Rule D-009 (Token-bucket rate limiting), trace every downstream system, task, and human owner in 3D space.",
-          cmd: "dg blast D-009",
-          rc: "D-009",
-          focus: ["D-009", "api-gateway", "Sam", "T-31", "T-32", "T-35", "Alex"],
-          focusEdges: [
-            ["D-009", "api-gateway"],
-            ["Sam", "api-gateway"],
-            ["T-31", "D-009"],
-            ["T-31", "T-32"],
-            ["T-32", "T-35"],
-            ["T-35", "Alex"]
-          ],
-          red: ["T-35"],
-          cam: [0.85, 0.38, 18.2],
-          steps: [
-            "Hop 1: Rule D-009 governs API Gateway (owned by Sam).",
-            "Hop 2 & 3: Task T-31 depends on D-009 and blocks Load Test T-32.",
-            "Hop 4: T-32 blocks Alex's Promo Launch (T-35)."
-          ],
-          caption: "Follow the bright 4-hop chain: D-009 -> T-31 -> T-32 -> Alex's Promo Launch T-35."
-        },
-        {
-          stepLabel: "Step 2 of 2 · Owners surfaced automatically",
-          era: 1,
-          badge: ["Owners: Sam & Alex", "accent"],
-          title: "Look Back in 4D Time (Aug vs Live)",
-          lead: "When D-009 was authored in August, downstream tasks T-31..T-35 hadn't piled onto it yet. Scrub 4D time to watch that dependency chain grow.",
-          cmd: "dg blast D-009 --json",
-          rc: "D-009",
-          focus: ["Sam", "D-009", "EV-D-009", "api-gateway"],
-          focusEdges: [
-            ["Sam", "D-009"],
-            ["D-009", "EV-D-009"],
-            ["D-009", "api-gateway"]
-          ],
-          red: [],
-          cam: [1.18, 0.32, 17.0],
-          steps: [
-            "Aug 2025: D-009 lands on API Gateway with zero launch blockers.",
-            "Sep-Oct 2025: 3 downstream tasks attach across Layer 1.",
-            "Click 'Live Now' or 'Sep 25' below to compare the blast wave in 4D!"
-          ],
-          caption: "Switch between 'Aug 25' and 'Live Now' on the 4D timeline to see how blast radius grows over time."
-        }
-      ],
-      health: [
-        {
-          stepLabel: "Step 1 of 2 · Contradicting active rules",
-          era: 2,
-          badge: ["Health Drops to 70 -> 55", "danger"],
-          title: "Two Rules Fight Over Checkout Retries",
-          lead: "Checkout has two active rules saying opposite things: D-016 caps payment retries, while D-017 pushes aggressive backoff.",
-          cmd: "dg health",
-          rc: "D-016",
-          focus: ["D-016", "D-017", "checkout", "D-011"],
-          focusEdges: [
-            ["D-017", "D-016"],
-            ["D-016", "checkout"],
-            ["D-017", "checkout"]
-          ],
-          red: ["D-016", "D-017", "D-011"],
-          cam: [0.35, 0.34, 17.0],
-          steps: [
-            "Both D-016 and D-017 are active on Checkout (-20 points).",
-            "Rule D-011 has zero written proof receipts attached (-10 points).",
-            "Red dashed conflict arc connects the two opposing rules."
-          ],
-          caption: "Notice the pulsing red conflict beam snapping between D-016 and D-017 over Checkout."
-        },
-        {
-          stepLabel: "Step 2 of 2 · Outdated dependency caught",
-          era: 3,
-          badge: ["Health Score: 55/100", "danger"],
-          title: "Old Rules Dim, Stale Tasks Highlight",
-          lead: "D-012 already superseded legacy D-003 (note D-003 dimmed into a ghost octahedron!), yet task T-19 still points to closed D-003 (-15 points).",
-          cmd: "dg health --json",
-          rc: "D-012",
-          focus: ["D-012", "D-003", "T-19", "EV-D-012"],
-          focusEdges: [
-            ["D-012", "D-003"],
-            ["D-012", "EV-D-012"],
-            ["T-19", "D-003"]
-          ],
-          red: ["T-19"],
-          cam: [-0.45, 0.38, 17.2],
-          steps: [
-            "D-012 cleanly replaced D-003 (ghost crystal shows superseded history).",
-            "Stale task T-19 still depends on closed D-003 (-15 points).",
-            "Total Live Health: 100 - 20 conflict - 15 stale - 10 unproven = 55."
-          ],
-          caption: "Superseded rule D-003 dims to a ghost crystal while stale task T-19 glows red for review."
-        }
-      ]
-    };
-
-    // 3D Geometry Builders
-    function makeOcta(r) {
-      return {
-        v: [[0,r,0],[r,0,0],[0,0,r],[-r,0,0],[0,0,-r],[0,-r,0]],
-        f: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]]
-      };
-    }
-    function makeBox(w, h, d) {
-      const hw = w / 2, hh = h / 2, hd = d / 2;
-      return {
-        v: [[-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]],
-        f: [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]]
-      };
-    }
-    function makeTetra(r) {
-      const a = r * 0.94, b = -r * 0.33;
-      return {
-        v: [[0,r,0],[0,b,a],[a*0.866,b,-a*0.5],[-a*0.866,b,-a*0.5]],
-        f: [[0,1,2],[0,2,3],[0,3,1],[1,3,2]]
-      };
-    }
-    const SHAPES = {
-      rule: makeOcta(0.46),
-      ghost: makeOcta(0.38),
-      person: makeOcta(0.38),
-      comp: makeBox(0.68, 0.34, 0.68),
-      file: makeBox(0.38, 0.42, 0.24),
-      proof: makeBox(0.84, 0.08, 0.56),
-      task: makeTetra(0.44)
-    };
-
-    const stageWrap = $("#stageWrap");
-    const canvas = $("#c");
-    const ctx = canvas.getContext("2d");
-    const hoverTip = $("#hoverTip");
-
+    let activeStage = 3; // Opens cleanly on Stage 04 Health (matching Stitch preview) or click 01..05!
     let liveGraph = null;
-    let liveHealth = { score: 55, status: "critical", unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
-    const nodes = {};
-    const nodeList = [];
-    const allEdges = [];
+    let liveHealth = { score: 55, total_issues: 3, unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
     const receiptsByNode = {};
-    const layerVis = [true, true, true];
-    const shockwaves = [];
-
-    let theme = {};
-    let sc = "guard", ix = 0, era = 3, playing = !RM, timelapse = false, fullGraph = false, selectedId = null, hoveredId = null;
-    let storyTimer = 0, timeTimer = 0;
-    let yaw = 0.58, pitch = 0.36, dist = 17.5, tyaw = 0.58, tpitch = 0.36, tdist = 17.5;
-    let dragging = false, dragMoved = false, lastPt = [0, 0], mouseX = -999, mouseY = -999;
-    let stageW = 800, stageH = 600;
-
-    // Subtle 3D starfield / cosmic depth particles
-    const stars = Array.from({ length: 58 }, (_, i) => ({
-      x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 18 - 9,
-      y: (Math.cos(i * 78.233) * 19341.123 % 1) * 10 - 5,
-      z: (Math.sin(i * 39.425) * 91823.7 % 1) * 16 - 8,
-      r: 0.9 + (i % 3) * 0.55,
-      sp: 0.5 + (i % 5) * 0.18
-    }));
-
-    function readTheme() {
-      const s = getComputedStyle(document.documentElement);
-      const v = k => s.getPropertyValue(k).trim();
-      theme = {
-        bg: v("--bg"), surface: v("--surface"), surface2: v("--surface-2"),
-        accent: v("--accent"), accentBright: v("--accent-bright"), cyan: v("--cyan"),
-        text: v("--text"), muted: v("--muted"), danger: v("--danger"), ok: v("--ok"), gold: v("--gold"),
-        rgbSurface: v("--rgb-surface"), rgbAccent: v("--rgb-accent"), rgbCyan: v("--rgb-cyan"), rgbText: v("--rgb-text")
-      };
-    }
-    readTheme();
-
-    function resize() {
-      const r = stageWrap.getBoundingClientRect();
-      stageW = Math.max(260, r.width);
-      stageH = Math.max(260, r.height);
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(stageW * dpr);
-      canvas.height = Math.floor(stageH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    addEventListener("resize", resize);
-    resize();
 
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function project(x, y, z, ey, ep) {
-      const cy = Math.cos(ey), sy = Math.sin(ey), cp = Math.cos(ep), sp = Math.sin(ep);
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      const y2 = y * cp - z1 * sp;
-      const z2 = y * sp + z1 * cp;
-      const fov = 780;
-      const depth = dist * 46 + z2 * 46;
-      const s = fov / Math.max(180, depth);
-      return { sx: stageW / 2 + x1 * 46 * s, sy: stageH / 2 - y2 * 46 * s, z: z2, s };
+    function setStage(idx) {
+      activeStage = ((idx % 5) + 5) % 5;
+      document.querySelectorAll(".nav-pill").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.stage) === activeStage)));
+      document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i === activeStage));
+      $("#footerStage").textContent = STAGE_NAMES[activeStage];
+      if (activeStage === 0) requestAnimationFrame(resizeCanvas);
     }
 
-    function mixHex(c1, c2, t) {
-      const h = c => c.startsWith("#") ? [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)] : [149,117,255];
-      const a = h(c1), b = h(c2);
-      return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
-    }
+    document.querySelectorAll(".nav-pill").forEach(b => b.addEventListener("click", () => setStage(Number(b.dataset.stage))));
+    $("#prevStageBtn").addEventListener("click", () => setStage(activeStage - 1));
+    $("#nextStageBtn").addEventListener("click", () => setStage(activeStage + 1));
 
-    function draw3DShape(n, cx, cy, scFactor, rot, ey, ep, fillBase, strokeCol, alpha, isWire, glow) {
-      const sh = SHAPES[n.shape] || SHAPES.rule;
-      const cs = Math.cos(rot), sn = Math.sin(rot);
-      const pts = sh.v.map(([vx, vy, vz]) => {
-        const rx = vx * cs - vz * sn, rz = vx * sn + vz * cs;
-        const cyv = Math.cos(ey), syv = Math.sin(ey), cpv = Math.cos(ep), spv = Math.sin(ep);
-        const x1 = rx * cyv - rz * syv, z1 = rx * syv + rz * cyv;
-        const y2 = vy * cpv - z1 * spv, z2 = vy * spv + z1 * cpv;
-        return { x: cx + x1 * 48 * scFactor, y: cy - y2 * 48 * scFactor, vx: rx, vy, vz: rz, z: z2 };
-      });
-      const faces = sh.f.map(idx => {
-        const p = idx.map(k => pts[k]);
-        const ax = p[1].vx - p[0].vx, ay = p[1].vy - p[0].vy, az = p[1].vz - p[0].vz;
-        const bx = p[2].vx - p[0].vx, by = p[2].vy - p[0].vy, bz = p[2].vz - p[0].vz;
-        const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-        const len = Math.hypot(nx, ny, nz) || 1;
-        const light = Math.max(0.1, Math.min(1, ((nx/len)*-0.42 + (ny/len)*0.82 + (nz/len)*0.38) * 0.5 + 0.52));
-        return { p, light, z: idx.reduce((s, k) => s + pts[k].z, 0) / idx.length };
-      }).sort((a, b) => b.z - a.z);
-
-      ctx.save();
-      if (glow) {
-        ctx.globalAlpha = alpha * 0.24;
-        ctx.fillStyle = strokeCol;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 24 * scFactor, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = isWire ? alpha * 0.55 : alpha;
-      for (const f of faces) {
-        ctx.beginPath();
-        f.p.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
-        ctx.closePath();
-        if (!isWire) {
-          ctx.fillStyle = mixHex(theme.surface, fillBase, 0.28 + f.light * 0.72);
-          ctx.fill();
-        }
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = isWire ? 1.1 : (glow ? 1.65 : 1.0);
-        if (isWire) ctx.setLineDash([3, 3]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      ctx.restore();
-    }
-
-    function createNode(id, short, full, ly, shape, idxHint, birthEra) {
-      const p = COORDS[id] || [((idxHint % 5) - 2) * 2.1, ((Math.floor(idxHint / 5) % 3) - 1) * 1.6];
-      const lb = document.createElement("div");
-      lb.className = "node-pill";
-      lb.innerHTML = `<strong>${escapeHtml(short)}</strong><span>${escapeHtml(full)}</span>`;
-      stageWrap.appendChild(lb);
-      const node = {
-        id, short, full, ly, shape, idx: nodeList.length,
-        birthEra: birthEra ?? 1,
-        x: p[0], y: LAYERS[ly].y, z: p[1],
-        scaleFactor: 1, op: 1, sx: 0, sy: 0, zProj: 0, s: 1, lb
+    let themeColors = {};
+    function readTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const v = k => s.getPropertyValue(k).trim();
+      themeColors = {
+        gold: v("--gold"), goldBright: v("--gold-bright"), text: v("--text"), muted: v("--muted"),
+        danger: v("--danger"), stale: v("--stale"), ok: v("--ok"), surface: v("--surface"),
+        rgbGold: v("--rgb-gold"), rgbSurface: v("--rgb-surface"), rgbText: v("--rgb-text")
       };
-      nodes[id] = node;
-      nodeList.push(node);
     }
-
-    const slabLabels = LAYERS.map(L => {
-      const d = document.createElement("div");
-      d.className = "node-pill slab";
-      d.innerHTML = `<strong>${escapeHtml(L.name)}</strong>`;
-      stageWrap.appendChild(d);
-      return { ...L, el: d };
-    });
-
-    function showReceipt(rcKey, badgeInfo, title, lead, steps, cmdText) {
-      $("#summaryTitle").textContent = title;
-      const b = $("#statusBadge");
-      b.textContent = badgeInfo[0];
-      b.className = `status-badge${badgeInfo[1] === "danger" ? " danger" : badgeInfo[1] === "ok" ? " ok" : ""}`;
-      $("#summaryLead").textContent = lead;
-
-      const card = $("#proofCard");
-      const r = rcKey ? receiptsByNode[rcKey] : null;
-      if (r && r.quote && r.sourceText) {
-        const idx = r.sourceText.indexOf(r.quote);
-        if (idx >= 0) {
-          const pre = escapeHtml(r.sourceText.slice(Math.max(0, idx - 46), idx));
-          const post = escapeHtml(r.sourceText.slice(idx + r.quote.length, idx + r.quote.length + 46));
-          $("#rq").innerHTML = `${pre}<mark>${escapeHtml(r.quote)}</mark>${post}`;
-        } else {
-          $("#rq").innerHTML = `<mark>${escapeHtml(r.quote)}</mark>`;
-        }
-        $("#rm").textContent = `${r.src} | ${r.meta}`;
-      } else if (r) {
-        $("#rq").textContent = r.fallback;
-        $("#rm").textContent = r.meta;
-      } else {
-        $("#rq").textContent = "Click any Decision crystal (e.g. D-014, D-018, D-009) to inspect its exact written quote.";
-        $("#rm").textContent = "Every enforced rule links to an immutable source quote.";
-      }
-      card.classList.remove("on");
-      requestAnimationFrame(() => card.classList.add("on"));
-
-      $("#hopTrace").innerHTML = steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
-      $("#cliNote").innerHTML = cmdText ? `Verified CLI command: <code>${escapeHtml(cmdText)}</code>` : "";
-    }
-
-    let focusSet = new Set(), focusEdgeSet = new Set(), redSet = new Set();
-
-    function applyEra(newEra, triggerShockwave = true) {
-      const prev = era;
-      era = newEra;
-      const eInfo = TIME_ERAS[era];
-      $("#timeSlider").value = String(era);
-      $("#timeLabel").textContent = eInfo.label;
-      $("#healthLabel").textContent = `Health ${eInfo.score}/100`;
-      document.querySelectorAll(".era-btn").forEach(btn => btn.setAttribute("aria-pressed", String(Number(btn.dataset.t) === era)));
-
-      if (triggerShockwave && newEra > prev) {
-        nodeList.forEach(n => {
-          if (n.birthEra === era) {
-            shockwaves.push({ x: n.x, y: n.y, z: n.z, start: performance.now(), color: theme.cyan });
-          }
-        });
-      }
-    }
-
-    function go(storyKey, stepIndex) {
-      sc = storyKey;
-      ix = stepIndex;
-      selectedId = null;
-      const st = STORIES[sc][ix];
-      focusSet = new Set(st.focus);
-      focusEdgeSet = new Set(st.focusEdges.map(([a, b]) => `${a}->${b}`));
-      redSet = new Set(st.red || []);
-      if (st.cam) { tyaw = st.cam[0]; tpitch = st.cam[1]; tdist = st.cam[2]; }
-      applyEra(st.era ?? 3, true);
-
-      $("#storyStepTag").textContent = `${st.stepLabel} · Drag 3D space or scrub 4D time`;
-      $("#txt").textContent = st.caption;
-      document.querySelectorAll("#tabs .tab-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === sc)));
-
-      const dots = $("#dots");
-      dots.innerHTML = "";
-      STORIES[sc].forEach((_, j) => {
-        const d = document.createElement("button");
-        d.type = "button";
-        d.className = j === ix ? "step-dot on" : "step-dot";
-        d.setAttribute("aria-label", `Step ${j + 1}`);
-        d.onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, j); };
-        dots.appendChild(d);
-      });
-
-      showReceipt(st.rc, st.badge, st.title, st.lead, st.steps, st.cmd);
-      clearTimeout(storyTimer);
-      if (playing) storyTimer = setTimeout(advanceStory, 6200);
-    }
-
-    function advanceStory() {
-      const ks = Object.keys(STORIES);
-      let nextIx = ix + 1, nextSc = sc;
-      if (nextIx >= STORIES[nextSc].length) {
-        nextSc = ks[(ks.indexOf(nextSc) + 1) % ks.length];
-        nextIx = 0;
-      }
-      go(nextSc, nextIx);
-    }
-
-    // Event Bindings
-    document.querySelectorAll("#tabs .tab-btn").forEach(b => {
-      b.onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(b.dataset.s, 0); };
-    });
-    $("#prevBtn").onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, (ix - 1 + STORIES[sc].length) % STORIES[sc].length); };
-    $("#nextBtn").onclick = () => { playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer); go(sc, (ix + 1) % STORIES[sc].length); };
-    $("#playBtn").onclick = () => {
-      playing = !playing;
-      $("#playBtn").textContent = playing ? "Pause" : "Play";
-      if (playing) storyTimer = setTimeout(advanceStory, 4200); else clearTimeout(storyTimer);
-    };
-    $("#scopeBtn").onclick = () => {
-      fullGraph = !fullGraph;
-      $("#scopeBtn").setAttribute("aria-pressed", String(fullGraph));
-      $("#scopeBtn").textContent = fullGraph ? "Focus Mode" : "Full Graph";
-    };
-    $("#resetCamBtn").onclick = () => {
-      const c = STORIES[sc][ix].cam || [0.58, 0.36, 17.5];
-      tyaw = c[0]; tpitch = c[1]; tdist = c[2];
-    };
-
-    document.querySelectorAll(".layer-btn").forEach(b => {
-      b.onclick = () => {
-        const ly = Number(b.dataset.ly);
-        layerVis[ly] = !layerVis[ly];
-        b.setAttribute("aria-pressed", String(layerVis[ly]));
-        slabLabels[ly].el.style.display = layerVis[ly] ? "" : "none";
-        nodeList.forEach(n => { if (n.ly === ly) n.lb.style.display = layerVis[ly] ? "" : "none"; });
-      };
-    });
-
-    $("#timeSlider").addEventListener("input", e => {
-      playing = false; timelapse = false;
-      $("#playBtn").textContent = "Play"; $("#timelapseBtn").setAttribute("aria-pressed", "false");
-      clearTimeout(storyTimer); clearInterval(timeTimer);
-      const t = Number(e.target.value);
-      applyEra(t, true);
-      $("#txt").textContent = TIME_ERAS[t].desc;
-    });
-    document.querySelectorAll(".era-btn").forEach(b => {
-      b.onclick = () => {
-        playing = false; timelapse = false;
-        $("#playBtn").textContent = "Play"; $("#timelapseBtn").setAttribute("aria-pressed", "false");
-        clearTimeout(storyTimer); clearInterval(timeTimer);
-        const t = Number(b.dataset.t);
-        applyEra(t, true);
-        $("#txt").textContent = TIME_ERAS[t].desc;
-      };
-    });
-    $("#timelapseBtn").onclick = () => {
-      timelapse = !timelapse;
-      $("#timelapseBtn").setAttribute("aria-pressed", String(timelapse));
-      clearInterval(timeTimer);
-      if (timelapse) {
-        playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer);
-        fullGraph = true; $("#scopeBtn").setAttribute("aria-pressed", "true"); $("#scopeBtn").textContent = "Focus Mode";
-        let step = 0; applyEra(0, true);
-        $("#txt").textContent = TIME_ERAS[0].desc;
-        timeTimer = setInterval(() => {
-          step = (step + 1) % TIME_ERAS.length;
-          applyEra(step, true);
-          $("#txt").textContent = TIME_ERAS[step].desc;
-        }, 2100);
-      }
-    };
-
-    $("#paletteSelect").addEventListener("change", e => {
-      const t = THEMES[e.target.value] || THEMES.cosmos;
+    readTheme();
+    $("#themeSelect").addEventListener("change", e => {
+      const t = THEMES[e.target.value] || THEMES.stitch;
       for (const [k, val] of Object.entries(t)) document.documentElement.style.setProperty(k, val);
       readTheme();
     });
 
-    async function selectNode(hit) {
-      playing = false; $("#playBtn").textContent = "Play"; clearTimeout(storyTimer);
-      selectedId = hit.id;
-      applyEra(3, false);
-      focusSet = new Set([hit.id]);
-      focusEdgeSet = new Set();
-      redSet = new Set();
-      allEdges.forEach(e => {
-        if (e.a === hit.id || e.b === hit.id) {
-          focusSet.add(e.a); focusSet.add(e.b);
-          focusEdgeSet.add(`${e.a}->${e.b}`);
-        }
-      });
+    // Stage 04: Live Health Gauge & Interactive Defect Cards
+    function renderHealth(h) {
+      liveHealth = h;
+      const score = Number(h.score ?? 55);
+      $("#gaugeScore").textContent = String(score);
+      const circumference = 2 * Math.PI * 54;
+      $("#gaugeArc").setAttribute("stroke-dashoffset", String((circumference * (1 - score / 100)).toFixed(2)));
 
-      const dec = liveGraph?.decisions.find(d => d.id === hit.id);
-      if (dec) {
-        let steps = [
-          `Status: ${dec.status}`,
-          dec.components.length ? `Protects system: ${dec.components.join(", ")}` : "Shared engineering rule",
-          dec.forbid_patterns?.length ? `Blocks patterns: ${dec.forbid_patterns.join(", ")}` : "Advisory rule"
-        ];
-        try {
-          const resp = await fetch(`/api/blast?id=${encodeURIComponent(dec.id)}`);
-          if (resp.ok) {
-            const b = await resp.json();
-            if (b.impacted_tasks?.length) {
-              steps = b.impacted_tasks.map(t => `Hop ${t.depth}: affects ${t.id} (${t.title}), owner ${t.owner || "team"}`);
-              b.impacted_tasks.forEach(t => focusSet.add(t.id));
-              b.affected_owners.forEach(o => focusSet.add(o));
-            }
-          }
-        } catch { /* keep local trace */ }
-        const badge = dec.receipts?.length
-          ? (dec.status === "superseded" ? ["Replaced Rule", "accent"] : ["Verified Rule", "ok"])
-          : ["Missing Receipt", "danger"];
-        showReceipt(dec.id, badge, `${dec.id}: ${dec.label}`, dec.rationale || dec.label, steps, `dg blast ${dec.id}`);
-        return;
+      const gap = h.evidence_gaps?.[0];
+      const conf = h.unresolved_conflicts?.[0];
+      const stale = h.stale_dependencies?.[0];
+      const cards = document.querySelectorAll(".issue-card");
+      if (gap) {
+        cards[0].querySelector(".issue-title").textContent = `${gap.id} ${gap.title}`;
+        cards[0].querySelector(".issue-desc").textContent = "0 Evidence nodes (-10 pts)";
       }
-
-      const steps = allEdges
-        .filter(e => e.a === hit.id || e.b === hit.id)
-        .map(e => `${nodes[e.a]?.short || e.a} -[${e.rel}]-> ${nodes[e.b]?.short || e.b}`);
-      showReceipt(null, [LAYERS[hit.ly].name, "accent"], hit.short, hit.full || "Graph node", steps, "");
+      if (conf) {
+        cards[1].querySelector(".issue-title").textContent = `${conf.left_id} vs ${conf.right_id}`;
+        cards[1].querySelector(".issue-desc").textContent = "Conflicting active rules (-20 pts)";
+      }
+      if (stale) {
+        cards[2].querySelector(".issue-title").textContent = `${stale.task_id} depends on ${stale.decision_id}`;
+        cards[2].querySelector(".issue-desc").textContent = `Replaced by ${stale.replaced_by || "none"} (-15 pts)`;
+      }
     }
 
-    // Orbit 3D Camera (Drag + Wheel + Click Selection + Hover Tooltip)
-    canvas.addEventListener("pointerdown", e => {
-      dragging = true; dragMoved = false; lastPt = [e.clientX, e.clientY];
-      canvas.classList.add("dragging");
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", e => {
-      const r = stageWrap.getBoundingClientRect();
-      mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
-      if (dragging) {
-        const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
-        if (Math.hypot(dx, dy) > 3) dragMoved = true;
-        tyaw += dx * 0.007;
-        tpitch = Math.max(-0.35, Math.min(1.42, tpitch + dy * 0.006));
-        lastPt = [e.clientX, e.clientY];
-      }
-    });
-    canvas.addEventListener("pointerup", e => {
-      dragging = false; canvas.classList.remove("dragging");
-      if (!dragMoved) {
-        let hit = null, best = 30;
-        for (const n of nodeList) {
-          if (!layerVis[n.ly] || n.birthEra > era) continue;
-          const d = Math.hypot(n.sx - mouseX, n.sy - mouseY);
-          if (d < best) { best = d; hit = n; }
+    document.querySelectorAll(".issue-card").forEach(card => {
+      const activate = () => {
+        document.querySelectorAll(".issue-card").forEach(c => c.setAttribute("aria-pressed", String(c === card)));
+        const k = card.dataset.kind;
+        if (k === "gap") {
+          const g = liveHealth.evidence_gaps?.[0] || { id: "D-011", title: "Adopt feature flags", components: ["checkout"] };
+          $("#healthDetail").innerHTML = `<strong>Evidence Gap (-10 pts):</strong> ${escapeHtml(g.id)} (${escapeHtml(g.title)}) constrains <em>${escapeHtml((g.components || ["checkout"]).join(", "))}</em> with 0 attached verbatim receipts.`;
+        } else if (k === "conflict") {
+          const c = liveHealth.unresolved_conflicts?.[0] || { left_id: "D-016", right_id: "D-017", left_title: "Retry failed payments 3 times", right_title: "Never auto-retry payments" };
+          $("#healthDetail").innerHTML = `<strong>Active Conflict (-20 pts):</strong> ${escapeHtml(c.left_id)} (${escapeHtml(c.left_title)}) directly opposes ${escapeHtml(c.right_id)} (${escapeHtml(c.right_title)}) on Checkout.`;
+        } else {
+          const s = liveHealth.stale_dependencies?.[0] || { task_id: "T-19", decision_id: "D-003", replaced_by: "D-012" };
+          $("#healthDetail").innerHTML = `<strong>Stale Task Dependency (-15 pts):</strong> Task ${escapeHtml(s.task_id)} still points to closed ${escapeHtml(s.decision_id)} (replaced by ${escapeHtml(s.replaced_by || "D-012")}).`;
         }
-        if (hit) selectNode(hit);
-      }
+      };
+      card.addEventListener("click", activate);
+      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
     });
-    canvas.addEventListener("wheel", e => {
-      e.preventDefault();
-      tdist = Math.max(11, Math.min(26, tdist + e.deltaY * 0.01));
-    }, { passive: false });
-
-    $("#searchInput").addEventListener("input", async e => {
-      const q = e.target.value.trim();
-      if (!q) return;
-      const ql = q.toLowerCase();
-      let hit = nodeList.find(n => n.id.toLowerCase().includes(ql) || n.short.toLowerCase().includes(ql) || n.full.toLowerCase().includes(ql));
-      if (!hit) {
-        try {
-          const resp = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-          if (resp.ok) {
-            const data = await resp.json();
-            const first = data.results?.[0]?.id;
-            if (first && nodes[first]) hit = nodes[first];
-          }
-        } catch { /* ignore */ }
-      }
-      if (hit) {
-        fullGraph = true; $("#scopeBtn").setAttribute("aria-pressed", "true"); $("#scopeBtn").textContent = "Focus Mode";
-        selectNode(hit);
-      }
+    $("#inspectHealthBtn").addEventListener("click", () => {
+      $("#healthDetail").innerHTML = `<strong>Full Deterministic Audit (${liveHealth.score}/100):</strong> 1 Evidence gap (-10) + 1 Active conflict (-20) + 1 Stale task dependency (-15) = <strong>${liveHealth.total_issues || 3} total issues</strong> across Relate.`;
     });
 
-    function openModal(title, sub, html) {
-      $("#modalTitle").textContent = title; $("#modalSub").textContent = sub; $("#modalBody").innerHTML = html;
-      $("#modalBackdrop").classList.add("open");
+    // Stage 02: Interactive Guard & Live Write-Back Verbatim Gate
+    const DIFF_BLOCK = `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n+import redis\n+client = redis.Redis(host="localhost")`;
+    const DIFF_ALLOW = `diff --git a/src/tidewater/catalog/read_through_cache.py b/src/tidewater/catalog/read_through_cache.py\n+import redis`;
+    function showGuardCase(isBlock) {
+      $("#testBlockDiffBtn").setAttribute("aria-pressed", String(isBlock));
+      $("#testAllowDiffBtn").setAttribute("aria-pressed", String(!isBlock));
+      $("#diffPreview").textContent = isBlock ? DIFF_BLOCK : DIFF_ALLOW;
+      const box = $("#guardVerdict");
+      box.className = `verdict-banner ${isBlock ? "block" : "allow"}`;
+      if (isBlock) {
+        $("#guardTitle").textContent = "BLOCKED (Exit Code 3) · D-014 forbids 'redis' on auth-sessions";
+        $("#guardDesc").textContent = "Receipt [PR-142#comment-1] (Owner: Maya): 'Do not use Redis for session storage…' Recommended alternative: D-018 (In-process LRU cache).";
+      } else {
+        $("#guardTitle").textContent = "ALLOWED (Exit Code 0) · D-021 permits Redis on catalog";
+        $("#guardDesc").textContent = "Component-scoped graph lookup confirms Redis caching is explicitly sanctioned on catalog via ADR-021.";
+      }
     }
-    $("#closeModalBtn").onclick = () => $("#modalBackdrop").classList.remove("open");
-    $("#modalBackdrop").onclick = e => { if (e.target === $("#modalBackdrop")) $("#modalBackdrop").classList.remove("open"); };
+    $("#testBlockDiffBtn").addEventListener("click", () => showGuardCase(true));
+    $("#testAllowDiffBtn").addEventListener("click", () => showGuardCase(false));
+    showGuardCase(true);
 
-    $("#healthBtn").onclick = () => {
-      go("health", 1);
-      const cards = [];
-      for (const c of liveHealth.unresolved_conflicts) {
-        cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--danger);"><strong>Contradicting Rules (-20)</strong>: ${escapeHtml(c.left_id)} vs ${escapeHtml(c.right_id)}<div style="color:var(--muted);margin-top:4px;">${escapeHtml(c.left_title)} vs ${escapeHtml(c.right_title)}</div></div>`);
-      }
-      for (const s of liveHealth.stale_dependencies) {
-        cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--border-strong);"><strong>Outdated Task (-15)</strong>: ${escapeHtml(s.task_id)} still points to closed ${escapeHtml(s.decision_id)}<div style="color:var(--muted);margin-top:4px;">Replaced by ${escapeHtml(s.replaced_by || "none")}</div></div>`);
-      }
-      for (const g of liveHealth.evidence_gaps) {
-        cards.push(`<div style="padding:12px;border-radius:8px;border:1px solid var(--border-strong);"><strong>Missing Proof (-10)</strong>: ${escapeHtml(g.id)} (${escapeHtml(g.title)})<div style="color:var(--muted);margin-top:4px;">Needs an exact verbatim quote before enforcement.</div></div>`);
-      }
-      openModal(`Health Check: ${liveHealth.score} / 100`, "Live audit from Relate", `<div style="display:grid;gap:12px;font-size:13.5px;">${cards.join("") || "All rules healthy."}</div>`);
-    };
-
-    $("#proposeBtn").onclick = () => {
-      openModal(
-        "Test Receipt Proof Gate",
-        "DecisionGraph refuses any new rule unless the quote matches the source document word-for-word.",
-        `<div style="display:grid;gap:12px;font-size:13.5px;">
-          <label style="color:var(--muted);">Original Document</label>
-          <textarea id="srcTxt" rows="3" style="width:100%;padding:12px;border-radius:8px;font:12.5px var(--mono);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">ADR-022: After load testing token buckets at 40k RPS, we replace static limits with adaptive gateway rate limiting.</textarea>
-          <label style="color:var(--muted);">Verbatim Quote (edit one word to watch it reject hallucinations)</label>
-          <textarea id="qtTxt" rows="2" style="width:100%;padding:12px;border-radius:8px;font:12.5px var(--mono);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">we replace static limits with adaptive gateway rate limiting</textarea>
-          <div id="gateOut" style="padding:12px;border-radius:8px;border:1px solid var(--border);font:12.5px var(--mono);">Checking…</div>
-        </div>`
-      );
-      const runCheck = async () => {
-        const s = $("#srcTxt").value, q = $("#qtTxt").value, out = $("#gateOut");
+    async function runProposeCheck() {
+      const s = $("#srcTxt").value, q = $("#qtTxt").value, out = $("#gateOut");
+      try {
         const resp = await fetch("/api/propose-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quote: q, source_text: s }) });
         const res = await resp.json();
-        if (res.valid) { out.style.borderColor = "var(--ok)"; out.textContent = `VERIFIED: exact quote match at characters [${res.span[0]}:${res.span[1]}].`; }
-        else { out.style.borderColor = "var(--danger)"; out.textContent = `BLOCKED: ${res.error}`; }
-      };
-      $("#srcTxt").oninput = runCheck; $("#qtTxt").oninput = runCheck; runCheck();
-    };
+        out.textContent = res.valid ? `VERIFIED: exact verbatim match at span [${res.span[0]}:${res.span[1]}].` : `REJECTED (ProvenanceError): ${res.error}`;
+        out.style.color = res.valid ? "var(--ok)" : "var(--danger)";
+      } catch (e) {
+        out.textContent = `Check unavailable: ${e}`;
+      }
+    }
+    $("#srcTxt").addEventListener("input", runProposeCheck);
+    $("#qtTxt").addEventListener("input", runProposeCheck);
 
-    addEventListener("keydown", e => {
-      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if (e.code === "Space") { e.preventDefault(); $("#playBtn").click(); }
-      else if (e.key === "ArrowRight") $("#nextBtn").click();
-      else if (e.key === "ArrowLeft") $("#prevBtn").click();
+    // Stage 03: Live Blast Radius Picker
+    async function loadBlast(id) {
+      document.querySelectorAll(".blast-pick").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+      try {
+        const resp = await fetch(`/api/blast?id=${encodeURIComponent(id)}`);
+        if (!resp.ok) return;
+        const b = await resp.json();
+        $("#blastHeadline").textContent = `Blast Radius: ${b.decision?.id || id} (${b.decision?.title || ""})`;
+        $("#blastOwners").textContent = `Affected owners: ${(b.affected_owners || []).join(", ") || "none"} · Max hop depth: ${b.max_depth ?? 0}`;
+        const tasks = b.impacted_tasks || [];
+        $("#blastList").innerHTML = tasks.length
+          ? tasks.map(t => `<li>Hop ${t.depth}: <strong>${escapeHtml(t.id)}</strong> (${escapeHtml(t.title)}) · owner ${escapeHtml(t.owner || "team")}</li>`).join("")
+          : "<li>No open downstream BLOCKS task chain from this rule.</li>";
+      } catch { /* fallback */ }
+    }
+    document.querySelectorAll(".blast-pick").forEach(b => b.addEventListener("click", () => loadBlast(b.dataset.id)));
+
+    // Stage 01: Interactive 3D Layered + 4D Time Canvas
+    const canvasBox = $("#canvasBox");
+    const canvas = $("#c");
+    const ctx = canvas.getContext("2d");
+    const LAYERS = [
+      { ly: 0, name: "Code & Tasks", y: -2.6 },
+      { ly: 1, name: "Engineering Rules", y: 0.0 },
+      { ly: 2, name: "Owners & Proof", y: 2.6 }
+    ];
+    const COORDS = {
+      "Maya": [-4.2, -1.0], "Alex": [4.0, -1.2], "Sam": [1.8, 1.8], "Jo": [-1.8, 2.0], "Priya": [0.2, -1.8],
+      "EV-D-014": [-4.4, 1.4], "EV-D-018": [-2.2, 0.2], "EV-D-021": [2.6, 2.0], "EV-D-009": [3.5, -0.4],
+      "EV-D-012": [-0.8, 1.6], "EV-D-016": [0.2, -0.2], "EV-D-017": [1.5, -1.5], "EV-D-003": [-3.4, -2.0],
+      "D-014": [-4.2, 0.4], "D-018": [-2.2, -1.0], "D-021": [2.2, 1.9], "D-009": [3.2, -0.5],
+      "D-016": [-0.3, 0.2], "D-017": [1.1, -1.1], "D-011": [-1.1, 2.0], "D-012": [-2.6, 1.8],
+      "D-003": [-4.0, -1.9], "D-001": [0.4, -2.1], "D-005": [4.4, 1.1],
+      "auth-sessions": [-3.6, -0.5], "checkout": [0.4, -0.2], "catalog": [3.0, 1.3], "api-gateway": [2.6, -0.5],
+      "T-19": [-3.8, -1.6], "T-31": [2.0, 0.7], "T-32": [3.8, 0.9], "T-35": [4.6, -1.1]
+    };
+    const NODE_ERA = { "D-001": 0, "D-003": 0, "D-005": 0, "EV-D-003": 0, "D-014": 1, "EV-D-014": 1, "D-018": 1, "EV-D-018": 1, "D-012": 1, "EV-D-012": 1, "D-009": 1, "EV-D-009": 1, "D-021": 1, "EV-D-021": 1, "D-016": 2, "EV-D-016": 2, "D-017": 2, "EV-D-017": 2, "D-011": 2, "T-31": 2, "T-32": 2, "T-35": 2, "T-19": 3 };
+    const ERA_LABELS = ["4D Time: Jan 2025", "4D Time: Aug 2025", "4D Time: Sep 2025", "4D Time: Live Now"];
+    const nodes = {}, nodeList = [], allEdges = [], layerVis = [true, true, true];
+    let era = 3, timelapse = false, tlTimer = 0, selectedId = "D-014";
+    let yaw = 0.56, pitch = 0.34, dist = 16.5, tyaw = 0.56, tpitch = 0.34, tdist = 16.5;
+    let dragging = false, dragMoved = false, lastPt = [0, 0], cW = 640, cH = 460;
+
+    function resizeCanvas() {
+      const r = canvasBox.getBoundingClientRect();
+      cW = Math.max(240, r.width); cH = Math.max(240, r.height);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(cW * dpr); canvas.height = Math.floor(cH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resizeCanvas);
+
+    function project(x, y, z, ey, ep) {
+      const cy = Math.cos(ey), sy = Math.sin(ey), cp = Math.cos(ep), sp = Math.sin(ep);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      const fov = 720, depth = dist * 42 + z2 * 42, s = fov / Math.max(160, depth);
+      return { sx: cW / 2 + x1 * 42 * s, sy: cH / 2 - y2 * 42 * s, z: z2, s };
+    }
+
+    const slabLabels = LAYERS.map(L => {
+      const d = document.createElement("div"); d.className = "node-tag slab"; d.textContent = L.name;
+      canvasBox.appendChild(d); return { ...L, el: d };
     });
 
-    function boxesCollide(a, b) {
-      return !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1);
+    function addNode(id, short, full, ly, kind, birthEra) {
+      const p = COORDS[id] || [((nodeList.length % 5) - 2) * 1.9, ((Math.floor(nodeList.length / 5) % 3) - 1) * 1.4];
+      const lb = document.createElement("div"); lb.className = "node-tag"; lb.textContent = short;
+      canvasBox.appendChild(lb);
+      const n = { id, short, full, ly, kind, birthEra: birthEra ?? 1, x: p[0], y: LAYERS[ly].y, z: p[1], idx: nodeList.length, sx: 0, sy: 0, zProj: 0, s: 1, lb };
+      nodes[id] = n; nodeList.push(n);
     }
+
+    function selectCanvasNode(n) {
+      selectedId = n.id;
+      const rc = receiptsByNode[n.id];
+      $("#ovTitle").textContent = `${n.short}: ${n.full}`;
+      if (rc) {
+        $("#ovBadge").textContent = `Decision Receipt · ${rc.status}`;
+        $("#ovQuote").innerHTML = rc.quote ? `<mark>${escapeHtml(rc.quote)}</mark>` : escapeHtml(rc.fallback);
+        $("#ovMeta").textContent = rc.meta;
+      } else {
+        $("#ovBadge").textContent = `Layer ${n.ly + 1} · ${LAYERS[n.ly].name}`;
+        $("#ovQuote").textContent = n.full;
+        $("#ovMeta").textContent = "Click any Decision node (e.g. D-014, D-018, D-009) for exact quote receipts.";
+      }
+      const inc = allEdges.filter(e => e.a === n.id || e.b === n.id).slice(0, 4);
+      $("#ovSteps").innerHTML = inc.length
+        ? inc.map(e => `<li>${escapeHtml(nodes[e.a]?.short || e.a)} -[${escapeHtml(e.rel)}]-&gt; ${escapeHtml(nodes[e.b]?.short || e.b)}</li>`).join("")
+        : `<li>Part of ${escapeHtml(LAYERS[n.ly].name)} plane</li>`;
+    }
+
+    document.querySelectorAll(".layer-toggle").forEach(b => b.addEventListener("click", () => {
+      const ly = Number(b.dataset.ly); layerVis[ly] = !layerVis[ly]; b.setAttribute("aria-pressed", String(layerVis[ly]));
+      slabLabels[ly].el.style.display = layerVis[ly] ? "" : "none";
+      nodeList.forEach(n => { if (n.ly === ly) n.lb.style.display = layerVis[ly] ? "" : "none"; });
+    }));
+    $("#timeSlider").addEventListener("input", e => {
+      timelapse = false; $("#timelapseBtn").setAttribute("aria-pressed", "false"); clearInterval(tlTimer);
+      era = Number(e.target.value); $("#timeLabel").textContent = ERA_LABELS[era];
+    });
+    $("#timelapseBtn").addEventListener("click", () => {
+      timelapse = !timelapse; $("#timelapseBtn").setAttribute("aria-pressed", String(timelapse)); clearInterval(tlTimer);
+      if (timelapse) {
+        era = 0; $("#timeSlider").value = "0"; $("#timeLabel").textContent = ERA_LABELS[0];
+        tlTimer = setInterval(() => { era = (era + 1) % 4; $("#timeSlider").value = String(era); $("#timeLabel").textContent = ERA_LABELS[era]; }, 1800);
+      }
+    });
+
+    canvas.addEventListener("pointerdown", e => { dragging = true; dragMoved = false; lastPt = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastPt[0], dy = e.clientY - lastPt[1];
+      if (Math.hypot(dx, dy) > 3) dragMoved = true;
+      tyaw += dx * 0.007; tpitch = Math.max(-0.3, Math.min(1.4, tpitch + dy * 0.006));
+      lastPt = [e.clientX, e.clientY];
+    });
+    canvas.addEventListener("pointerup", e => {
+      dragging = false;
+      if (!dragMoved) {
+        const r = canvasBox.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        let hit = null, best = 26;
+        for (const n of nodeList) {
+          if (!layerVis[n.ly] || n.birthEra > era) continue;
+          const d = Math.hypot(n.sx - mx, n.sy - my);
+          if (d < best) { best = d; hit = n; }
+        }
+        if (hit) selectCanvasNode(hit);
+      }
+    });
+    canvas.addEventListener("wheel", e => { e.preventDefault(); tdist = Math.max(10, Math.min(24, tdist + e.deltaY * 0.01)); }, { passive: false });
+
+    $("#searchInput").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase(); if (!q) return;
+      const hit = nodeList.find(n => n.id.toLowerCase().includes(q) || n.short.toLowerCase().includes(q) || n.full.toLowerCase().includes(q));
+      if (hit) { era = 3; $("#timeSlider").value = "3"; $("#timeLabel").textContent = ERA_LABELS[3]; selectCanvasNode(hit); }
+    });
 
     function tick(now) {
       requestAnimationFrame(tick);
-      if (Math.abs(stageWrap.clientWidth - stageW) > 2 || Math.abs(stageWrap.clientHeight - stageH) > 2) resize();
+      if (activeStage !== 0) return;
+      const orbit = (!RM && !dragging) ? Math.sin(now / 7000) * 0.08 : 0;
+      yaw += (tyaw + orbit - yaw) * 0.08; pitch += (tpitch - pitch) * 0.08; dist += (tdist - dist) * 0.08;
+      ctx.clearRect(0, 0, cW, cH);
 
-      const autoOrbit = (!RM && !dragging && (playing || timelapse)) ? Math.sin(now / 6500) * 0.08 : 0;
-      yaw += (tyaw + autoOrbit - yaw) * 0.08;
-      pitch += (tpitch - pitch) * 0.08;
-      dist += (tdist - dist) * 0.08;
-
-      ctx.clearRect(0, 0, stageW, stageH);
-
-      // Ambient 3D stars / depth particles
-      for (const st of stars) {
-        const driftZ = RM ? st.z : ((st.z + now * 0.0004 * st.sp + 8) % 16) - 8;
-        const p = project(st.x, st.y, driftZ, yaw, pitch);
-        if (p.sx < 0 || p.sx > stageW || p.sy < 0 || p.sy > stageH) continue;
-        ctx.fillStyle = `rgba(${theme.rgbText}, ${Math.min(0.45, p.s * 0.25)})`;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, st.r * p.s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 3 Volumetric Perspective Glass Planes (ordered back-to-front visually by layer Y)
-      const planeW = 6.2, planeD = 3.2;
       for (const L of LAYERS) {
         if (!layerVis[L.ly]) continue;
-        const c0 = project(-planeW, L.y - 0.35, -planeD, yaw, pitch);
-        const c1 = project(planeW, L.y - 0.35, -planeD, yaw, pitch);
-        const c2 = project(planeW, L.y - 0.35, planeD, yaw, pitch);
-        const c3 = project(-planeW, L.y - 0.35, planeD, yaw, pitch);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${theme.rgbSurface}, 0.28)`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${theme.rgbAccent}, ${L.ly === 1 ? 0.36 : 0.2})`;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-
-        // Subtle interior glass grid hairlines
-        ctx.strokeStyle = `rgba(${theme.rgbAccent}, 0.07)`;
-        ctx.lineWidth = 0.7;
-        for (let gx = -4; gx <= 4; gx += 2) {
-          const ga = project(gx, L.y - 0.35, -planeD, yaw, pitch);
-          const gb = project(gx, L.y - 0.35, planeD, yaw, pitch);
-          ctx.beginPath(); ctx.moveTo(ga.sx, ga.sy); ctx.lineTo(gb.sx, gb.sy); ctx.stroke();
-        }
-        ctx.restore();
-
-        const lbl = project(-planeW - 0.35, L.y - 0.2, 0, yaw, pitch);
-        slabLabels[L.ly].el.style.transform = `translate(${Math.max(16, lbl.sx) | 0}px, ${Math.max(76, Math.min(stageH - 135, lbl.sy)) | 0}px)`;
+        const c0 = project(-5.2, L.y, -2.8, yaw, pitch), c1 = project(5.2, L.y, -2.8, yaw, pitch), c2 = project(5.2, L.y, 2.8, yaw, pitch), c3 = project(-5.2, L.y, 2.8, yaw, pitch);
+        ctx.save(); ctx.beginPath(); ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.closePath();
+        ctx.fillStyle = `rgba(${themeColors.rgbSurface}, 0.36)`; ctx.fill();
+        ctx.strokeStyle = `rgba(${themeColors.rgbGold}, ${L.ly === 1 ? 0.35 : 0.16})`; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+        const lb = project(-5.4, L.y, 0, yaw, pitch);
+        slabLabels[L.ly].el.style.transform = `translate(${Math.max(12, lb.sx) | 0}px, ${Math.max(58, Math.min(cH - 64, lb.sy)) | 0}px)`;
       }
 
-      // Compute hover & 4D birth animation for every node
-      hoveredId = null;
-      let bestHoverDist = 28;
       for (const n of nodeList) {
-        const born = n.birthEra <= era;
-        n.scaleFactor += ((born ? 1 : 0.01) - n.scaleFactor) * 0.14;
-        const inFocus = focusSet.has(n.id);
-        const supDisabled = (n.id === "D-003" && era >= 1);
-        const targetOp = !born ? 0 : (fullGraph ? (supDisabled ? 0.36 : 0.92) : (inFocus ? (supDisabled ? 0.45 : 1) : 0.16));
-        n.op += (targetOp - n.op) * 0.14;
-
-        const bob = RM ? 0 : Math.sin(now / 1100 + n.idx) * 0.08;
-        const yPos = LAYERS[n.ly].y + 0.15 + bob + (inFocus ? 0.14 : 0);
-        const p = project(n.x, yPos, n.z, yaw, pitch);
+        const bob = RM ? 0 : Math.sin(now / 1200 + n.idx) * 0.06;
+        const p = project(n.x, LAYERS[n.ly].y + 0.12 + bob, n.z, yaw, pitch);
         n.sx = p.sx; n.sy = p.sy; n.zProj = p.z; n.s = p.s;
-
-        if (born && layerVis[n.ly] && (fullGraph || inFocus)) {
-          const d = Math.hypot(p.sx - mouseX, p.sy - mouseY);
-          if (d < bestHoverDist) { bestHoverDist = d; hoveredId = n.id; }
-        }
-
-        // Plumb line onto slab floor for focused nodes
-        if (born && inFocus && layerVis[n.ly]) {
-          const fl = project(n.x, LAYERS[n.ly].y - 0.35, n.z, yaw, pitch);
-          ctx.save();
-          ctx.globalAlpha = n.op * 0.52;
-          ctx.strokeStyle = redSet.has(n.id) ? theme.danger : theme.cyan;
-          ctx.setLineDash([3, 3]);
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(fl.sx, fl.sy); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.beginPath(); ctx.ellipse(fl.sx, fl.sy, 8 * fl.s, 3.6 * fl.s, 0, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-        }
       }
 
-      // Draw 3D Curved Luminous Edges & Traveling Signals
       for (const e of allEdges) {
-        const A = nodes[e.a], B = nodes[e.b];
-        if (!A || !B || !layerVis[A.ly] || !layerVis[B.ly]) continue;
-        if (A.birthEra > era || B.birthEra > era) continue;
-        const active = focusEdgeSet.has(`${e.a}->${e.b}`) || focusEdgeSet.has(`${e.b}->${e.a}`);
-        if (!fullGraph && !active && !focusSet.has(e.a) && !focusSet.has(e.b)) continue;
-
-        const isConflict = e.rel === "CONFLICTS_WITH";
-        const isSup = e.rel === "SUPERSEDES";
-        const pm = project((A.x + B.x) / 2, (A.y + B.y) / 2 + (A.ly === B.ly ? 0.9 : 0.2), (A.z + B.z) / 2, yaw, pitch);
-        ctx.save();
-        ctx.globalAlpha = active ? 0.9 : (fullGraph ? 0.32 : 0.14);
-        ctx.strokeStyle = isConflict ? theme.danger : isSup ? theme.gold : active ? theme.cyan : theme.muted;
-        ctx.lineWidth = active ? 2.4 : 1.0;
-        if (isConflict || isSup) ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(A.sx, A.sy);
-        ctx.quadraticCurveTo(pm.sx, pm.sy, B.sx, B.sy);
-        ctx.stroke();
-
-        if (!RM && (active || isConflict)) {
-          const t = (now / 1500 + e.ph) % 1, omt = 1 - t;
-          const qx = omt * omt * A.sx + 2 * omt * t * pm.sx + t * t * B.sx;
-          const qy = omt * omt * A.sy + 2 * omt * t * pm.sy + t * t * B.sy;
-          ctx.setLineDash([]);
-          ctx.fillStyle = isConflict ? theme.danger : theme.gold;
-          ctx.beginPath(); ctx.arc(qx, qy, active ? 4.4 : 3.2, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+        const a = nodes[e.a], b = nodes[e.b];
+        if (!a || !b || !layerVis[a.ly] || !layerVis[b.ly] || a.birthEra > era || b.birthEra > era) continue;
+        const hi = a.id === selectedId || b.id === selectedId || e.rel === "CONFLICTS_WITH";
+        ctx.save(); ctx.globalAlpha = hi ? 0.86 : 0.2;
+        ctx.strokeStyle = e.rel === "CONFLICTS_WITH" ? themeColors.danger : hi ? themeColors.gold : themeColors.muted;
+        ctx.lineWidth = hi ? 1.8 : 0.8;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
       }
 
-      // Draw Expanding 4D Shockwave Rings
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        const age = (now - sw.start) / 950;
-        if (age >= 1) { shockwaves.splice(i, 1); continue; }
-        const p = project(sw.x, sw.y, sw.z, yaw, pitch);
-        ctx.save();
-        ctx.globalAlpha = (1 - age) * 0.72;
-        ctx.strokeStyle = sw.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(p.sx, p.sy, (14 + age * 46) * p.s, (6 + age * 20) * p.s, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Depth-sorted 3D Polyhedra
       const sorted = [...nodeList].sort((a, b) => b.zProj - a.zProj);
       for (const n of sorted) {
-        if (!layerVis[n.ly] || n.op < 0.03) continue;
-        const hi = focusSet.has(n.id) || n.id === hoveredId || n.id === selectedId;
-        const isRed = redSet.has(n.id) || (n.id === "D-011" && era >= 2);
-        const isSupGhost = (n.id === "D-003" && era >= 1);
-        const rot = RM ? 0.45 : (now / 2400 + n.idx);
-
-        let fill = theme.surface2, stroke = theme.accent;
-        if (isRed) { fill = theme.danger; stroke = theme.danger; }
-        else if (n.shape === "proof") { fill = theme.gold; stroke = theme.gold; }
-        else if (n.id === "D-018" || n.id === "D-012") { fill = theme.ok; stroke = theme.ok; }
-        else if (n.shape === "person" || n.shape === "comp") { fill = theme.cyan; stroke = theme.cyan; }
-        else if (hi) { fill = theme.accent; stroke = theme.accentBright; }
-
-        const scaleDraw = n.s * n.scaleFactor * (n.id === hoveredId ? 1.24 : 1);
-        draw3DShape(n, n.sx, n.sy, scaleDraw, rot, yaw, pitch, fill, stroke, n.op, isSupGhost, hi);
-      }
-
-      // Hover Tooltip
-      if (hoveredId && nodes[hoveredId]) {
-        const hn = nodes[hoveredId];
-        hoverTip.textContent = `${hn.short}: ${hn.full}`;
-        hoverTip.style.transform = `translate(${Math.min(stageW - 220, hn.sx + 16) | 0}px, ${Math.max(12, hn.sy - 28) | 0}px)`;
-        hoverTip.style.opacity = "1";
-        canvas.style.cursor = "pointer";
-      } else {
-        hoverTip.style.opacity = "0";
-        canvas.style.cursor = dragging ? "grabbing" : "grab";
-      }
-
-      // Screen-Space Collision-Free Label Solver (Strictly shows focused/active labels so zero clutter)
-      const stageRect = stageWrap.getBoundingClientRect();
-      const placed = ["#searchGroup", "#layerPills", "#viewControls", "#timeRail", "#storyBar"]
-        .map(sel => $(sel)).filter(Boolean).map(el => {
-          const r = el.getBoundingClientRect();
-          return { x0: r.left - stageRect.left - 8, y0: r.top - stageRect.top - 8, x1: r.right - stageRect.left + 8, y1: r.bottom - stageRect.top + 8 };
-        });
-
-      const labelOrder = [...nodeList].sort((a, b) => ((focusSet.has(b.id) ? 2 : 0) - (focusSet.has(a.id) ? 2 : 0)) || (a.zProj - b.zProj));
-      for (const n of labelOrder) {
-        const showLabel = layerVis[n.ly] && n.birthEra <= era && (focusSet.has(n.id) || n.id === selectedId || n.id === hoveredId);
-        if (!showLabel) {
-          n.lb.style.opacity = "0";
-          continue;
-        }
-        n.lb.className = `node-pill${redSet.has(n.id) ? " warn" : (n.id === "D-018" || n.id === "D-012" ? " ok" : "")}${n.id === selectedId ? " selected" : ""}`;
-        const lw = Math.max(96, n.short.length * 8 + 24), lh = 40;
-        const cands = [[n.sx + 14, n.sy - 20], [n.sx + 14, n.sy + 12], [n.sx - lw - 14, n.sy - 20], [n.sx - lw / 2, n.sy + 18]];
-        let pick = null;
-        for (const [cx, cy] of cands) {
-          const box = { x0: cx, y0: cy, x1: cx + lw, y1: cy + lh };
-          if (box.x0 < 10 || box.x1 > stageW - 10 || box.y0 < 10 || box.y1 > stageH - 10) continue;
-          if (!placed.some(pb => boxesCollide(box, pb))) { pick = { cx, cy, box }; break; }
-        }
-        if (pick) {
-          placed.push(pick.box);
-          n.lb.style.transform = `translate(${pick.cx | 0}px, ${pick.cy | 0}px)`;
-          n.lb.style.opacity = "0.96";
-        } else {
-          n.lb.style.opacity = "0";
-        }
+        const show = layerVis[n.ly] && n.birthEra <= era;
+        n.lb.style.opacity = show && (n.id === selectedId || n.ly === 1 || n.kind === "person") ? "0.94" : "0";
+        if (!show) continue;
+        const r = Math.max(4, (n.id === selectedId ? 10 : 6.5) * n.s);
+        ctx.save();
+        ctx.fillStyle = n.id === "D-014" || n.id === "D-016" || n.id === "D-017" ? themeColors.danger : n.kind === "comp" ? themeColors.stale : n.id === "D-018" ? themeColors.ok : themeColors.gold;
+        ctx.globalAlpha = n.id === "D-003" && era >= 1 ? 0.35 : 0.95;
+        ctx.beginPath(); ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2); ctx.fill();
+        if (n.id === selectedId) { ctx.strokeStyle = themeColors.text; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.restore();
+        n.lb.style.transform = `translate(${(n.sx + 10) | 0}px, ${(n.sy - 12) | 0}px)`;
       }
     }
 
     async function bootstrap() {
       const resp = await fetch("/api/graph");
       liveGraph = await resp.json();
-      liveHealth = liveGraph.health;
+      renderHealth(liveGraph.health);
 
-      liveGraph.people.forEach((p, i) => createNode(p.id, p.label, p.owns.length ? `Owns ${p.owns.join(", ")}` : p.role, 2, "person", i, 0));
-      liveGraph.evidence.forEach((e, i) => createNode(e.id, e.source_id, e.ref, 2, "proof", liveGraph.people.length + i, NODE_ERA[e.id] ?? 1));
-      liveGraph.decisions.forEach((d, i) => {
-        const shape = d.status === "superseded" ? "ghost" : "rule";
-        createNode(d.id, d.id, d.label, 1, shape, i, NODE_ERA[d.id] ?? 1);
+      liveGraph.people.forEach(p => addNode(p.id, p.label, p.owns.length ? `Owns ${p.owns.join(", ")}` : p.role, 2, "person", 0));
+      liveGraph.evidence.forEach(e => addNode(e.id, e.source_id, e.ref, 2, "proof", NODE_ERA[e.id] ?? 1));
+      liveGraph.decisions.forEach(d => {
+        addNode(d.id, d.id, d.label, 1, "rule", NODE_ERA[d.id] ?? 1);
         const rc = d.receipts?.[0];
         receiptsByNode[d.id] = rc
-          ? {
-              id: d.id,
-              quote: rc.quote,
-              sourceText: rc.source_text,
-              src: `Source: ${rc.source_ref}`,
-              meta: `Owner: ${(d.proposers || []).join(", ") || "Team"} | Quoted characters [${rc.span_start}:${rc.span_end}]`
-            }
-          : {
-              id: d.id,
-              fallback: "No written source quote is attached to this rule yet.",
-              meta: `${d.label} | Missing proof receipt`
-            };
+          ? { status: d.status, quote: rc.quote, meta: `${rc.source_ref} | span [${rc.span_start}:${rc.span_end}]` }
+          : { status: d.status, fallback: "No verbatim Evidence node attached.", meta: `${d.label} | Evidence gap` };
       });
-      liveGraph.components.forEach((c, i) => createNode(c.id, c.label, "Core system", 0, "comp", i, 0));
-      liveGraph.files.forEach((f, i) => createNode(f.id, f.id.split("/").pop(), f.id, 0, "file", liveGraph.components.length + i, 0));
-      liveGraph.tasks.forEach((t, i) => createNode(t.id, t.id, t.label, 0, "task", 10 + i, NODE_ERA[t.id] ?? 2));
-      liveGraph.edges.forEach(e => {
-        if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel, ph: Math.random() });
-      });
+      liveGraph.components.forEach(c => addNode(c.id, c.label, "Core system", 0, "comp", 0));
+      liveGraph.tasks.forEach(t => addNode(t.id, t.id, t.label, 0, "task", NODE_ERA[t.id] ?? 2));
+      liveGraph.edges.forEach(e => { if (nodes[e.src] && nodes[e.dst]) allEdges.push({ a: e.src, b: e.dst, rel: e.rel }); });
 
-      go("guard", 0);
+      if (nodes["D-014"]) selectCanvasNode(nodes["D-014"]);
+      runProposeCheck();
+      loadBlast("D-009");
       requestAnimationFrame(tick);
     }
 
-    bootstrap().catch(err => { $("#txt").textContent = `Could not connect to Relate server: ${err}`; });
+    bootstrap().catch(err => { $("#healthDetail").textContent = `Could not connect to Relate server: ${err}`; });
   })();
   </script>
 </body>
