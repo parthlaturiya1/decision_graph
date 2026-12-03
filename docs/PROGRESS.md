@@ -1,5 +1,10 @@
 # DecisionGraph Progress
 
+## Done (P8 — Feature Freeze)
+- Authored complete judge-facing `README.md` (pitch, problem, why graph, why Relate, ASCII architecture, 9/13 schema, 60-second setup targeting `https://github.com/parthlaturiya1/decision_graph.git`, verbatim captured CLI outputs, real `make bench` measured latencies, limitations, Tidewater synthetic-data notice, AI/tool disclosure, MIT license).
+- Implemented `scripts/bench.py` and wired `bench:` target in `Makefile` (`94,208` byte `.rl` store, `113` nodes, `139` rels; median `cli` latencies `33.90–104.88 ms`).
+- Added `scripts/fresh_clone_test.sh` and `.github/workflows/ci.yml` (`ruff check .`, `pytest -v`, `scripts/bench.py`, `scripts/fresh_clone_test.sh`).
+
 ## Done (P6)
 - Implemented offline 3D UI server and zero-CDN interactive frontend (`src/decisiongraph/ui/`):
   - `src/decisiongraph/ui/server.py`: Python stdlib `ThreadingHTTPServer` serving `static/index.html` and live Relate-backed JSON endpoints (`/api/graph`, `/api/health`, `/api/blast`, `/api/brief`, `/api/search`, `POST /api/propose-check`).

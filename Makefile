@@ -20,7 +20,7 @@ test:
 	$(PYTHON) -m pytest
 
 bench:
-	@echo "Stub: bench target will be implemented in P8."
+	$(PYTHON) scripts/bench.py
 
 clean:
 	rm -rf data/*.rl data/fixture .pytest_cache .ruff_cache
