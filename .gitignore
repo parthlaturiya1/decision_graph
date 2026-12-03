@@ -20,6 +20,9 @@ build/
 *.rl
 data/*.rl
 
+# Generated fixture (built by scripts/build_fixture.py)
+data/fixture/
+
 # OS
 .DS_Store
 Thumbs.db

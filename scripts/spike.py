@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 # Resolve project root (parent of scripts/) and the data store path.
@@ -30,7 +29,7 @@ def relate_run(args: list[str], read_only: bool = False) -> subprocess.Completed
     if read_only:
         cmd += ["--read-only"]
     cmd += ["--database", str(STORE), "--mode", "envelope"] + args
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, check=False, capture_output=True, text=True)
 
 
 def cypher(statement: str, read_only: bool = False) -> dict:
