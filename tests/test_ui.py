@@ -148,6 +148,35 @@ def test_ui_api_endpoints_return_live_relate_graph(ui_db: Path) -> None:
     assert st_guard_ok == 200
     assert json.loads(ok_guard_body.decode("utf-8"))["allowed"] is True
 
+    st_hist, _, hist_body = _dispatch_http(ui_db, "GET", "/api/history")
+    assert st_hist == 200
+    assert json.loads(hist_body.decode("utf-8"))["history"][0]["new_id"] == "D-012"
+
+    st_persist, _, persist_body = _dispatch_http(ui_db, "POST", "/api/persistence-check", {})
+    assert st_persist == 200
+    persist_res = json.loads(persist_body.decode("utf-8"))
+    assert persist_res["ok"] is True
+    assert persist_res["reopened_record"]["id"] == "D-998"
+
+    st_wb, _, wb_body = _dispatch_http(
+        ui_db,
+        "POST",
+        "/api/writeback-demo",
+        {
+            "action": "accept",
+            "decision_id": "D-022",
+            "title": "Adaptive token-bucket limits",
+            "quote": "adaptive token-bucket limits",
+            "source_text": "ADR-022: Switch edge rate limiting to adaptive token-bucket limits.",
+            "supersedes": "D-009",
+        },
+    )
+    assert st_wb == 200
+    wb_res = json.loads(wb_body.decode("utf-8"))
+    assert wb_res["ok"] is True
+    assert wb_res["outcome"]["superseded_id"] == "D-009"
+    assert wb_res["persisted"]["status"] == "active"
+
 
 def test_ui_create_server_live_socket_when_permitted(ui_db: Path) -> None:
     try:

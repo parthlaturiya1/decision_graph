@@ -1,5 +1,11 @@
 # DecisionGraph Progress
 
+## Done (P11 — Visual Concept Alignment, 3D Upgrade & Judge Audit Fixes)
+- Rebuilt `src/decisiongraph/ui/static/index.html` to match the dark obsidian-gold-indigo visual concept while removing the distracting "Swiss Horology" framing and unsubstantiated static claims (`8/8`, `100% verbatim`), fixing `D-014`'s verbatim PR-142 quote (`22 minutes`), and adding interactive 3D perspective decision graphs with keyboard-accessible node selection and `prefers-reduced-motion` support.
+- Added live Relate endpoints in `src/decisiongraph/ui/server.py` (`/api/history`, `POST /api/persistence-check`, `POST /api/writeback-demo`, plus `store` metadata and `query_ms` in `/api/graph`) so Overview, Guard (`D-014` block, `D-018` LRU allow, `D-021` catalog allow), Blast Radius (`D-009 -> api-gateway -> T-31 -> T-32 -> T-35` + Node Inspector), Health (`55/100` with penalty breakdown), and Write-Back/Persistence all run against real Relate queries, with an explicit static-preview banner if opened without `dg ui`.
+- Added explicit health penalty calculation to `dg health` (`src/decisiongraph/cli.py`), updated `scripts/demo_run.sh` to include `D-018` LRU allowance and restart persistence verification, and updated `README.md` + `docs/DEMO_SCRIPT.md` + `tests/test_ui.py`.
+- Fixed native `RelateClient.run_in_tx` (`src/decisiongraph/relate_client.py`) so domain exceptions (`WritebackStateError`, `DecisionNotFoundError`, `ProvenanceError`) propagate cleanly without being wrapped into `RelateClientError`, and fixed `tests/test_writeback.py` reader/writer lock ordering.
+
 ## Done (P10 — Final Hardening & Audit Ready)
 - Closed all chief-judge findings cleanly:
   - `src/decisiongraph/queries.py` + `guard.py`: Shared `resolve_file_components()` adds unambiguous parent-directory inheritance (so newly created files inside component folders cannot bypass rules), parses valid Python additions via stdlib `ast` (`_extract_python_ast_surface`) excluding docstrings/comments while catching imports/calls/constants, and applies comment stripping + identifier word-boundary matching to partial/non-Python diffs.

@@ -159,9 +159,10 @@ def test_propose_accept_supersedes_atomically_acceptance_6_and_reject(
         assert row["old_st"] == "superseded"
         assert row["old_vu"]
 
-        # Propose D-023 and reject it without deleting history
+    # Propose D-023 and reject it without deleting history
+    with RelateClient(writable_db) as writer:
         propose_decision(
-            client=RelateClient(writable_db),
+            client=writer,
             decision_id="D-023",
             title="Use global mutex for sessions",
             rationale="Simple lock.",
@@ -174,11 +175,10 @@ def test_propose_accept_supersedes_atomically_acceptance_6_and_reject(
             proposer="Maya",
             proposer_type="person",
         )
-        with RelateClient(writable_db) as writer:
-            rej = reject_decision(writer, "D-023", reason="Kills multi-worker throughput.")
-            assert rej["status"] == "rejected"
-            with pytest.raises(WritebackStateError):
-                accept_decision(writer, "D-023")
+        rej = reject_decision(writer, "D-023", reason="Kills multi-worker throughput.")
+        assert rej["status"] == "rejected"
+        with pytest.raises(WritebackStateError):
+            accept_decision(writer, "D-023")
 
 
 def test_two_concurrent_proposers_and_acceptors_no_corruption_acceptance_7(writable_db: Path) -> None:

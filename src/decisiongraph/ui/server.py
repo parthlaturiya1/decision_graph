@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
+import time
 import urllib.parse
 import webbrowser
 from functools import partial
@@ -13,15 +16,22 @@ from typing import Any
 
 from decisiongraph.guard import guard
 from decisiongraph.health import health
-from decisiongraph.queries import DecisionNotFoundError, blast, brief, search_decisions
+from decisiongraph.queries import DecisionNotFoundError, blast, brief, history, search_decisions
 from decisiongraph.relate_client import RelateClient, RelateClientError
-from decisiongraph.schema import ProvenanceError, validate_evidence_quote
+from decisiongraph.schema import ProvenanceError, SourceType, validate_evidence_quote
+from decisiongraph.writeback import (
+    WritebackStateError,
+    accept_decision,
+    propose_decision,
+    reject_decision,
+)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 def load_graph_payload(db_path: Path) -> dict[str, Any]:
-    """Read live nodes, edges, receipts, and health summary from ``db_path``."""
+    """Read live nodes, edges, receipts, store metadata, and health summary from ``db_path``."""
+    t0 = time.perf_counter()
     with RelateClient(db_path, read_only=True) as client:
         people = client.execute(
             "MATCH (p:Person) "
@@ -53,7 +63,6 @@ def load_graph_payload(db_path: Path) -> dict[str, Any]:
         ).rows
         files = client.execute(
             "MATCH (f:File)-[:PART_OF]->(c:Component) "
-            "WHERE f.path ENDS WITH 'session_store.py' OR f.path ENDS WITH 'order_status.py' OR f.path ENDS WITH 'rate_limiter.py' OR f.path ENDS WITH 'read_through_cache.py' "
             "RETURN f.path AS id, f.path AS full, c.name AS component ORDER BY f.path"
         ).rows
         tasks = client.execute(
@@ -73,9 +82,25 @@ def load_graph_payload(db_path: Path) -> dict[str, Any]:
             "ORDER BY src, rel, dst"
         ).rows
         health_report = health(client)
+        history_rows = history(client)
+        store_info = client.info()
+        backend = client.backend
+    query_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     return {
         "db_path": str(db_path),
+        "live": True,
+        "query_ms": query_ms,
+        "store": {
+            "backend": backend,
+            "layout": store_info.layout,
+            "node_count": store_info.node_count,
+            "rel_count": store_info.rel_count,
+            "total_bytes": store_info.total_bytes,
+            "checkpoint_lsn": store_info.checkpoint_lsn,
+            "constraints_count": len(store_info.constraints),
+            "indexes_count": len(store_info.indexes),
+        },
         "people": people,
         "agents": agents,
         "decisions": decisions,
@@ -84,6 +109,7 @@ def load_graph_payload(db_path: Path) -> dict[str, Any]:
         "tasks": tasks,
         "evidence": evidence_nodes,
         "edges": edges,
+        "history": history_rows,
         "health": health_report,
     }
 
@@ -153,6 +179,10 @@ class DecisionGraphHandler(BaseHTTPRequestHandler):
                 with RelateClient(self.db_path, read_only=True) as client:
                     self._send_json(HTTPStatus.OK, {"query": q, "results": search_decisions(client, q)})
                 return
+            if route == "/api/history":
+                with RelateClient(self.db_path, read_only=True) as client:
+                    self._send_json(HTTPStatus.OK, {"history": history(client)})
+                return
         except DecisionNotFoundError as exc:
             self._send_json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
             return
@@ -164,14 +194,14 @@ class DecisionGraphHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path not in {"/api/propose-check", "/api/guard"}:
+        if parsed.path not in {"/api/propose-check", "/api/guard", "/api/writeback-demo", "/api/persistence-check"}:
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
             return
 
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(max(0, min(length, 65536)))
         try:
-            data = json.loads(raw.decode("utf-8"))
+            data = json.loads(raw.decode("utf-8") or "{}")
         except json.JSONDecodeError:
             self._send_json(HTTPStatus.BAD_REQUEST, {"valid": False, "error": "Invalid JSON body."})
             return
@@ -185,6 +215,106 @@ class DecisionGraphHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, res)
             except (RelateClientError, ValueError, OSError) as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+            return
+
+        if parsed.path == "/api/persistence-check":
+            try:
+                with tempfile.TemporaryDirectory(prefix="dg_ui_persist_") as tmpdir:
+                    copy_db = Path(tmpdir) / "restart_check.rl"
+                    shutil.copy2(self.db_path, copy_db)
+                    with RelateClient(copy_db) as writer:
+                        before = writer.info()
+                        propose_decision(
+                            writer,
+                            decision_id="D-998",
+                            title="Verify store persistence across restart",
+                            rationale="Write to disk, close client, and reopen a fresh RelateClient.",
+                            components=["api-gateway"],
+                            quote="Verify store persistence across restart",
+                            source_id="ADR-998",
+                            source_type=SourceType.ADR,
+                            source_ref="docs/adr/ADR-998-persistence.md",
+                            source_text="Check: Verify store persistence across restart on .rl bundle.",
+                            proposer="ui-verifier",
+                            proposer_type="agent",
+                        )
+                    # Open a brand-new RelateClient in read-only mode to prove on-disk persistence
+                    with RelateClient(copy_db, read_only=True) as reopened:
+                        after = reopened.info()
+                        persisted = reopened.execute(
+                            "MATCH (d:Decision {id: 'D-998'})-[:SUPPORTED_BY]->(e:Evidence) "
+                            "RETURN d.id AS id, d.status AS status, e.quote AS quote"
+                        ).rows
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": bool(persisted),
+                        "before_nodes": before.node_count,
+                        "after_nodes": after.node_count,
+                        "before_rels": before.rel_count,
+                        "after_rels": after.rel_count,
+                        "reopened_record": persisted[0] if persisted else None,
+                    },
+                )
+            except (RelateClientError, ProvenanceError, WritebackStateError, ValueError, OSError) as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/api/writeback-demo":
+            action = str(data.get("action", "accept")).strip().lower()
+            decision_id = str(data.get("decision_id", "D-022")).strip() or "D-022"
+            title = str(data.get("title", "Adaptive token-bucket limits")).strip() or "Adaptive token-bucket limits"
+            quote = str(data.get("quote", ""))
+            source_text = str(data.get("source_text", ""))
+            supersedes = str(data.get("supersedes", "D-009")).strip() or None
+            reason = str(data.get("reason", "Rejected during human review.")).strip()
+            try:
+                with tempfile.TemporaryDirectory(prefix="dg_ui_wb_") as tmpdir:
+                    copy_db = Path(tmpdir) / "writeback_sandbox.rl"
+                    shutil.copy2(self.db_path, copy_db)
+                    with RelateClient(copy_db) as writer:
+                        prop = propose_decision(
+                            writer,
+                            decision_id=decision_id,
+                            title=title,
+                            rationale="Interactive UI write-back verification.",
+                            components=["api-gateway"],
+                            quote=quote,
+                            source_id=f"ADR-{decision_id}",
+                            source_type=SourceType.ADR,
+                            source_ref=f"docs/adr/{decision_id}.md",
+                            source_text=source_text,
+                            proposer="ui-judge",
+                            proposer_type="person",
+                            supersedes=supersedes if action == "accept" else None,
+                        )
+                        if action == "accept":
+                            outcome = accept_decision(writer, decision_id, supersedes=supersedes)
+                        elif action == "reject":
+                            outcome = reject_decision(writer, decision_id, reason=reason)
+                        else:
+                            outcome = {"decision_id": decision_id, "status": prop["status"]}
+                    with RelateClient(copy_db, read_only=True) as reader:
+                        hist = history(reader)
+                        row = reader.execute(
+                            "MATCH (d:Decision {id: $id}) RETURN d.id AS id, d.status AS status, d.valid_until AS valid_until",
+                            {"id": decision_id},
+                        ).first()
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": True,
+                        "action": action,
+                        "proposed": prop,
+                        "outcome": outcome,
+                        "persisted": row,
+                        "history_count": len(hist),
+                    },
+                )
+            except ProvenanceError as exc:
+                self._send_json(HTTPStatus.OK, {"ok": False, "stage": "provenance", "error": str(exc)})
+            except (RelateClientError, WritebackStateError, DecisionNotFoundError, ValueError, OSError) as exc:
+                self._send_json(HTTPStatus.OK, {"ok": False, "stage": "writeback", "error": str(exc)})
             return
 
         quote = str(data.get("quote", ""))

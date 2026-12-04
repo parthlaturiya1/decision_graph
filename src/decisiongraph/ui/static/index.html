@@ -3,69 +3,74 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>DecisionGraph, Swiss Horology 3D Showcase</title>
-  <meta name="description" content="5-stage Swiss Horology 3D interactive showcase for DecisionGraph backed live by Relate." />
+  <title>DecisionGraph — Decisions With Receipts</title>
+  <meta name="description" content="Interactive 3D DecisionGraph studio backed live by Relate: guarded agent diffs with verbatim receipts, multi-hop blast radius, health audit, and gated write-back." />
   <style>
-/* Hallmark: obsidian-gold · atmospheric · stitch-horology · 3d-gimbal */
 :root {
-  --bg: #0A0A10;
-  --bg-glow: rgba(242, 200, 100, 0.08);
-  --dot-grid: rgba(255, 255, 255, 0.05);
-  --surface: #12121B;
-  --surface-2: #181824;
-  --card: #161622;
-  --code-bg: #0E0E16;
+  --bg: #08090F;
+  --bg-panel: #0D0F18;
+  --bg-card: #121521;
+  --bg-card-2: #171B2A;
+  --bg-code: #0A0C13;
   --gold: #F2C864;
-  --gold-bright: #F8D988;
-  --gold-dim: rgba(242, 200, 100, 0.14);
-  --gold-line: rgba(242, 200, 100, 0.32);
-  --gold-ink: #1F1809;
-  --text: #F2F2F8;
-  --muted: #9898AC;
+  --gold-soft: #E0B44F;
+  --gold-bright: #FAD988;
+  --gold-dim: rgba(242, 200, 100, 0.12);
+  --gold-line: rgba(242, 200, 100, 0.34);
+  --gold-ink: #1C1507;
+  --indigo: #7C92E8;
+  --indigo-bright: #90A5F8;
+  --indigo-dim: rgba(124, 146, 232, 0.14);
+  --indigo-line: rgba(124, 146, 232, 0.4);
   --danger: #F0687A;
-  --danger-dim: rgba(240, 104, 122, 0.14);
-  --danger-line: rgba(240, 104, 122, 0.42);
-  --stale: #7C92E8;
-  --stale-dim: rgba(124, 146, 232, 0.14);
-  --stale-line: rgba(124, 146, 232, 0.42);
+  --danger-dim: rgba(240, 104, 122, 0.11);
+  --danger-line: rgba(240, 104, 122, 0.38);
   --ok: #3FD48B;
-  --ok-dim: rgba(63, 212, 139, 0.14);
-  --ok-line: rgba(63, 212, 139, 0.42);
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --ok-dim: rgba(63, 212, 139, 0.12);
+  --ok-line: rgba(63, 212, 139, 0.38);
+  --text: #F2F4FA;
+  --muted: #9499B0;
+  --muted-2: #686E85;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --rgb-gold: 242, 200, 100;
-  --rgb-ok: 63, 212, 139;
-  --rgb-danger: 240, 104, 122;
-  --rgb-stale: 124, 146, 232;
-  --rgb-text: 242, 242, 248;
-  --rgb-surface: 22, 22, 34;
 }
 
 * { box-sizing: border-box; }
+
 html, body {
   margin: 0;
   min-height: 100%;
   overflow-x: clip;
   background:
-    radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 62%),
-    radial-gradient(var(--dot-grid) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 48% at 62% 12%, rgba(242, 200, 100, 0.065), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 32%, rgba(124, 146, 232, 0.06), transparent 68%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     var(--bg);
-  background-size: 100% 100%, 24px 24px, 100% 100%;
+  background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
   color: var(--text);
-  font: 400 14px/1.5 var(--sans);
+  font: 400 14px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 #shell {
   min-height: 100vh;
-  max-width: 1360px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 20px 32px 28px;
+  padding: 20px 28px 28px;
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 20px;
-  align-content: start;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 18px;
 }
 
 /* Header */
@@ -75,486 +80,799 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--border);
 }
+
 #brand {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
 #logoMark {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--gold);
+  background: radial-gradient(circle at 35% 32%, var(--gold-bright), var(--gold-soft));
+  box-shadow: 0 0 18px rgba(242, 200, 100, 0.25);
   color: var(--gold-ink);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
+
 #brand h1 {
   margin: 0;
-  font: 600 16px/1.15 var(--sans);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  font: 700 16px/1.1 var(--sans);
+  letter-spacing: -0.015em;
 }
+
 #brand p {
-  margin: 4px 0 0;
-  font: 400 12px/1.2 var(--sans);
+  margin: 3px 0 0;
+  font: 500 10px/1.1 var(--mono);
+  letter-spacing: 0.1em;
   color: var(--muted);
+  text-transform: uppercase;
 }
 
 #stageNav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  flex-wrap: wrap;
 }
-#stageNav .nav-pill {
-  border: 0;
+
+.nav-pill {
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  font: 500 12.5px/1 var(--sans);
-  padding: 8px 16px;
+  font: 600 11.5px/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 14px;
   border-radius: 999px;
   cursor: pointer;
-  white-space: nowrap;
-  transition: color 160ms ease, background-color 160ms ease, transform 100ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
-#stageNav .nav-pill:hover { color: var(--text); }
-#stageNav .nav-pill:active { transform: translateY(1px); }
-#stageNav .nav-pill:disabled { opacity: 0.4; cursor: not-allowed; }
-#stageNav .nav-pill[aria-pressed="true"] {
-  background: var(--gold);
-  color: var(--gold-ink);
-  font-weight: 600;
+
+.nav-pill:hover {
+  color: var(--text);
+}
+
+.nav-pill[aria-selected="true"] {
+  color: var(--gold);
+  background: var(--gold-dim);
+  border-color: var(--gold-line);
 }
 
 #headerRight {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
-.btn-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: transparent;
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.06em;
   color: var(--text);
-  font: 600 14px/1 var(--sans);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  white-space: nowrap;
-  transition: border-color 160ms ease, transform 100ms ease;
 }
-.btn-circle:hover { border-color: var(--gold); }
-.btn-circle:active { transform: translateY(1px); }
-.btn-circle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.live-badge.offline {
+  border-color: var(--gold-line);
+  color: var(--gold);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px rgba(63, 212, 139, 0.7);
+}
+
+.live-badge.offline .live-dot {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(242, 200, 100, 0.6);
+}
+
+.btn-ghost {
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: 500 12px/1.1 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-ghost[aria-pressed="true"] {
+  border-color: var(--gold-line);
+  background: var(--gold-dim);
+  color: var(--gold);
+}
 
 .btn-gold {
   border: 1px solid var(--gold);
   background: var(--gold);
   color: var(--gold-ink);
   border-radius: 999px;
-  padding: 8px 20px;
-  font: 600 13px/1 var(--sans);
+  padding: 9px 18px;
+  font: 600 12.5px/1 var(--sans);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   white-space: nowrap;
-  transition: background-color 160ms ease, transform 100ms ease;
+  transition: background-color 150ms ease, transform 100ms ease;
 }
+
 .btn-gold:hover { background: var(--gold-bright); }
 .btn-gold:active { transform: translateY(1px); }
-.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.btn-ghost {
-  border: 1px solid var(--border-strong);
+.btn-link-gold {
+  border: 0;
   background: transparent;
-  color: var(--text);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font: 500 12px/1 var(--sans);
+  color: var(--gold-soft);
+  padding: 8px 4px;
+  font: 600 13.5px/1.2 var(--sans);
   cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 160ms ease, color 160ms ease, transform 100ms ease;
-}
-.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
-.btn-ghost:active { transform: translateY(1px); }
-.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-ghost[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
-
-button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-/* Main Card Frame */
-#showcaseFrame {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 40px 48px 24px;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 580px;
-}
-
-.stage-panel { display: none; min-height: 0; }
-.stage-panel.active { display: grid; gap: 28px; align-content: center; }
-
-.chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  align-self: flex-start;
-  justify-self: start;
-  order: -1;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font: 600 11.5px/1.2 var(--sans);
-  background: var(--gold-dim);
-  color: var(--gold);
+  transition: color 150ms ease;
 }
-.chip.ok { background: var(--ok-dim); color: var(--ok); }
-.chip.danger { background: var(--danger-dim); color: var(--danger); }
-.chip.stale { background: var(--stale-dim); color: var(--stale); }
-.chip-dot {
+.btn-link-gold:hover { color: var(--gold-bright); }
+
+.btn-link-white {
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: 500 13px/1.2 var(--sans);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.btn-link-white:hover {
+  border-color: var(--indigo);
+  background: var(--indigo-dim);
+}
+
+#offlineNotice {
+  display: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+  font: 500 12px/1.4 var(--mono);
+}
+#offlineNotice.visible { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* Stage Panels */
+.stage-panel {
+  display: none;
+  gap: 24px;
+}
+
+.stage-panel.active {
+  display: grid;
+}
+
+/* Stage 01: Overview matching preview PNG + 3D interactive upgrade */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 32px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11px/1.1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.eyebrow-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--gold);
 }
 
 .hero-title {
   margin: 0;
-  font: 600 40px/1.12 var(--sans);
-  letter-spacing: -0.025em;
+  font: 700 clamp(34px, 4.1vw, 52px)/1.06 var(--sans);
+  letter-spacing: -0.03em;
+  color: var(--text);
   text-wrap: balance;
 }
+
 .stage-title {
   margin: 0;
-  font: 600 32px/1.15 var(--sans);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  font: 700 clamp(24px, 2.7vw, 34px)/1.12 var(--sans);
+  letter-spacing: -0.025em;
 }
-.stage-lead {
+
+.hero-lead {
   margin: 0;
-  font: 400 14.5px/1.6 var(--sans);
+  font: 400 15.5px/1.6 var(--sans);
   color: var(--muted);
-  max-width: 540px;
+  max-width: 470px;
 }
 
-/* Stage 01: Overview — Hero Left + Swiss 3D Horology Dial Right */
-#panel-0.active {
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 40px;
+  gap: 20px;
 }
-.metric-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 8px;
+
+.telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
 }
-.metric-card {
-  background: var(--card);
-  color: var(--text);
+
+.telemetry-pill {
+  padding: 7px 12px;
+  border-radius: 8px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
-  display: grid;
-  gap: 4px;
-}
-.metric-val { font: 600 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
-.metric-val.ok { color: var(--stale); }
-.metric-lbl { font: 400 12px/1.3 var(--sans); color: var(--muted); }
-
-.dial-wrap {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-#dialCanvas {
-  width: 360px;
-  height: 360px;
-  max-width: 100%;
-  cursor: grab;
-  touch-action: none;
-}
-.dial-hint {
-  font: 400 12px/1.2 var(--sans);
+  background: var(--bg-panel);
+  font: 500 11.5px/1.2 var(--mono);
   color: var(--muted);
 }
 
-/* Stage 02: Guard — Copy Left + Tilted Code Diff & Receipt Card Right */
-#panel-1.active {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: 40px;
-}
-.guard-tilted {
-  background: var(--code-bg);
+.telemetry-pill strong {
   color: var(--text);
-  border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.telemetry-pill.warn strong { color: var(--gold); }
+
+/* 3D Graph Panel (Overview Right & Blast Left) */
+.graph-stage-card {
+  background: linear-gradient(165deg, rgba(18, 21, 33, 0.94), rgba(10, 12, 19, 0.98));
+  border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 20px;
-  transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
+  padding: 18px 20px 16px;
   display: grid;
-  gap: 16px;
-}
-.guard-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  font: 500 12px/1.2 var(--mono);
-  color: var(--muted);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  perspective: 1200px;
 }
-.status-pill {
-  padding: 4px 12px;
-  border-radius: 999px;
-  font: 600 11.5px/1.2 var(--mono);
-  border: 1px solid var(--danger-line);
-  background: var(--danger-dim);
-  color: var(--danger);
-}
-.status-pill.ok {
-  border-color: var(--ok-line);
-  background: var(--ok-dim);
-  color: var(--ok);
-}
-.code-lines {
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font: 400 12.5px/1.6 var(--mono);
-  overflow-x: auto;
-}
-.code-hit {
-  display: block;
-  margin: 4px -16px;
-  padding: 4px 16px;
-  background: var(--danger-dim);
-  color: var(--text);
-  border-left: 2px solid var(--danger);
-}
-.code-hit.ok {
-  background: var(--ok-dim);
-  border-left-color: var(--ok);
-}
-.receipt-callout {
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--danger-dim);
-  color: var(--text);
-  border: 1px solid var(--danger-line);
-  display: grid;
-  gap: 8px;
-}
-.receipt-callout.ok {
-  background: var(--ok-dim);
-  border-color: var(--ok-line);
-}
-.receipt-top {
+
+.graph-card-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  font: 600 12px/1.3 var(--mono);
-  color: var(--danger);
+  gap: 10px;
 }
-.receipt-callout.ok .receipt-top { color: var(--ok); }
-.receipt-quote {
-  font: 400 13px/1.5 var(--mono);
+
+.graph-card-kicker {
+  font: 700 13px/1.2 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
-/* Stage 03: Blast — Animated 3D Orbit Dial Left + Path & Cypher Right */
-#panel-2.active {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: 36px;
+.graph-card-sub {
+  margin-top: 3px;
+  font: 400 12px/1.3 var(--mono);
+  color: var(--muted);
 }
-.orbit-box {
+
+.graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.canvas-3d-wrap {
   position: relative;
-  height: 360px;
-  border-radius: 16px;
-  background: var(--code-bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  overflow-x: clip;
-  overflow-y: clip;
+  height: 310px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 55% 45%, rgba(124, 146, 232, 0.07), rgba(8, 9, 15, 0.85) 75%);
+  overflow: hidden;
 }
-#blastCanvas {
+
+.canvas-3d-wrap.tall {
+  height: 390px;
+}
+
+.canvas-3d-wrap canvas {
   width: 100%;
   height: 100%;
   display: block;
   cursor: grab;
   touch-action: none;
 }
-.orbit-caption {
+
+.canvas-3d-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.canvas-hint {
   position: absolute;
-  right: 16px;
-  bottom: 12px;
-  font: 400 12px/1.2 var(--sans);
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(8, 9, 15, 0.78);
+  border: 1px solid var(--border);
+  font: 500 10.5px/1.2 var(--mono);
   color: var(--muted);
   pointer-events: none;
 }
-.path-box, .cypher-box {
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--code-bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font: 400 12.5px/1.45 var(--mono);
-  overflow-x: auto;
-}
-.path-box strong { color: var(--ok); font-weight: 600; }
 
-/* Stage 04: Health Audit */
-#panel-3.active {
-  gap: 24px;
-}
-.health-row {
-  display: grid;
-  grid-template-columns: auto minmax(240px, 310px) minmax(0, 1fr);
-  gap: 28px;
+.node-kbd-bar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 6px;
 }
-.gauge-wrap {
-  position: relative;
-  width: 148px;
-  height: 148px;
-  display: grid;
-  place-items: center;
-}
-.gauge-center {
-  position: absolute;
-  text-align: center;
-}
-.gauge-score { font: 600 32px/1 var(--sans); font-variant-numeric: tabular-nums; }
-.gauge-denom { font: 400 12px/1.2 var(--sans); color: var(--muted); margin-top: 4px; }
 
-.issue-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.issue-card {
-  background: var(--card);
-  color: var(--text);
+.node-kbd-btn {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
+  background: var(--bg-panel);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 600 11px/1 var(--mono);
   cursor: pointer;
-  display: grid;
-  gap: 8px;
-  transition: border-color 160ms ease, transform 120ms ease;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
-.issue-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-.issue-card[aria-pressed="true"] { border-color: var(--gold); }
-.issue-kind { font: 600 11.5px/1 var(--sans); }
-.issue-kind.gap { color: var(--gold); }
-.issue-kind.conflict { color: var(--danger); }
-.issue-kind.stale { color: var(--stale); }
-.issue-title { font: 600 15px/1.3 var(--sans); }
-.issue-desc { font: 400 12.5px/1.4 var(--sans); color: var(--muted); }
 
-#healthDetail {
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--text);
+.node-kbd-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.node-kbd-btn[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold-line);
+  background: var(--gold-dim);
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 10.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
+}
+
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mini-inspector {
+  border-radius: 10px;
   border: 1px solid var(--border);
-  font: 400 13.5px/1.5 var(--sans);
+  background: var(--bg-code);
+  padding: 11px 14px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
 }
 
-/* Stage 05: Setup — Centered Headline + Interactive Terminal Card */
-#panel-4.active {
-  justify-items: center;
-  text-align: center;
-  gap: 20px;
+.mini-inspector-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 11.5px/1.3 var(--mono);
+  color: var(--gold);
 }
-.term-card {
-  width: 580px;
-  max-width: 100%;
-  text-align: left;
-  background: var(--code-bg);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
+
+/* Guard Split Card (Bottom of Overview, matching PNG) */
+.guard-overview-card {
+  background: linear-gradient(180deg, var(--bg-panel), #0A0C14);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 20px;
+  padding: 22px 26px;
   display: grid;
   gap: 16px;
 }
-.term-top {
+
+.guard-ov-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.term-tabs {
+
+.guard-ov-kicker {
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: 700 11px/1.1 var(--mono);
+  letter-spacing: 0.06em;
+  border: 1px solid var(--danger-line);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.status-pill.ok {
+  border-color: var(--ok-line);
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+
+.guard-ov-title {
+  margin: 0;
+  font: 700 clamp(20px, 2.2vw, 26px)/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.guard-ov-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.guard-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.receipt-pane {
+  border-radius: 12px;
+  border: 1px solid var(--danger-line);
+  background: rgba(240, 104, 122, 0.06);
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.receipt-pane.ok {
+  border-color: var(--ok-line);
+  background: rgba(63, 212, 139, 0.06);
+}
+
+.receipt-pane-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
 }
-.term-tab {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font: 500 12px/1 var(--mono);
-  padding: 8px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.term-tab[aria-pressed="true"] {
-  background: var(--stale-dim);
-  color: var(--stale);
-}
-.term-lines {
-  font: 400 12.5px/1.65 var(--mono);
-  color: var(--muted);
-  display: grid;
-  gap: 4px;
-}
-.term-lines .ok { color: var(--ok); }
-.term-lines .warn { color: var(--gold); }
 
-/* Footer inside frame */
-#frameFooter {
-  margin-top: 24px;
-  padding-top: 16px;
+.tag-danger {
+  font: 700 11px/1 var(--mono);
+  color: var(--danger);
+  letter-spacing: 0.06em;
+}
+
+.tag-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 11px/1 var(--mono);
+  color: var(--ok);
+  letter-spacing: 0.06em;
+}
+
+.quote-text {
+  margin: 0;
+  font: 400 13.5px/1.55 var(--sans);
+  color: var(--text);
+}
+
+.receipt-meta {
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.alt-pane {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.alt-pane.active-ok {
+  border-color: var(--ok-line);
+  background: rgba(63, 212, 139, 0.06);
+}
+
+/* Stage 02: Full Guard Lab */
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.panel-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+}
+
+.guard-tilted-card {
+  background: var(--bg-code);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  transform: perspective(1200px) rotateY(-2.5deg) rotateX(1.2deg);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48);
+  transition: transform 220ms ease;
+}
+
+.guard-tilted-card:hover {
+  transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
+}
+
+.code-lines {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  font: 400 12.5px/1.6 var(--mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.code-hit {
+  display: block;
+  margin: 3px -14px;
+  padding: 3px 14px;
+  background: var(--danger-dim);
+  border-left: 2px solid var(--danger);
+}
+
+.code-hit.ok {
+  background: var(--ok-dim);
+  border-left-color: var(--ok);
+}
+
+.field-label {
+  display: grid;
+  gap: 6px;
+  font: 600 11.5px/1.2 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.input-box, .textarea-box {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-code);
+  color: var(--text);
+  padding: 10px 12px;
+  font: 400 12.5px/1.5 var(--mono);
+}
+
+.textarea-box {
+  min-height: 112px;
+  resize: vertical;
+}
+
+/* Stage 03: Blast Radius & Node Inspector */
+.blast-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.inspector-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.cypher-box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  font: 400 12px/1.5 var(--mono);
+  color: var(--indigo-bright);
+  overflow-x: auto;
+}
+
+.path-strip {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font: 500 12.5px/1.5 var(--mono);
+}
+
+.edge-list {
+  display: grid;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.edge-chip {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  font: 400 11.5px/1.35 var(--mono);
+  color: var(--muted);
+}
+
+.edge-chip strong { color: var(--text); }
+
+/* Stage 04: Health */
+.health-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  display: grid;
+  place-items: center;
+}
+
+.gauge-center {
+  position: absolute;
+  text-align: center;
+}
+
+.gauge-score {
+  font: 700 34px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-denom {
+  margin-top: 4px;
+  font: 500 11.5px/1.1 var(--mono);
+  color: var(--muted);
+}
+
+.formula-bar {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-dim);
+  font: 500 12.5px/1.5 var(--mono);
+  color: var(--gold-bright);
+}
+
+.issue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.issue-btn {
+  text-align: left;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  transition: border-color 150ms ease, transform 120ms ease;
+}
+
+.issue-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.issue-btn[aria-pressed="true"] { border-color: var(--gold); background: var(--bg-card-2); }
+
+.issue-kind { font: 700 11px/1.1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.issue-kind.gap { color: var(--gold); }
+.issue-kind.conflict { color: var(--danger); }
+.issue-kind.stale { color: var(--indigo); }
+.issue-kind.ok { color: var(--ok); }
+
+/* Stage 05: Write-Back & Persistence */
+.cmd-block {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  font: 400 12px/1.6 var(--mono);
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+/* Footer */
+#shellFooter {
+  padding-top: 14px;
   border-top: 1px solid var(--border);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  font: 400 12px/1 var(--sans);
-  color: var(--muted);
+  gap: 12px;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.09em;
+  color: var(--muted-2);
+  text-transform: uppercase;
 }
 
-@media (max-width: 1040px) {
-  #panel-0.active, #panel-1.active, #panel-2.active, .health-row { grid-template-columns: 1fr; }
-  .metric-row, .issue-cards { grid-template-columns: 1fr; }
-  .guard-tilted { transform: none; }
-  #showcaseFrame { padding: 24px 20px 16px; }
+@media (max-width: 1020px) {
+  .hero-grid, .guard-split, .two-col, .blast-grid, .health-top, .issue-grid {
+    grid-template-columns: 1fr;
+  }
+  .guard-tilted-card { transform: none; }
   #shell { padding: 16px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .guard-tilted-card { transform: none !important; }
 }
   </style>
 </head>
@@ -563,7 +881,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     <header id="topbar">
       <div id="brand">
         <div id="logoMark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="6" cy="12" r="2.5"></circle>
             <circle cx="18" cy="6" r="2.5"></circle>
             <circle cx="18" cy="18" r="2.5"></circle>
@@ -573,701 +891,1308 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         </div>
         <div>
           <h1>DecisionGraph</h1>
-          <p>Decisions with receipts.</p>
+          <p>Decisions with receipts</p>
         </div>
       </div>
 
-      <nav id="stageNav" aria-label="Showcase stages">
-        <button type="button" class="nav-pill" data-stage="0" aria-pressed="true">01 Overview</button>
-        <button type="button" class="nav-pill" data-stage="1" aria-pressed="false">02 Guard</button>
-        <button type="button" class="nav-pill" data-stage="2" aria-pressed="false">03 Blast</button>
-        <button type="button" class="nav-pill" data-stage="3" aria-pressed="false">04 Health</button>
-        <button type="button" class="nav-pill" data-stage="4" aria-pressed="false">05 Setup</button>
+      <nav id="stageNav" role="tablist" aria-label="DecisionGraph workspace stages">
+        <button type="button" role="tab" class="nav-pill" data-stage="0" aria-selected="true">Overview</button>
+        <button type="button" role="tab" class="nav-pill" data-stage="1" aria-selected="false">Guard</button>
+        <button type="button" role="tab" class="nav-pill" data-stage="2" aria-selected="false">Blast Radius</button>
+        <button type="button" role="tab" class="nav-pill" data-stage="3" aria-selected="false">Health</button>
+        <button type="button" role="tab" class="nav-pill" data-stage="4" aria-selected="false">Write-Back &amp; Setup</button>
       </nav>
 
       <div id="headerRight">
-        <button id="prevStageBtn" type="button" class="btn-circle" aria-label="Previous stage">&lt;</button>
-        <button id="nextStageBtn" type="button" class="btn-gold">Next &gt;</button>
+        <span id="liveBadge" class="live-badge" title="Connection state to Relate store">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveBadgeText">LOCAL GRAPH</span>
+        </span>
+        <button id="motionToggleBtn" type="button" class="btn-ghost" aria-pressed="true" aria-label="Toggle 3D canvas animation">3D Motion: On</button>
+        <button id="prevStageBtn" type="button" class="btn-ghost" aria-label="Previous stage">&lt;</button>
+        <button id="nextStageBtn" type="button" class="btn-gold" aria-label="Next stage">Next &gt;</button>
       </div>
     </header>
 
-    <main id="showcaseFrame">
-      <!-- 01 OVERVIEW -->
-      <section id="panel-0" class="stage-panel active" aria-label="Overview">
-        <div style="display:grid;gap:20px;">
-          <h2 class="hero-title">Institutional memory<br>for AI coding agents.</h2>
-          <p class="stage-lead">Before an agent edits code, it consults a persistent local Relate graph, gets blocked with verbatim receipts when its plan contradicts an active rule, and writes new decisions back for human approval.</p>
-          <span class="chip" style="border:1px solid var(--gold-line);"><span class="chip-dot" style="background:var(--ok);"></span>01 · Relate by Neo4j Hackathon 2026</span>
-          <div class="metric-row">
-            <div class="metric-card">
-              <div class="metric-val">1 file</div>
-              <div class="metric-lbl">decisiongraph.rl store</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-val ok">100%</div>
-              <div class="metric-lbl">Verbatim quote receipts</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-val">8/8</div>
-              <div class="metric-lbl">Acceptance tests pass</div>
-            </div>
+    <div id="offlineNotice" role="status" aria-live="polite">
+      <span>STATIC FIXTURE PREVIEW — Not connected to a running <code>dg ui</code> server. Run <code>dg ui --db data/decisiongraph.rl</code> for live Relate queries.</span>
+      <span style="color:var(--muted);">Synthetic fixture: Tidewater</span>
+    </div>
+
+    <!-- 01 OVERVIEW -->
+    <section id="panel-0" class="stage-panel active" role="tabpanel" aria-label="Overview">
+      <div class="hero-grid">
+        <div style="display:grid;gap:18px;align-content:center;">
+          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>RELATE HACKATHON · 2026</div>
+          <h2 class="hero-title">Your AI agent forgot<br>why the team said no.</h2>
+          <p class="hero-lead">DecisionGraph remembers the reason, follows its impact, and blocks the risky change with evidence you can verify.</p>
+          <div class="cta-row">
+            <button id="ctaStopRedis" type="button" class="btn-link-gold">See it stop Redis &rarr;</button>
+            <button id="ctaExploreGraph" type="button" class="btn-link-white">Explore the graph</button>
+          </div>
+          <div class="telemetry-strip" aria-label="Live Relate store telemetry">
+            <div class="telemetry-pill">Store: <strong id="ovStoreMeta">data/decisiongraph.rl</strong></div>
+            <div class="telemetry-pill">Graph: <strong id="ovGraphCounts">11 decisions · 5 components</strong></div>
+            <div class="telemetry-pill warn">Health: <strong id="ovHealthMeta">55 / 100 (3 issues)</strong></div>
           </div>
         </div>
 
-        <div class="dial-wrap">
-          <canvas id="dialCanvas" width="360" height="360" aria-label="Interactive 3D bezel orbital dial"></canvas>
-          <div class="dial-hint" id="dialStatus">Drag 3D dial · Left/Right keys to switch stage</div>
-        </div>
-      </section>
+        <div class="graph-stage-card">
+          <div class="graph-card-head">
+            <div>
+              <div class="graph-card-kicker">LIVE DECISION GRAPH</div>
+              <div id="heroGraphSub" class="graph-card-sub">4-hop impact path · D-009 rate limiting</div>
+            </div>
+            <div class="graph-controls">
+              <button id="heroModePathBtn" type="button" class="btn-ghost" aria-pressed="true">D-009 Path</button>
+              <button id="heroModeFullBtn" type="button" class="btn-ghost" aria-pressed="false">Full 3D Graph</button>
+              <button id="heroReset3dBtn" type="button" class="btn-ghost" aria-label="Reset 3D camera angle">Reset 3D</button>
+            </div>
+          </div>
 
-      <!-- 02 GUARD -->
-      <section id="panel-1" class="stage-panel" aria-label="Deterministic Guard">
-        <div style="display:grid;gap:16px;align-content:center;">
-          <h2 class="stage-title">Blocked before bad code lands, with receipts.</h2>
-          <p class="stage-lead">The agent tries to speed up Tidewater login by caching sessions in Redis. <code>dg guard</code> matches <code>forbid_patterns: ["redis"]</code> on auth-sessions, cites Maya’s verbatim PR-142 quote, and suggests D-018.</p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-            <button id="toggleGuardBtn" type="button" class="btn-gold">Switch to D-018 (LRU)</button>
-            <span class="chip danger" id="guardChip">02 · Deterministic Guard</span>
+          <div class="canvas-3d-wrap">
+            <canvas id="heroGraphCanvas" aria-label="Interactive 3D perspective decision graph"></canvas>
+            <div class="canvas-hint">Drag to orbit 3D · Click or Tab nodes</div>
+          </div>
+
+          <div class="node-kbd-bar" id="heroNodeButtons" aria-label="Select graph node with keyboard"></div>
+
+          <div id="heroNodeInspector" class="mini-inspector" aria-live="polite">
+            <div class="mini-inspector-top">
+              <span id="heroInspTitle">D-009 · Token-bucket rate limiting at the gateway</span>
+              <span id="heroInspOwner">Owner: Sam · Impacts: Alex</span>
+            </div>
+            <div id="heroInspBody" style="color:var(--muted);">Click or select any 3D node above to inspect its live Relate decision, relationship, owner, and verbatim quote.</div>
+          </div>
+
+          <div class="legend-row">
+            <div class="legend-items">
+              <span class="legend-item"><span class="swatch" style="background:var(--gold);"></span>DECISION</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--gold-soft);"></span>COMPONENT</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--indigo);"></span>TASK / OWNER</span>
+            </div>
+            <span id="heroQueryTiming">Source: Relate .rl</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Guard Split Card matching PNG -->
+      <article id="overviewGuardCard" class="guard-overview-card" aria-label="Live Agent Guard Check">
+        <div class="guard-ov-top">
+          <span id="ovGuardKicker" class="guard-ov-kicker">AGENT GUARD · TIDEWATER / AUTH</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" class="btn-ghost ov-guard-preset" data-preset="auth-redis" aria-pressed="true">1. Auth + Redis</button>
+            <button type="button" class="btn-ghost ov-guard-preset" data-preset="auth-lru" aria-pressed="false">2. Auth + D-018 LRU</button>
+            <button type="button" class="btn-ghost ov-guard-preset" data-preset="catalog-redis" aria-pressed="false">3. Catalog + Redis (D-021)</button>
+            <span id="ovGuardPill" class="status-pill"><span class="chip-dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>BLOCKED · EXIT 3</span>
           </div>
         </div>
 
-        <div class="guard-tilted">
-          <div class="guard-head">
-            <span id="guardFileHead">src/tidewater/auth/session_store.py (Tidewater)</span>
+        <div>
+          <h3 id="ovGuardHeadline" class="guard-ov-title">The agent tried Redis for session storage.</h3>
+          <p id="ovGuardSub" class="guard-ov-sub">The active decision says no. Here is the original evidence and an approved alternative.</p>
+        </div>
+
+        <div class="guard-split">
+          <div id="ovReceiptPane" class="receipt-pane">
+            <div class="receipt-pane-head">
+              <span id="ovRcTag" class="tag-danger">D-014 · ACTIVE</span>
+              <span id="ovRcTitle">No Redis for session storage</span>
+            </div>
+            <p id="ovRcQuote" class="quote-text">"Do not use Redis for session storage — last month's Redis failover locked out every user for 22 minutes."</p>
+            <div id="ovRcMeta" class="receipt-meta">SOURCE: PR-142#comment-1 · OWNER: MAYA · VERBATIM QUOTE</div>
+          </div>
+
+          <div id="ovAltPane" class="alt-pane">
+            <div class="receipt-pane-head">
+              <span id="ovAltTag" class="tag-ok"><span style="width:9px;height:9px;border-radius:50%;background:var(--ok);"></span>SAFE ALTERNATIVE</span>
+            </div>
+            <div id="ovAltTitle" style="font-size:15.5px;font-weight:700;">Use the in-process LRU cache instead.</div>
+            <div id="ovAltMeta" class="receipt-meta">D-018 · ALLOWED FOR AUTH LOOKUPS</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 02 GUARD -->
+    <section id="panel-1" class="stage-panel" role="tabpanel" aria-label="Deterministic Guard">
+      <div class="two-col">
+        <div class="panel-card">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>02 · DETERMINISTIC SCOPED GUARD</div>
+            <h2 class="stage-title" style="margin-top:8px;">Component-scoped enforcement, not keyword guessing.</h2>
+            <p class="hero-lead" style="margin-top:8px;">Redis is blocked in <code>auth-sessions</code> (<code>D-014</code>) with Maya’s verbatim outage quote, allowed via <code>D-018</code> LRU, and explicitly allowed in <code>catalog</code> (<code>D-021</code>). Test any diff live against Relate.</p>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-ghost guard-preset-btn" data-preset="auth-redis" aria-pressed="true">Auth + Redis (Block D-014)</button>
+            <button type="button" class="btn-ghost guard-preset-btn" data-preset="auth-lru" aria-pressed="false">Auth + D-018 LRU (Allow)</button>
+            <button type="button" class="btn-ghost guard-preset-btn" data-preset="catalog-redis" aria-pressed="false">Catalog + Redis (Allow D-021)</button>
+            <button type="button" class="btn-ghost guard-preset-btn" data-preset="superseded-d003" aria-pressed="false">Ref D-003 Polling (Superseded)</button>
+          </div>
+
+          <label class="field-label">
+            Unified Diff or Plan Text (sent to POST /api/guard)
+            <textarea id="guardDiffInput" class="textarea-box" aria-label="Unified diff or plan input"></textarea>
+          </label>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button id="runGuardBtn" type="button" class="btn-gold">Run Live dg guard</button>
+            <button id="runBriefBtn" type="button" class="btn-ghost">Run dg brief on File</button>
+          </div>
+
+          <div id="briefPreviewBox" class="mini-inspector" aria-live="polite" style="display:none;"></div>
+        </div>
+
+        <div class="guard-tilted-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span id="guardFileHead" style="font:600 12px/1.2 var(--mono);color:var(--muted);">src/tidewater/auth/session_store.py</span>
             <span id="guardStatusPill" class="status-pill">EXIT 3: BLOCKED</span>
           </div>
           <pre id="guardCodePre" class="code-lines"></pre>
-          <div id="guardReceiptBox" class="receipt-callout">
-            <div class="receipt-top">
-              <span id="guardRcTitle">D-014 · No Redis for session storage (Owner: Maya)</span>
-              <span id="guardRcRef">PR-142#comment-1</span>
+          <div id="guardReceiptBox" class="receipt-pane">
+            <div class="receipt-pane-head">
+              <span id="guardRcTag" class="tag-danger">D-014</span>
+              <span id="guardRcTitle">No Redis for session storage (Owner: Maya)</span>
             </div>
-            <div id="guardRcQuote" class="receipt-quote"></div>
+            <p id="guardRcQuote" class="quote-text"></p>
+            <div id="guardRcRef" class="receipt-meta">PR-142#comment-1</div>
+          </div>
+          <div id="guardAltBox" class="alt-pane">
+            <span class="tag-ok">SANCTIONED ALTERNATIVE</span>
+            <div id="guardAltText" style="font-weight:600;">D-018 — In-process LRU cache allowed for auth lookups</div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 03 BLAST -->
-      <section id="panel-2" class="stage-panel" aria-label="Multi-Hop Blast Radius">
-        <div class="orbit-box">
-          <canvas id="blastCanvas" aria-label="Animated 3D gimbal 4-hop blast radius"></canvas>
-          <div class="orbit-caption">Drag to orbit 3D · Click any node</div>
-        </div>
+    <!-- 03 BLAST RADIUS -->
+    <section id="panel-2" class="stage-panel" role="tabpanel" aria-label="Multi-Hop Blast Radius">
+      <div class="blast-grid">
+        <div class="graph-stage-card">
+          <div class="graph-card-head">
+            <div>
+              <div class="graph-card-kicker">3D GRAPH EXPLORER &amp; MULTI-HOP TRAVERSAL</div>
+              <div id="blastCanvasSub" class="graph-card-sub">D-009 -&gt; api-gateway -&gt; T-31 -&gt; T-32 -&gt; T-35 (Alex)</div>
+            </div>
+            <div class="graph-controls">
+              <button id="blastZoomInBtn" type="button" class="btn-ghost" aria-label="Zoom in 3D graph">+</button>
+              <button id="blastZoomOutBtn" type="button" class="btn-ghost" aria-label="Zoom out 3D graph">-</button>
+              <button id="blastResetBtn" type="button" class="btn-ghost" aria-label="Reset 3D camera">Reset</button>
+            </div>
+          </div>
 
-        <div style="display:grid;gap:16px;align-content:center;">
-          <h2 class="stage-title" id="blastHeading">Superseding D-009 impacts Alex’s launch.</h2>
-          <p class="stage-lead">Vector search only sees rate-limiting docs. DecisionGraph traverses 4 hops in Cypher: D-009 → api-gateway → T-31 → T-32 → T-35 (Alex).</p>
-          <span class="chip stale">03 · 4-Hop Blast Radius</span>
-          <div id="blastPathBox" class="path-box">D-009 -&gt; api-gateway -&gt; T-31 -&gt; T-32 -&gt; <strong>[T-35 (Alex)]</strong></div>
-          <div class="cypher-box">MATCH (d:Decision {id:'D-009'})&lt;-[:DEPENDS_ON]-(t:Task)-[:BLOCKS*0..10]-&gt;(down:Task) RETURN down</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-ghost blast-btn" data-id="D-009" aria-pressed="true">D-009 Rate Limit</button>
-            <button type="button" class="btn-ghost blast-btn" data-id="D-014" aria-pressed="false">D-014 Auth Redis</button>
-            <button type="button" class="btn-ghost blast-btn" data-id="D-003" aria-pressed="false">D-003 Legacy Polling</button>
+          <div class="canvas-3d-wrap tall">
+            <canvas id="blastCanvas" aria-label="Interactive 3D blast radius graph"></canvas>
+            <div class="canvas-hint">Drag to orbit 3D · Scroll/buttons to zoom · Click any node</div>
+          </div>
+
+          <div class="node-kbd-bar" id="blastNodeButtons" aria-label="Inspectable graph nodes"></div>
+
+          <div class="legend-row">
+            <div class="legend-items">
+              <span class="legend-item"><span class="swatch" style="background:var(--gold);"></span>DECISION</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--gold-soft);"></span>COMPONENT</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--indigo);"></span>TASK / OWNER</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--danger);"></span>BLOCKED / STALE</span>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- 04 HEALTH -->
-      <section id="panel-3" class="stage-panel" aria-label="Deterministic Health Audit">
-        <div class="health-row">
-          <div class="gauge-wrap" aria-label="Health score radial gauge">
-            <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
-              <circle cx="74" cy="74" r="64" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="2 6"></circle>
-              <circle cx="74" cy="74" r="54" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"></circle>
-              <circle id="gaugeArc" cx="74" cy="74" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round"
-                stroke-dasharray="339.29" stroke-dashoffset="152.68" transform="rotate(-90 74 74)"></circle>
+        <div class="inspector-card">
+          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>03 · MULTI-HOP CYPHER TRAVERSAL</div>
+          <h2 id="blastHeading" class="stage-title" style="font-size:24px;">Superseding D-009 impacts Alex’s launch.</h2>
+          <p class="hero-lead" style="font-size:13.5px;">Vector similarity cannot link <code>D-009</code> rate limiting to promo launch task <code>T-35</code> because <code>T-35</code> never mentions rate limits. Graph traversal finds it in 4 hops.</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-ghost blast-mode-btn" data-id="D-009" aria-pressed="true">D-009 Rate Limit (4-Hop)</button>
+            <button type="button" class="btn-ghost blast-mode-btn" data-id="D-014" aria-pressed="false">D-014 Auth Redis</button>
+            <button type="button" class="btn-ghost blast-mode-btn" data-id="D-003" aria-pressed="false">D-003 Polling (Stale)</button>
+            <button type="button" class="btn-ghost blast-mode-btn" data-id="ALL" aria-pressed="false">Full Tidewater Graph</button>
+          </div>
+
+          <div id="blastPathStrip" class="path-strip">D-009 -&gt; api-gateway (Sam) -&gt; T-31 -&gt; T-32 -&gt; T-35 (Alex)</div>
+          <div id="blastCypherBox" class="cypher-box">MATCH (d:Decision {id:'D-009'})&lt;-[:DEPENDS_ON]-(t0:Task)-[:BLOCKS*0..10]-&gt;(tn:Task)-[:ASSIGNED_TO]-&gt;(p:Person) RETURN tn, p</div>
+
+          <div id="blastNodeDetail" class="mini-inspector" aria-live="polite">
+            <div class="mini-inspector-top">
+              <span id="inspNodeHeader">Selected: D-009 (Decision · active)</span>
+              <span id="inspNodeOwner">Owner: Sam</span>
+            </div>
+            <div id="inspNodeDesc" style="color:var(--text);">Enforce token-bucket rate limiting at the gateway edge before forwarding requests to upstream services.</div>
+            <div id="inspNodeEvidence" class="receipt-meta" style="text-transform:none;color:var(--gold-bright);"></div>
+            <div class="edge-list" id="inspNodeEdges"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 HEALTH -->
+    <section id="panel-3" class="stage-panel" role="tabpanel" aria-label="Deterministic Health Audit">
+      <div class="panel-card">
+        <div class="health-top">
+          <div class="gauge-wrap" aria-label="Health score 55 out of 100">
+            <svg width="156" height="156" viewBox="0 0 156 156" aria-hidden="true">
+              <circle cx="78" cy="78" r="68" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="2" stroke-dasharray="2 6"></circle>
+              <circle cx="78" cy="78" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11"></circle>
+              <circle id="gaugeArc" cx="78" cy="78" r="56" fill="none" stroke="var(--gold)" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray="351.86" stroke-dashoffset="158.34" transform="rotate(-90 78 78)"></circle>
             </svg>
             <div class="gauge-center">
               <div id="gaugeScore" class="gauge-score">55</div>
-              <div class="gauge-denom">/ 100</div>
+              <div id="gaugeStatus" class="gauge-denom">/ 100 · CRITICAL</div>
             </div>
           </div>
 
           <div style="display:grid;gap:12px;">
-            <h2 class="stage-title" style="font-size:26px;">Deterministic health audit</h2>
-            <p class="stage-lead" style="font-size:13.5px;">Click any gap card to inspect it with <code>dg health</code>.</p>
-            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-              <button id="inspectHealthBtn" type="button" class="btn-gold">Inspect Audit (55/100)</button>
-              <span class="chip">04 · Graph Health Audit</span>
-            </div>
-          </div>
-
-          <div id="healthCards" class="issue-cards">
-            <div role="button" tabindex="0" class="issue-card" data-kind="gap" aria-pressed="true">
-              <span class="issue-kind gap">! Evidence Gap</span>
-              <span class="issue-title">D-011 Feature Flags</span>
-              <span class="issue-desc">0 Evidence nodes (-10 pts)</span>
-            </div>
-            <div role="button" tabindex="0" class="issue-card" data-kind="conflict" aria-pressed="false">
-              <span class="issue-kind conflict">x Conflict</span>
-              <span class="issue-title">D-016 vs D-017</span>
-              <span class="issue-desc">Retry 3x vs Never (-20 pts)</span>
-            </div>
-            <div role="button" tabindex="0" class="issue-card" data-kind="stale" aria-pressed="false">
-              <span class="issue-kind stale">@ Stale Task</span>
-              <span class="issue-title">T-19 Polling Backoff</span>
-              <span class="issue-desc">Superseded by D-012 (-15 pts)</span>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>04 · DETERMINISTIC GRAPH HEALTH AUDIT</div>
+            <h2 class="stage-title" style="font-size:28px;">Every penalty is computed by Cypher rules, never guessed.</h2>
+            <div id="healthFormulaBar" class="formula-bar">
+              100 base &minus; 10 (1 evidence gap: D-011) &minus; 20 (1 conflict: D-016 vs D-017) &minus; 15 (1 stale task: T-19 &rarr; D-003) = <strong>55 / 100</strong>
             </div>
           </div>
         </div>
 
-        <div id="healthDetail">Selected issue: <strong>D-011 (Adopt feature flags)</strong> constrains <em>checkout</em> with 0 Evidence receipts (-10 pts).</div>
-      </section>
-
-      <!-- 05 SETUP -->
-      <section id="panel-4" class="stage-panel" aria-label="One command offline setup">
-        <h2 class="hero-title" style="font-size:38px;">One command. Offline by default.</h2>
-        <p class="stage-lead" style="margin:0 auto;">Persistent <code>data/decisiongraph.rl</code> store (<code>94,208</code> bytes), synthetic Tidewater fixture, and read-only <code>relate serve</code> MCP integration.</p>
-        <span class="chip ok" style="justify-self:center;"><span class="chip-dot"></span>05 · Try it in 60 seconds</span>
-
-        <div class="term-card">
-          <div class="term-top">
-            <span id="termCmdLine" style="font:500 12.5px/1.2 var(--mono);">&gt;_ make setup &amp;&amp; make seed &amp;&amp; make demo</span>
-            <span id="termCopyNote" style="font:400 11.5px/1 var(--mono);color:var(--muted);"></span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div class="term-tabs">
-              <button type="button" class="term-tab" data-tab="demo" aria-pressed="true">make demo</button>
-              <button type="button" class="term-tab" data-tab="guard" aria-pressed="false">dg guard</button>
-              <button type="button" class="term-tab" data-tab="mcp" aria-pressed="false">relate mcp</button>
-              <button type="button" class="term-tab" data-tab="bench" aria-pressed="false">make bench</button>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button id="replayTermBtn" type="button" class="btn-gold" style="padding:6px 14px;font-size:12px;">Run Again</button>
-              <button id="copyTermBtn" type="button" class="btn-ghost" style="padding:6px 12px;font-size:12px;">Copy</button>
-            </div>
-          </div>
-          <div id="termLines" class="term-lines"></div>
+        <div id="healthCards" class="issue-grid">
+          <button type="button" class="issue-btn" data-kind="gap" aria-pressed="true">
+            <span class="issue-kind gap">! Evidence Gap (-10 pts)</span>
+            <strong id="hcGapTitle">D-011 · Adopt feature flags</strong>
+            <span style="color:var(--muted);font-size:12.5px;">0 Evidence nodes attached on component checkout.</span>
+          </button>
+          <button type="button" class="issue-btn" data-kind="conflict" aria-pressed="false">
+            <span class="issue-kind conflict">x Unresolved Conflict (-20 pts)</span>
+            <strong id="hcConflictTitle">D-016 vs D-017</strong>
+            <span style="color:var(--muted);font-size:12.5px;">Retry failed payments 3x CONFLICTS_WITH Never auto-retry.</span>
+          </button>
+          <button type="button" class="issue-btn" data-kind="stale" aria-pressed="false">
+            <span class="issue-kind stale">@ Stale Task Dependency (-15 pts)</span>
+            <strong id="hcStaleTitle">T-19 · Verify order polling backoff</strong>
+            <span style="color:var(--muted);font-size:12.5px;">Still depends on superseded D-003 (replaced by D-012).</span>
+          </button>
         </div>
-      </section>
 
-      <footer id="frameFooter">
-        <span id="footerStage">Stage 01 / 05 · Overview</span>
-        <span>Relate by Neo4j Hackathon 2026</span>
-      </footer>
-    </main>
+        <div id="healthDetail" class="mini-inspector" aria-live="polite">
+          <strong>Evidence Gap (-10 pts):</strong> <code>D-011</code> (Adopt feature flags) constrains <em>checkout</em> with 0 verbatim Evidence receipts.
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 WRITE-BACK & SETUP -->
+    <section id="panel-4" class="stage-panel" role="tabpanel" aria-label="Write-Back, Persistence and Setup">
+      <div class="two-col">
+        <div class="panel-card">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>05A · GATED WRITE-BACK FLOW</div>
+            <h2 class="stage-title" style="font-size:24px;margin-top:8px;">Propose with verbatim proof. Accept atomically.</h2>
+            <p class="hero-lead" style="font-size:13.5px;">Runs real <code>propose_decision</code>, <code>accept_decision</code>, and <code>reject_decision</code> against an isolated copy of <code>data/decisiongraph.rl</code> so the main store remains clean.</p>
+          </div>
+
+          <label class="field-label">
+            Source Document Text
+            <textarea id="wbSourceInput" class="textarea-box" style="min-height:76px;">ADR-022: After load testing edge traffic at 40k RPS, we switch api-gateway to adaptive token-bucket limits.</textarea>
+          </label>
+
+          <label class="field-label">
+            Evidence Quote (must be an exact verbatim substring)
+            <input id="wbQuoteInput" type="text" class="input-box" value="switch api-gateway to adaptive token-bucket limits" />
+          </label>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="wbCheckQuoteBtn" type="button" class="btn-ghost">1. Check Verbatim Quote</button>
+            <button id="wbBadQuoteBtn" type="button" class="btn-ghost">Test Paraphrased Quote (Reject)</button>
+            <button id="wbAcceptBtn" type="button" class="btn-gold">2. Propose &amp; Accept (Supersede D-009)</button>
+            <button id="wbRejectBtn" type="button" class="btn-ghost">3. Propose &amp; Reject</button>
+          </div>
+
+          <div id="wbResultBox" class="cmd-block" aria-live="polite">Ready. Edit the quote or click an action to execute live Relate write-back validation.</div>
+        </div>
+
+        <div class="panel-card">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>05B · PERSISTENCE &amp; ONE-COMMAND RUN</div>
+            <h2 class="stage-title" style="font-size:24px;margin-top:8px;">Single-file Relate store that survives restarts.</h2>
+          </div>
+
+          <div id="storeLiveBox" class="cmd-block">Loading live store info from Relate...</div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="persistCheckBtn" type="button" class="btn-gold">Verify Restart Persistence Now</button>
+            <button id="copySetupBtn" type="button" class="btn-ghost">Copy Fresh-Clone Command</button>
+            <span id="copySetupNote" style="font:500 11.5px/1 var(--mono);color:var(--ok);"></span>
+          </div>
+
+          <div id="persistResultBox" class="cmd-block" aria-live="polite">Click "Verify Restart Persistence Now" to write to an isolated .rl bundle, close the client, reopen a fresh RelateClient, and read the record back.</div>
+
+          <div>
+            <div class="field-label" style="margin-bottom:6px;">One-Command Offline Setup (Reference CLI)</div>
+            <div class="cmd-block">make setup &amp;&amp; make seed &amp;&amp; make demo
+make test
+relate serve --database data/decisiongraph.rl --mcp stdio --read-only</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="shellFooter">
+      <span>LOCAL-FIRST · SINGLE-FILE RELATE GRAPH · VERIFIABLE EVIDENCE</span>
+      <span id="footerStage">Stage 01 / 05 · Overview · Synthetic Tidewater Fixture</span>
+    </footer>
   </div>
 
   <script>
   (() => {
     const $ = s => document.querySelector(s);
-    const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const STAGE_LABELS = [
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const sysReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let motionEnabled = !sysReduced;
+    let activeStage = 0;
+
+    const COLORS = {
+      gold: "#F2C864",
+      goldSoft: "#E0B44F",
+      indigo: "#7C92E8",
+      indigoBright: "#90A5F8",
+      danger: "#F0687A",
+      ok: "#3FD48B",
+      text: "#F2F4FA",
+      muted: "#9499B0",
+      card: "#121521"
+    };
+
+    const STAGE_NAMES = [
       "Stage 01 / 05 · Overview",
       "Stage 02 / 05 · Guard",
-      "Stage 03 / 05 · Blast",
-      "Stage 04 / 05 · Health",
-      "Stage 05 / 05 · Setup"
+      "Stage 03 / 05 · Blast Radius",
+      "Stage 04 / 05 · Health Audit",
+      "Stage 05 / 05 · Write-Back & Setup"
     ];
 
-    let activeStage = 0;
-    const C = (() => {
-      const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
-      return {
-        gold: v("--gold"), ok: v("--ok"), danger: v("--danger"), stale: v("--stale"),
-        text: v("--text"), muted: v("--muted"), card: v("--card"), surface: v("--surface"),
-        goldDim: v("--gold-dim"), goldLine: v("--gold-line"), staleDim: v("--stale-dim"),
-        rgbGold: v("--rgb-gold"), rgbSurface: v("--rgb-surface"), rgbText: v("--rgb-text")
-      };
-    })();
-    let liveGraph = null;
-    let liveHealth = { score: 55, total_issues: 3, counts: { evidence_gaps: 1, unresolved_conflicts: 1, stale_dependencies: 1 }, penalties: { evidence_gaps: 10, unresolved_conflicts: 20, stale_dependencies: 15 }, unresolved_conflicts: [], stale_dependencies: [], evidence_gaps: [] };
+    // Fixture snapshot used ONLY if opened directly from disk without `dg ui` server (clearly badged in UI)
+    const FIXTURE_FALLBACK = {
+      live: false,
+      db_path: "data/decisiongraph.rl",
+      store: { backend: "fixture-snapshot", layout: "bundle", node_count: 113, rel_count: 139, total_bytes: 94208, constraints_count: 9, indexes_count: 13 },
+      decisions: [
+        { id: "D-001", label: "Postgres is the primary store", status: "active", components: ["checkout", "inventory"], proposers: ["Priya"], rationale: "Postgres is the primary store for all transactional inventory and checkout records because ACID row locks prevent overselling during flash drops.", receipts: [{ source_ref: "docs/adr/ADR-001-postgres-primary-store.md", quote: "Postgres is the primary store for all transactional inventory and checkout records because ACID row locks prevent overselling during flash drops." }] },
+        { id: "D-003", label: "Poll for order status", status: "superseded", components: ["checkout"], proposers: ["Alex"], rationale: "Checkout workers poll for order status every 15 seconds until the upstream processor marks settlement complete.", receipts: [{ source_ref: "docs/adr/ADR-003-order-status-polling.md", quote: "Checkout workers poll for order status every 15 seconds until the upstream processor marks settlement complete." }] },
+        { id: "D-005", label: "JWT with 15-minute expiry", status: "active", components: ["auth-sessions"], proposers: ["Maya"], rationale: "Issue signed JWT access tokens with a strict 15-minute expiry and require refresh rotation for active sessions.", receipts: [{ source_ref: "docs/adr/ADR-005-jwt-15m-expiry.md", quote: "Issue signed JWT access tokens with a strict 15-minute expiry and require refresh rotation for active sessions." }] },
+        { id: "D-009", label: "Token-bucket rate limiting at the gateway", status: "active", components: ["api-gateway"], proposers: ["Sam"], rationale: "Enforce token-bucket rate limiting at the gateway edge before forwarding requests to upstream services.", receipts: [{ source_ref: "docs/adr/ADR-009-token-bucket-rate-limit.md", quote: "Enforce token-bucket rate limiting at the gateway edge before forwarding requests to upstream services." }] },
+        { id: "D-011", label: "Adopt feature flags", status: "active", components: ["checkout"], proposers: ["Alex"], rationale: "Adopt feature flags for staged checkout experiments.", receipts: [] },
+        { id: "D-012", label: "Webhooks for order status", status: "active", components: ["checkout"], proposers: ["Alex"], rationale: "Replace status polling with signed processor webhooks for order status transitions to eliminate idle polling load.", receipts: [{ source_ref: "docs/adr/ADR-012-order-status-webhooks.md", quote: "Replace status polling with signed processor webhooks for order status transitions to eliminate idle polling load." }] },
+        { id: "D-014", label: "No Redis for session storage", status: "active", components: ["auth-sessions"], proposers: ["Maya"], rationale: "A Redis cluster failover caused a 22-minute login outage and stale revocation reads; keep auth sessions off Redis.", receipts: [{ source_ref: "PR-142#comment-1", quote: "Do not use Redis for session storage — last month's Redis failover locked out every user for 22 minutes." }] },
+        { id: "D-016", label: "Retry failed payments 3 times", status: "active", components: ["checkout"], proposers: ["Alex"], rationale: "Retry failed payments 3 times with exponential backoff when the processor returns a 502 or 504.", receipts: [{ source_ref: "docs/adr/ADR-016-payment-retry-3x.md", quote: "Retry failed payments 3 times with exponential backoff when the processor returns a 502 or 504." }] },
+        { id: "D-017", label: "Never auto-retry payments", status: "active", components: ["checkout"], proposers: ["Priya"], rationale: "Never auto-retry payments automatically; surface a manual retry prompt to the buyer instead.", receipts: [{ source_ref: "docs/adr/ADR-017-never-auto-retry-payments.md", quote: "Never auto-retry payments automatically; surface a manual retry prompt to the buyer instead." }] },
+        { id: "D-018", label: "In-process LRU cache allowed for auth lookups", status: "active", components: ["auth-sessions"], proposers: ["Maya"], alternative_to: "D-014", rationale: "Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis.", receipts: [{ source_ref: "docs/adr/ADR-018-auth-inprocess-lru.md", quote: "Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis." }] },
+        { id: "D-021", label: "Redis allowed for the read-through catalog cache only", status: "active", components: ["catalog"], proposers: ["Jo"], rationale: "Redis is allowed for the read-through catalog cache only because product pages fall back cleanly to Postgres on cache miss.", receipts: [{ source_ref: "docs/adr/ADR-021-catalog-redis-cache.md", quote: "Redis is allowed for the read-through catalog cache only because product pages fall back cleanly to Postgres on cache miss." }] }
+      ],
+      components: [
+        { id: "api-gateway", label: "api-gateway", description: "Public HTTP ingress, routing, and rate limiting.", owners: ["Sam"] },
+        { id: "auth-sessions", label: "auth-sessions", description: "JWT issuance, validation, and session lookup caching.", owners: ["Maya"] },
+        { id: "catalog", label: "catalog", description: "Product metadata queries and read-through catalog cache.", owners: ["Jo"] },
+        { id: "checkout", label: "checkout", description: "Cart, payment execution, retries, and order status updates.", owners: ["Alex"] },
+        { id: "inventory", label: "inventory", description: "Stock ledger and atomic reservations backed by Postgres.", owners: ["Priya"] }
+      ],
+      tasks: [
+        { id: "T-19", label: "Verify order polling backoff", status: "open", assignee: "Alex" },
+        { id: "T-31", label: "Tune gateway limits", status: "open", assignee: "Sam" },
+        { id: "T-32", label: "Load test checkout", status: "blocked", assignee: "Alex" },
+        { id: "T-35", label: "Launch promo traffic", status: "blocked", assignee: "Alex" }
+      ],
+      edges: [
+        { src: "D-009", rel: "CONSTRAINS", dst: "api-gateway" },
+        { src: "Sam", rel: "OWNS", dst: "api-gateway" },
+        { src: "T-31", rel: "DEPENDS_ON", dst: "D-009" },
+        { src: "T-31", rel: "BLOCKS", dst: "T-32" },
+        { src: "T-32", rel: "BLOCKS", dst: "T-35" },
+        { src: "T-35", rel: "ASSIGNED_TO", dst: "Alex" },
+        { src: "D-014", rel: "CONSTRAINS", dst: "auth-sessions" },
+        { src: "D-018", rel: "CONSTRAINS", dst: "auth-sessions" },
+        { src: "Maya", rel: "OWNS", dst: "auth-sessions" },
+        { src: "D-021", rel: "CONSTRAINS", dst: "catalog" },
+        { src: "D-012", rel: "SUPERSEDES", dst: "D-003" },
+        { src: "T-19", rel: "DEPENDS_ON", dst: "D-003" },
+        { src: "D-017", rel: "CONFLICTS_WITH", dst: "D-016" }
+      ],
+      health: {
+        score: 55, status: "critical", total_issues: 3,
+        counts: { evidence_gaps: 1, unowned_decisions: 0, circular_blocks: 0, stale_dependencies: 1, unresolved_conflicts: 1 },
+        penalties: { evidence_gaps: 10, unowned_decisions: 0, circular_blocks: 0, stale_dependencies: 15, unresolved_conflicts: 20 },
+        evidence_gaps: [{ id: "D-011", title: "Adopt feature flags", components: ["checkout"] }],
+        stale_dependencies: [{ task_id: "T-19", task_title: "Verify order polling backoff", decision_id: "D-003", replaced_by: "D-012" }],
+        unresolved_conflicts: [{ left_id: "D-016", right_id: "D-017", left_title: "Retry failed payments 3 times", right_title: "Never auto-retry payments" }]
+      }
+    };
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let graphData = FIXTURE_FALLBACK;
+
+    const PRESET_DIFFS = {
+      "auth-redis": {
+        label: "AGENT GUARD · TIDEWATER / AUTH",
+        headline: "The agent tried Redis for session storage.",
+        sub: "The active decision says no. Here is the original evidence and an approved alternative.",
+        file: "src/tidewater/auth/session_store.py",
+        diff: "diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,4 @@\n def lookup_session(session_id: str):\n+  import redis\n+  client = redis.Redis(host=\"localhost\")\n   return client.get(session_id)"
+      },
+      "auth-lru": {
+        label: "AGENT GUARD · TIDEWATER / AUTH",
+        headline: "The agent switched to the sanctioned in-process LRU cache.",
+        sub: "No forbidden patterns matched on auth-sessions. Guard passes cleanly under D-018.",
+        file: "src/tidewater/auth/session_store.py",
+        diff: "diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,4 @@\n def lookup_session(session_id: str):\n+  from tidewater.auth.lru_cache import AuthLruCache\n+  cache = AuthLruCache(max_entries=4096, ttl_seconds=30)\n   return cache.get(session_id)"
+      },
+      "catalog-redis": {
+        label: "AGENT GUARD · TIDEWATER / CATALOG",
+        headline: "Redis is allowed when scoped to the catalog cache.",
+        sub: "Component boundaries distinguish D-014 (auth-sessions forbid) from D-021 (catalog read-through cache allow).",
+        file: "src/tidewater/catalog/read_through_cache.py",
+        diff: "diff --git a/src/tidewater/catalog/read_through_cache.py b/src/tidewater/catalog/read_through_cache.py\n--- a/src/tidewater/catalog/read_through_cache.py\n+++ b/src/tidewater/catalog/read_through_cache.py\n@@ -1,2 +1,4 @@\n+import redis\n+catalog_redis = redis.Redis(host=\"localhost\")\n def get_product(sku: str):"
+      },
+      "superseded-d003": {
+        label: "AGENT GUARD · TIDEWATER / CHECKOUT",
+        headline: "Referencing superseded D-003 polling is blocked.",
+        sub: "D-003 was superseded by D-012 webhooks; guard also flags stale task T-19.",
+        file: "src/tidewater/checkout/order_status.py",
+        diff: "diff --git a/src/tidewater/checkout/order_status.py b/src/tidewater/checkout/order_status.py\n--- a/src/tidewater/checkout/order_status.py\n+++ b/src/tidewater/checkout/order_status.py\n@@ -1,2 +1,3 @@\n+# Implement D-003 polling loop\n+POLL_INTERVAL = 15"
+      }
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function setStage(idx) {
       activeStage = ((idx % 5) + 5) % 5;
-      document.querySelectorAll(".nav-pill").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.stage) === activeStage)));
-      document.querySelectorAll(".stage-panel").forEach((p, i) => p.classList.toggle("active", i === activeStage));
-      $("#footerStage").textContent = STAGE_LABELS[activeStage];
-      if (activeStage === 2) resizeBlast();
+      $$(".nav-pill").forEach(b => b.setAttribute("aria-selected", String(Number(b.dataset.stage) === activeStage)));
+      $$(".stage-panel").forEach((p, i) => p.classList.toggle("active", i === activeStage));
+      $("#footerStage").textContent = `${STAGE_NAMES[activeStage]} · Synthetic Tidewater Fixture`;
+      if (activeStage === 0) heroEngine.resize();
+      if (activeStage === 2) blastEngine.resize();
+      drawAll();
     }
 
-    document.querySelectorAll(".nav-pill").forEach(b => b.addEventListener("click", () => setStage(Number(b.dataset.stage))));
+    $$(".nav-pill").forEach(b => b.addEventListener("click", () => setStage(Number(b.dataset.stage))));
     $("#prevStageBtn").addEventListener("click", () => setStage(activeStage - 1));
     $("#nextStageBtn").addEventListener("click", () => setStage(activeStage + 1));
+
+    function updateMotionLabel() {
+      const btn = $("#motionToggleBtn");
+      btn.setAttribute("aria-pressed", String(motionEnabled));
+      btn.textContent = motionEnabled ? "3D Motion: On" : "3D Motion: Paused";
+    }
+    updateMotionLabel();
+    $("#motionToggleBtn").addEventListener("click", () => {
+      motionEnabled = !motionEnabled;
+      updateMotionLabel();
+      drawAll();
+    });
+
+    $("#ctaStopRedis").addEventListener("click", () => {
+      runOverviewGuard("auth-redis");
+      const card = $("#overviewGuardCard");
+      card.scrollIntoView({ behavior: motionEnabled ? "smooth" : "auto", block: "nearest" });
+      card.style.borderColor = "var(--gold)";
+      setTimeout(() => { card.style.borderColor = ""; }, 1100);
+    });
+    $("#ctaExploreGraph").addEventListener("click", () => setStage(2));
+
+    // Reusable 3D Perspective Decision Graph Engine
+    function createGraph3DEngine(canvas, opts) {
+      let w = 520, h = 320, dpr = 1;
+      let yaw = opts.yaw ?? -0.14, pitch = opts.pitch ?? 0.34, targetYaw = yaw, targetPitch = pitch;
+      let zoom = opts.zoom ?? 1.0;
+      let dragging = false, moved = false, lastX = 0, lastY = 0;
+      let nodes = [], edges = [], selectedId = opts.defaultSelected || "D-009";
+      let projectedCache = [];
+
+      function resize() {
+        const box = canvas.parentElement.getBoundingClientRect();
+        w = Math.max(280, box.width || 520);
+        h = Math.max(240, box.height || 310);
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function setScene(newNodes, newEdges, newSelected) {
+        nodes = newNodes;
+        edges = newEdges;
+        if (newSelected) selectedId = newSelected;
+      }
+
+      function project(x, y, z) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const fov = 520 * zoom;
+        const dist = Math.max(180, fov + z2 + 120);
+        const scale = fov / dist;
+        return { sx: w * 0.5 + x1 * scale, sy: h * 0.52 + y2 * scale, scale, z: z2 };
+      }
+
+      function draw(now) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        const t = motionEnabled ? now * 0.001 : 0;
+        const autoYaw = motionEnabled && !dragging ? Math.sin(t * 0.45) * 0.05 : 0;
+        yaw += (targetYaw + autoYaw - yaw) * 0.12;
+        pitch += (targetPitch - pitch) * 0.12;
+
+        // Tilted 3D perspective grid plane
+        const gxRange = 220, gzRange = 135, gridY = 66;
+        ctx.save();
+        ctx.strokeStyle = "rgba(124, 146, 232, 0.14)";
+        ctx.lineWidth = 1;
+        for (let gx = -gxRange; gx <= gxRange; gx += 55) {
+          const p1 = project(gx, gridY, -gzRange);
+          const p2 = project(gx, gridY, gzRange);
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        }
+        for (let gz = -gzRange; gz <= gzRange; gz += 45) {
+          const p1 = project(-gxRange, gridY, gz);
+          const p2 = project(gxRange, gridY, gz);
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        }
+        ctx.restore();
+
+        const nodeMap = new Map();
+        projectedCache = nodes.map((n, idx) => {
+          const bob = motionEnabled ? Math.sin(t * 1.4 + idx * 1.1) * 3.5 : 0;
+          const p = project(n.x, n.y + bob, n.z || 0);
+          const floor = project(n.x, gridY, n.z || 0);
+          const item = { ...n, ...p, floor };
+          nodeMap.set(n.id, item);
+          return item;
+        });
+
+        // Floor elevation stems & shadow discs
+        for (const n of projectedCache) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.08)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.lineTo(n.floor.sx, n.floor.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.beginPath();
+          ctx.ellipse(n.floor.sx, n.floor.sy, 10 * n.floor.scale, 4 * n.floor.scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Curved 3D edges + animated traversal pulses
+        for (let ei = 0; ei < edges.length; ei++) {
+          const e = edges[ei];
+          const a = nodeMap.get(e.src), b = nodeMap.get(e.dst);
+          if (!a || !b) continue;
+          const mx = (a.sx + b.sx) * 0.5;
+          const my = (a.sy + b.sy) * 0.5 + (ei % 2 === 0 ? 22 : -22);
+          ctx.save();
+          ctx.strokeStyle = e.color || COLORS.gold;
+          ctx.lineWidth = e.highlighted ? 2.4 : 1.5;
+          ctx.globalAlpha = e.highlighted === false ? 0.35 : 0.92;
+          if (e.dashed) {
+            ctx.setLineDash([6, 5]);
+            if (motionEnabled) ctx.lineDashOffset = -t * 18;
+          }
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (motionEnabled && e.highlighted !== false) {
+            const u = (t * 0.42 + ei * 0.23) % 1;
+            const iu = 1 - u;
+            const px = iu * iu * a.sx + 2 * iu * u * mx + u * u * b.sx;
+            const py = iu * iu * a.sy + 2 * iu * u * my + u * u * b.sy;
+            ctx.fillStyle = e.color || COLORS.gold;
+            ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Depth-sorted 3D spheres
+        const sorted = [...projectedCache].sort((a, b) => b.z - a.z);
+        for (const n of sorted) {
+          const r = (n.radius || 21) * Math.max(0.72, Math.min(1.25, n.scale));
+          const isSel = n.id === selectedId;
+          ctx.save();
+
+          if (isSel) {
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(n.sx, n.sy, r + 5, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Subtle ambient glow
+          const glow = ctx.createRadialGradient(n.sx, n.sy, r * 0.2, n.sx, n.sy, r * 2.1);
+          glow.addColorStop(0, n.glow || "rgba(242, 200, 100, 0.25)");
+          glow.addColorStop(1, "transparent");
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(n.sx, n.sy, r * 2.1, 0, Math.PI * 2); ctx.fill();
+
+          // 3D shaded sphere body
+          const sph = ctx.createRadialGradient(n.sx - r * 0.34, n.sy - r * 0.36, r * 0.15, n.sx, n.sy, r);
+          sph.addColorStop(0, "#FFF9E6");
+          sph.addColorStop(0.26, n.color || COLORS.gold);
+          sph.addColorStop(1, n.shade || "#7A5B1A");
+          ctx.fillStyle = sph;
+          ctx.strokeStyle = isSel ? "#FFFFFF" : (n.ring || "rgba(255,255,255,0.45)");
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Label inside sphere
+          ctx.fillStyle = n.ink || "#0A0C13";
+          ctx.font = `700 ${Math.max(9.5, Math.round(r * 0.48))}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.short || n.id, n.sx, n.sy);
+
+          // Caption below sphere
+          if (n.caption) {
+            ctx.fillStyle = COLORS.muted;
+            ctx.font = `500 10.5px ${getComputedStyle(document.documentElement).getPropertyValue("--sans")}`;
+            ctx.fillText(n.caption, n.sx, n.sy + r + 13);
+          }
+          ctx.restore();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        targetYaw += dx * 0.008;
+        targetPitch = Math.max(-0.35, Math.min(0.85, targetPitch + dy * 0.006));
+        lastX = e.clientX; lastY = e.clientY;
+        if (!motionEnabled) draw(performance.now());
+      });
+      canvas.addEventListener("pointerup", e => {
+        dragging = false;
+        if (!moved) {
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left, py = e.clientY - rect.top;
+          let hit = null, best = 1e9;
+          for (const n of projectedCache) {
+            const d = Math.hypot(n.sx - px, n.sy - py);
+            const hitR = (n.radius || 21) * Math.max(0.8, n.scale) + 8;
+            if (d <= hitR && d < best) { best = d; hit = n; }
+          }
+          if (hit) {
+            selectedId = hit.id;
+            opts.onSelect?.(hit.id);
+            draw(performance.now());
+          }
+        }
+      });
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        zoom = Math.max(0.7, Math.min(1.55, zoom - Math.sign(e.deltaY) * 0.08));
+        if (!motionEnabled) draw(performance.now());
+      }, { passive: false });
+
+      return {
+        resize,
+        draw,
+        setScene,
+        select(id) { selectedId = id; draw(performance.now()); },
+        resetCamera() { targetYaw = opts.yaw ?? -0.14; targetPitch = opts.pitch ?? 0.34; zoom = opts.zoom ?? 1.0; draw(performance.now()); },
+        zoomBy(delta) { zoom = Math.max(0.7, Math.min(1.55, zoom + delta)); draw(performance.now()); }
+      };
+    }
+
+    function buildSceneForMode(mode) {
+      if (mode === "D-009") {
+        return {
+          defaultId: "D-009",
+          nodes: [
+            { id: "D-009", short: "D-009", caption: "", x: -165, y: -30, z: 24, radius: 22, color: COLORS.gold, shade: "#8A6619", glow: "rgba(242,200,100,0.34)", ink: "#120E04" },
+            { id: "api-gateway", short: "API", caption: "gateway", x: -72, y: 26, z: -22, radius: 20, color: COLORS.goldSoft, shade: "#705315", glow: "rgba(224,180,79,0.28)", ink: "#120E04" },
+            { id: "T-31", short: "T-31", caption: "", x: 18, y: -36, z: 18, radius: 19, color: COLORS.goldSoft, shade: "#6F531B", glow: "rgba(242,200,100,0.25)", ink: "#120E04" },
+            { id: "T-32", short: "T-32", caption: "", x: 96, y: 22, z: -18, radius: 19, color: COLORS.indigo, shade: "#31428C", glow: "rgba(124,146,232,0.32)", ink: "#080B16" },
+            { id: "T-35", short: "T-35", caption: "Alex · launch", x: 172, y: -34, z: 28, radius: 22, color: COLORS.indigoBright, shade: "#364AA1", glow: "rgba(144,165,248,0.44)", ink: "#080B16" }
+          ],
+          edges: [
+            { src: "D-009", dst: "api-gateway", color: COLORS.gold, highlighted: true },
+            { src: "api-gateway", dst: "T-31", color: COLORS.goldSoft, highlighted: true },
+            { src: "T-31", dst: "T-32", color: COLORS.indigo, highlighted: true },
+            { src: "T-32", dst: "T-35", color: COLORS.indigoBright, highlighted: true, dashed: true }
+          ]
+        };
+      }
+      if (mode === "D-014") {
+        return {
+          defaultId: "D-014",
+          nodes: [
+            { id: "D-014", short: "D-014", caption: "No Redis", x: -135, y: -24, z: 22, radius: 22, color: COLORS.danger, shade: "#7A2030", glow: "rgba(240,104,122,0.35)", ink: "#FFF" },
+            { id: "auth-sessions", short: "AUTH", caption: "Maya owns", x: 0, y: 22, z: -16, radius: 21, color: COLORS.gold, shade: "#7D5B16", glow: "rgba(242,200,100,0.28)", ink: "#120E04" },
+            { id: "D-018", short: "D-018", caption: "LRU Allowed", x: 135, y: -24, z: 24, radius: 21, color: COLORS.ok, shade: "#166E43", glow: "rgba(63,212,139,0.34)", ink: "#05190E" }
+          ],
+          edges: [
+            { src: "D-014", dst: "auth-sessions", color: COLORS.danger, highlighted: true },
+            { src: "D-018", dst: "auth-sessions", color: COLORS.ok, highlighted: true, dashed: true }
+          ]
+        };
+      }
+      if (mode === "D-003") {
+        return {
+          defaultId: "D-003",
+          nodes: [
+            { id: "D-012", short: "D-012", caption: "Webhooks (Active)", x: -140, y: -28, z: 20, radius: 21, color: COLORS.ok, shade: "#166E43", glow: "rgba(63,212,139,0.34)", ink: "#05190E" },
+            { id: "D-003", short: "D-003", caption: "Superseded", x: 0, y: 16, z: -15, radius: 20, color: COLORS.muted, shade: "#3B4055", glow: "rgba(148,153,176,0.22)", ink: "#0A0C13" },
+            { id: "T-19", short: "T-19", caption: "Stale Task (Alex)", x: 140, y: -22, z: 22, radius: 21, color: COLORS.danger, shade: "#7A2030", glow: "rgba(240,104,122,0.35)", ink: "#FFF" }
+          ],
+          edges: [
+            { src: "D-012", dst: "D-003", color: COLORS.ok, highlighted: true },
+            { src: "T-19", dst: "D-003", color: COLORS.danger, highlighted: true, dashed: true }
+          ]
+        };
+      }
+
+      // Full Tidewater Graph arranged on 3D orbital rings
+      const nodes = [];
+      const comps = graphData.components || [];
+      comps.forEach((c, i) => {
+        const a = (i / Math.max(1, comps.length)) * Math.PI * 2;
+        nodes.push({
+          id: c.id, short: c.id.slice(0, 6), caption: (c.owners || []).join(","),
+          x: Math.cos(a) * 95, y: 20, z: Math.sin(a) * 75,
+          radius: 17, color: COLORS.goldSoft, shade: "#705315", ink: "#120E04"
+        });
+      });
+      const decs = graphData.decisions || [];
+      decs.forEach((d, i) => {
+        const a = (i / Math.max(1, decs.length)) * Math.PI * 2 + 0.25;
+        const col = d.status === "superseded" ? COLORS.muted : (d.id === "D-014" || d.id === "D-016" || d.id === "D-017") ? COLORS.danger : COLORS.gold;
+        nodes.push({
+          id: d.id, short: d.id, caption: "",
+          x: Math.cos(a) * 165, y: -34 + (i % 2) * 18, z: Math.sin(a) * 115,
+          radius: 15, color: col, shade: "#3C3320", ink: d.status === "superseded" ? "#0A0C13" : "#0A0C13"
+        });
+      });
+      const tasks = graphData.tasks || [];
+      tasks.forEach((t, i) => {
+        nodes.push({
+          id: t.id, short: t.id, caption: t.assignee || "",
+          x: -120 + i * 80, y: -62, z: (i % 2 === 0 ? 45 : -45),
+          radius: 14, color: COLORS.indigoBright, shade: "#30418A", ink: "#080B16"
+        });
+      });
+
+      const validIds = new Set(nodes.map(n => n.id));
+      const edges = (graphData.edges || [])
+        .filter(e => validIds.has(e.src) && validIds.has(e.dst))
+        .map(e => ({
+          src: e.src, dst: e.dst,
+          color: e.rel === "CONFLICTS_WITH" ? COLORS.danger : e.rel === "SUPERSEDES" ? COLORS.ok : e.rel === "BLOCKS" ? COLORS.indigo : COLORS.goldSoft,
+          highlighted: true,
+          dashed: e.rel === "BLOCKS" || e.rel === "CONFLICTS_WITH"
+        }));
+      return { defaultId: "D-009", nodes, edges };
+    }
+
+    function lookupNodeDetails(nodeId) {
+      const dec = (graphData.decisions || []).find(d => d.id === nodeId);
+      const comp = (graphData.components || []).find(c => c.id === nodeId);
+      const task = (graphData.tasks || []).find(t => t.id === nodeId);
+      const rels = (graphData.edges || []).filter(e => e.src === nodeId || e.dst === nodeId);
+
+      if (dec) {
+        const compOwners = (dec.components || []).flatMap(cn => {
+          const c = (graphData.components || []).find(x => x.id === cn);
+          return c ? c.owners || [] : [];
+        });
+        const owners = Array.from(new Set([...(dec.proposers || []), ...compOwners])).filter(Boolean);
+        const rc = (dec.receipts || [])[0];
+        return {
+          header: `${dec.id} · Decision (${dec.status})`,
+          owner: owners.length ? `Owner: ${owners.join(", ")}` : "Unowned",
+          desc: `${dec.label}. ${dec.rationale || ""}`,
+          evidence: rc ? `Receipt [${rc.source_ref}]: "${rc.quote}"` : "Evidence gap: 0 verbatim receipts attached.",
+          rels
+        };
+      }
+      if (comp) {
+        return {
+          header: `${comp.id} · Component`,
+          owner: `Owner: ${(comp.owners || []).join(", ") || "none"}`,
+          desc: comp.description || "Repository component.",
+          evidence: `Constrained by ${(graphData.decisions || []).filter(d => (d.components || []).includes(comp.id)).map(d => d.id).join(", ") || "none"}`,
+          rels
+        };
+      }
+      if (task) {
+        return {
+          header: `${task.id} · Task (${task.status})`,
+          owner: `Assignee: ${task.assignee || "unassigned"}`,
+          desc: task.label,
+          evidence: task.id === "T-35" ? "4-hop downstream launch task blocked via D-009 -> api-gateway -> T-31 -> T-32 -> T-35." : "Tracked engineering task in Relate.",
+          rels
+        };
+      }
+      return { header: nodeId, owner: "", desc: "Graph node", evidence: "", rels };
+    }
+
+    function renderNodeButtons(container, nodes, selectedId, onPick) {
+      container.innerHTML = "";
+      nodes.slice(0, 14).forEach(n => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "node-kbd-btn";
+        btn.textContent = n.id;
+        btn.setAttribute("aria-pressed", String(n.id === selectedId));
+        btn.addEventListener("click", () => onPick(n.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function updateHeroInspector(nodeId) {
+      const info = lookupNodeDetails(nodeId);
+      $("#heroInspTitle").textContent = info.header;
+      $("#heroInspOwner").textContent = info.owner;
+      $("#heroInspBody").textContent = info.evidence ? `${info.desc} — ${info.evidence}` : info.desc;
+      $$("#heroNodeButtons .node-kbd-btn").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === nodeId)));
+    }
+
+    function updateBlastInspector(nodeId) {
+      const info = lookupNodeDetails(nodeId);
+      $("#inspNodeHeader").textContent = `Selected: ${info.header}`;
+      $("#inspNodeOwner").textContent = info.owner;
+      $("#inspNodeDesc").textContent = info.desc;
+      $("#inspNodeEvidence").textContent = info.evidence;
+      const edgesEl = $("#inspNodeEdges");
+      edgesEl.innerHTML = info.rels.length
+        ? info.rels.map(r => `<div class="edge-chip"><strong>${esc(r.src)}</strong> -[${esc(r.rel)}]-&gt; <strong>${esc(r.dst)}</strong></div>`).join("")
+        : `<div class="edge-chip">No direct edges returned.</div>`;
+      $$("#blastNodeButtons .node-kbd-btn").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === nodeId)));
+    }
+
+    const heroEngine = createGraph3DEngine($("#heroGraphCanvas"), {
+      yaw: -0.08, pitch: 0.34, zoom: 1.0, defaultSelected: "D-009",
+      onSelect: id => updateHeroInspector(id)
+    });
+
+    const blastEngine = createGraph3DEngine($("#blastCanvas"), {
+      yaw: -0.14, pitch: 0.32, zoom: 1.08, defaultSelected: "D-009",
+      onSelect: id => updateBlastInspector(id)
+    });
+
+    let heroMode = "D-009";
+    function setHeroMode(mode) {
+      heroMode = mode;
+      $("#heroModePathBtn").setAttribute("aria-pressed", String(mode === "D-009"));
+      $("#heroModeFullBtn").setAttribute("aria-pressed", String(mode === "ALL"));
+      $("#heroGraphSub").textContent = mode === "D-009"
+        ? "4-hop impact path · D-009 rate limiting"
+        : `Full Relate graph · ${(graphData.decisions || []).length} decisions · ${(graphData.components || []).length} components`;
+      const scene = buildSceneForMode(mode);
+      heroEngine.setScene(scene.nodes, scene.edges, scene.defaultId);
+      renderNodeButtons($("#heroNodeButtons"), scene.nodes, scene.defaultId, id => {
+        heroEngine.select(id);
+        updateHeroInspector(id);
+      });
+      updateHeroInspector(scene.defaultId);
+      drawAll();
+    }
+
+    $("#heroModePathBtn").addEventListener("click", () => setHeroMode("D-009"));
+    $("#heroModeFullBtn").addEventListener("click", () => setHeroMode("ALL"));
+    $("#heroReset3dBtn").addEventListener("click", () => heroEngine.resetCamera());
+    $("#blastZoomInBtn").addEventListener("click", () => blastEngine.zoomBy(0.14));
+    $("#blastZoomOutBtn").addEventListener("click", () => blastEngine.zoomBy(-0.14));
+    $("#blastResetBtn").addEventListener("click", () => blastEngine.resetCamera());
+
+    async function setBlastMode(mode) {
+      $$(".blast-mode-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === mode)));
+      const scene = buildSceneForMode(mode);
+      blastEngine.setScene(scene.nodes, scene.edges, scene.defaultId);
+      renderNodeButtons($("#blastNodeButtons"), scene.nodes, scene.defaultId, id => {
+        blastEngine.select(id);
+        updateBlastInspector(id);
+      });
+      updateBlastInspector(scene.defaultId);
+
+      if (mode !== "ALL") {
+        let b = null;
+        try {
+          const resp = await fetch(`/api/blast?id=${encodeURIComponent(mode)}`);
+          if (resp.ok) b = await resp.json();
+        } catch { /* fallback if static */ }
+
+        if (mode === "D-009") {
+          const owners = b ? b.affected_owners.join(", ") : "Alex, Sam";
+          $("#blastHeading").textContent = "Superseding D-009 impacts Alex’s launch.";
+          $("#blastCanvasSub").textContent = `D-009 -> api-gateway -> T-31 -> T-32 -> T-35 (${owners})`;
+          $("#blastPathStrip").textContent = `D-009 -> api-gateway (Sam) -> T-31 -> T-32 -> T-35 (${owners})`;
+          $("#blastCypherBox").textContent = "MATCH (d:Decision {id:'D-009'})<-[:DEPENDS_ON]-(t0:Task)-[:BLOCKS*0..10]->(tn:Task)-[:ASSIGNED_TO]->(p:Person) RETURN tn.id, p.name";
+        } else if (mode === "D-014") {
+          $("#blastHeading").textContent = "D-014 constrains auth-sessions (Owner: Maya).";
+          $("#blastCanvasSub").textContent = "D-014 (No Redis) -> auth-sessions (Maya) | Alt: D-018 (LRU)";
+          $("#blastPathStrip").textContent = "D-014 -> auth-sessions (Owner: Maya) | Sanctioned Alternative: D-018";
+          $("#blastCypherBox").textContent = "MATCH (d:Decision {id:'D-014'})-[:CONSTRAINS]->(c:Component)<-[:OWNS]-(p:Person) OPTIONAL MATCH (alt:Decision {alternative_to:'D-014'}) RETURN c.name, p.name, alt.id";
+        } else {
+          $("#blastHeading").textContent = "Superseded D-003 still leaves T-19 stale.";
+          $("#blastCanvasSub").textContent = "D-012 SUPERSEDES D-003 <-[:DEPENDS_ON]- T-19 (Alex)";
+          $("#blastPathStrip").textContent = "D-012 (Webhooks) SUPERSEDES D-003 <- T-19 (Verify order polling backoff, Stale)";
+          $("#blastCypherBox").textContent = "MATCH (t:Task)-[:DEPENDS_ON]->(d:Decision {status:'superseded'})<-[:SUPERSEDES]-(newer:Decision) RETURN t.id, d.id, newer.id";
+        }
+      } else {
+        $("#blastHeading").textContent = "Full Tidewater Decision Graph (Relate).";
+        $("#blastCanvasSub").textContent = `${(graphData.decisions || []).length} decisions · ${(graphData.components || []).length} components · ${(graphData.tasks || []).length} tasks`;
+        $("#blastPathStrip").textContent = "All Decisions, Components, Tasks, and Owners queried live from data/decisiongraph.rl";
+        $("#blastCypherBox").textContent = "MATCH (a)-[r]->(b) RETURN COALESCE(a.id,a.name) AS src, type(r) AS rel, COALESCE(b.id,b.name) AS dst";
+      }
+      drawAll();
+    }
+    $$(".blast-mode-btn").forEach(b => b.addEventListener("click", () => setBlastMode(b.dataset.id)));
+
+    // Guard evaluation shared across Overview Split Card and Stage 02 Guard Lab
+    async function callGuardApi(diffText) {
+      try {
+        const resp = await fetch("/api/guard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ diff: diffText })
+        });
+        if (resp.ok) return await resp.json();
+      } catch { /* fallback if static */ }
+
+      const isAuthRedis = diffText.includes("auth") && /\bredis\b/i.test(diffText);
+      const isD003 = /\bD-003\b/.test(diffText);
+      if (isAuthRedis) {
+        return {
+          allowed: false, verdict: "BLOCK", touched_files: ["src/tidewater/auth/session_store.py"], touched_components: ["auth-sessions"],
+          violations: [{
+            kind: "forbid_pattern", decision_id: "D-014", decision_title: "No Redis for session storage",
+            owners: ["Maya"], pattern: "redis", matched_text: "redis",
+            receipts: [{ source_ref: "PR-142#comment-1", quote: "Do not use Redis for session storage — last month's Redis failover locked out every user for 22 minutes." }],
+            suggested_alternative: { id: "D-018", title: "In-process LRU cache allowed for auth lookups" }
+          }]
+        };
+      }
+      if (isD003) {
+        return {
+          allowed: false, verdict: "BLOCK", touched_files: ["src/tidewater/checkout/order_status.py"], touched_components: ["checkout"],
+          violations: [{
+            kind: "superseded_decision", decision_id: "D-003", decision_title: "Poll for order status",
+            owners: ["Alex"],
+            receipts: [{ source_ref: "docs/adr/ADR-003-order-status-polling.md", quote: "Checkout workers poll for order status every 15 seconds until the upstream processor marks settlement complete." }],
+            suggested_alternative: { id: "D-012", title: "Webhooks for order status" }
+          }]
+        };
+      }
+      return { allowed: true, verdict: "ALLOW", touched_files: [diffText.includes("catalog") ? "src/tidewater/catalog/read_through_cache.py" : "src/tidewater/auth/session_store.py"], touched_components: [diffText.includes("catalog") ? "catalog" : "auth-sessions"], violations: [] };
+    }
+
+    async function runOverviewGuard(presetKey) {
+      $$(".ov-guard-preset").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === presetKey)));
+      const p = PRESET_DIFFS[presetKey];
+      const res = await callGuardApi(p.diff);
+      $("#ovGuardKicker").textContent = p.label;
+      $("#ovGuardHeadline").textContent = p.headline;
+      $("#ovGuardSub").textContent = p.sub;
+      const allowed = Boolean(res.allowed);
+      $("#ovGuardPill").className = `status-pill${allowed ? " ok" : ""}`;
+      $("#ovGuardPill").innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>${allowed ? "ALLOWED · EXIT 0" : "BLOCKED · EXIT 3"}`;
+
+      const rcPane = $("#ovReceiptPane"), altPane = $("#ovAltPane");
+      if (!allowed && res.violations?.length) {
+        const v = res.violations[0], rc = v.receipts?.[0];
+        rcPane.className = "receipt-pane";
+        altPane.className = "alt-pane";
+        $("#ovRcTag").className = "tag-danger";
+        $("#ovRcTag").textContent = `${v.decision_id} · ACTIVE`;
+        $("#ovRcTitle").textContent = v.decision_title;
+        $("#ovRcQuote").textContent = rc ? `"${rc.quote}"` : v.rationale;
+        $("#ovRcMeta").textContent = `SOURCE: ${rc?.source_ref || "ADR"} · OWNER: ${(v.owners || []).join(", ") || "MAYA"} · VERBATIM QUOTE`;
+        $("#ovAltTag").textContent = "SAFE ALTERNATIVE";
+        $("#ovAltTitle").textContent = "Use the in-process LRU cache instead.";
+        $("#ovAltMeta").textContent = "D-018 · ALLOWED FOR AUTH LOOKUPS";
+      } else if (presetKey === "catalog-redis") {
+        rcPane.className = "receipt-pane ok";
+        altPane.className = "alt-pane active-ok";
+        $("#ovRcTag").className = "tag-ok";
+        $("#ovRcTag").textContent = "D-021 · ACTIVE (CATALOG)";
+        $("#ovRcTitle").textContent = "Redis allowed for the read-through catalog cache only";
+        $("#ovRcQuote").textContent = '"Redis is allowed for the read-through catalog cache only because product pages fall back cleanly to Postgres on cache miss."';
+        $("#ovRcMeta").textContent = "SOURCE: docs/adr/ADR-021-catalog-redis-cache.md · OWNER: JO · SCOPED ALLOW";
+        $("#ovAltTag").textContent = "COMPONENT BOUNDARY VERIFIED";
+        $("#ovAltTitle").textContent = "Catalog Redis allowed; auth-sessions Redis still blocked.";
+        $("#ovAltMeta").textContent = "Touched component: catalog (exit 0)";
+      } else {
+        rcPane.className = "receipt-pane ok";
+        altPane.className = "alt-pane active-ok";
+        $("#ovRcTag").className = "tag-ok";
+        $("#ovRcTag").textContent = "D-018 · ACTIVE (AUTH)";
+        $("#ovRcTitle").textContent = "In-process LRU cache allowed for auth lookups";
+        $("#ovRcQuote").textContent = '"Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis."';
+        $("#ovRcMeta").textContent = "SOURCE: docs/adr/ADR-018-auth-inprocess-lru.md · OWNER: MAYA · VERBATIM QUOTE";
+        $("#ovAltTag").textContent = "GUARD PASSED";
+        $("#ovAltTitle").textContent = "0 policy violations on auth-sessions.";
+        $("#ovAltMeta").textContent = "Exit code 0 · Safe to commit";
+      }
+    }
+    $$(".ov-guard-preset").forEach(b => b.addEventListener("click", () => runOverviewGuard(b.dataset.preset)));
+
+    let currentGuardFile = PRESET_DIFFS["auth-redis"].file;
+    async function runStage2Guard(diffText, presetKey) {
+      if (presetKey) {
+        $$(".guard-preset-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === presetKey)));
+        currentGuardFile = PRESET_DIFFS[presetKey].file;
+      }
+      const res = await callGuardApi(diffText);
+      const allowed = Boolean(res.allowed);
+      $("#guardFileHead").textContent = (res.touched_files && res.touched_files[0]) || currentGuardFile;
+      $("#guardStatusPill").textContent = allowed ? "EXIT 0: ALLOWED" : "EXIT 3: BLOCKED";
+      $("#guardStatusPill").className = `status-pill${allowed ? " ok" : ""}`;
+
+      const bodyLines = diffText.split("\n").filter(l => !l.startsWith("diff --git") && !l.startsWith("--- ") && !l.startsWith("+++ ") && !l.startsWith("@@ "));
+      $("#guardCodePre").innerHTML = bodyLines.map(ln => ln.startsWith("+")
+        ? `<span class="code-hit${allowed ? " ok" : ""}">${esc(ln)}</span>`
+        : esc(ln)).join("\n");
+
+      const rcBox = $("#guardReceiptBox"), altBox = $("#guardAltBox");
+      if (!allowed && res.violations?.length) {
+        const v = res.violations[0], rc = v.receipts?.[0];
+        rcBox.className = "receipt-pane";
+        altBox.className = "alt-pane";
+        $("#guardRcTag").className = "tag-danger";
+        $("#guardRcTag").textContent = v.decision_id;
+        $("#guardRcTitle").textContent = `${v.decision_title} (Owner: ${(v.owners || []).join(", ") || "unowned"})`;
+        $("#guardRcQuote").textContent = rc ? `"${rc.quote}"` : v.rationale;
+        $("#guardRcRef").textContent = rc ? `SOURCE: ${rc.source_ref}` : "Receipt";
+        $("#guardAltText").textContent = v.suggested_alternative
+          ? `${v.suggested_alternative.id} — ${v.suggested_alternative.title}`
+          : "No linked alternative recorded.";
+      } else {
+        const isCat = (res.touched_components || []).includes("catalog");
+        rcBox.className = "receipt-pane ok";
+        altBox.className = "alt-pane active-ok";
+        $("#guardRcTag").className = "tag-ok";
+        $("#guardRcTag").textContent = isCat ? "D-021" : "D-018";
+        $("#guardRcTitle").textContent = isCat ? "Redis allowed for catalog cache (Owner: Jo)" : "In-process LRU cache allowed (Owner: Maya)";
+        $("#guardRcQuote").textContent = isCat
+          ? '"Redis is allowed for the read-through catalog cache only because product pages fall back cleanly to Postgres on cache miss."'
+          : '"Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis."';
+        $("#guardRcRef").textContent = isCat ? "SOURCE: docs/adr/ADR-021-catalog-redis-cache.md" : "SOURCE: docs/adr/ADR-018-auth-inprocess-lru.md";
+        $("#guardAltText").textContent = `Component ${(res.touched_components || []).join(", ") || "scope"} verified cleanly (Exit 0).`;
+      }
+    }
+
+    $$(".guard-preset-btn").forEach(b => b.addEventListener("click", () => {
+      const p = PRESET_DIFFS[b.dataset.preset];
+      $("#guardDiffInput").value = p.diff;
+      runStage2Guard(p.diff, b.dataset.preset);
+    }));
+    $("#runGuardBtn").addEventListener("click", () => runStage2Guard($("#guardDiffInput").value, null));
+    $("#runBriefBtn").addEventListener("click", async () => {
+      const box = $("#briefPreviewBox");
+      box.style.display = "grid";
+      const target = currentGuardFile || "src/tidewater/auth/session_store.py";
+      try {
+        const resp = await fetch(`/api/brief?path=${encodeURIComponent(target)}`);
+        if (resp.ok) {
+          const br = await resp.json();
+          box.innerHTML = `<div class="mini-inspector-top"><span>dg brief ${esc(target)}</span><span>Owners: ${esc((br.owners || []).join(", "))}</span></div>` +
+            `<div style="color:var(--muted);">Active decisions: ${(br.active_decisions || []).map(d => `<strong>${esc(d.id)}</strong> (${esc(d.title)})`).join(" · ")}</div>`;
+          return;
+        }
+      } catch { /* fallback */ }
+      box.innerHTML = `<div class="mini-inspector-top"><span>dg brief ${esc(target)}</span><span>Static snapshot</span></div><div>Active: D-005, D-014, D-018 (Owner: Maya)</div>`;
+    });
+
+    // Stage 04: Live Health Audit
+    function renderHealth(h) {
+      const score = Number(h.score ?? 55);
+      const cnt = h.counts || {}, pen = h.penalties || {};
+      $("#gaugeScore").textContent = String(score);
+      $("#gaugeStatus").textContent = `/ 100 · ${String(h.status || "critical").toUpperCase()}`;
+      const circ = 2 * Math.PI * 56;
+      $("#gaugeArc").setAttribute("stroke-dashoffset", String((circ * (1 - score / 100)).toFixed(2)));
+      $("#ovHealthMeta").textContent = `${score} / 100 (${h.total_issues ?? 3} issues)`;
+      $("#healthFormulaBar").innerHTML = `100 base &minus; ${pen.evidence_gaps ?? 10} (${cnt.evidence_gaps ?? 1} evidence gap) &minus; ${pen.unresolved_conflicts ?? 20} (${cnt.unresolved_conflicts ?? 1} conflict) &minus; ${pen.stale_dependencies ?? 15} (${cnt.stale_dependencies ?? 1} stale dep) &minus; ${pen.circular_blocks ?? 0} (cycles) &minus; ${pen.unowned_decisions ?? 0} (unowned) = <strong>${score} / 100</strong>`;
+
+      const gap = (h.evidence_gaps || [])[0];
+      const cf = (h.unresolved_conflicts || [])[0];
+      const st = (h.stale_dependencies || [])[0];
+      if (gap) $("#hcGapTitle").textContent = `${gap.id} · ${gap.title}`;
+      if (cf) $("#hcConflictTitle").textContent = `${cf.left_id} vs ${cf.right_id}`;
+      if (st) $("#hcStaleTitle").textContent = `${st.task_id} · ${st.task_title}`;
+    }
+
+    $$(".issue-btn").forEach(btn => btn.addEventListener("click", () => {
+      $$(".issue-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      const h = graphData.health || FIXTURE_FALLBACK.health;
+      const k = btn.dataset.kind;
+      if (k === "gap") {
+        const g = (h.evidence_gaps || [])[0] || { id: "D-011", title: "Adopt feature flags", components: ["checkout"] };
+        $("#healthDetail").innerHTML = `<strong>Evidence Gap (-10 pts):</strong> <code>${esc(g.id)}</code> (${esc(g.title)}) constrains <em>${esc((g.components || ["checkout"]).join(", "))}</em> with 0 Evidence nodes attached.`;
+      } else if (k === "conflict") {
+        const c = (h.unresolved_conflicts || [])[0] || { left_id: "D-016", right_id: "D-017", left_title: "Retry failed payments 3 times", right_title: "Never auto-retry payments" };
+        $("#healthDetail").innerHTML = `<strong>Unresolved Conflict (-20 pts):</strong> <code>${esc(c.left_id)}</code> (${esc(c.left_title)}) directly opposes <code>${esc(c.right_id)}</code> (${esc(c.right_title)}) on checkout.`;
+      } else {
+        const s = (h.stale_dependencies || [])[0] || { task_id: "T-19", decision_id: "D-003", replaced_by: "D-012" };
+        $("#healthDetail").innerHTML = `<strong>Stale Task Dependency (-15 pts):</strong> Task <code>${esc(s.task_id)}</code> still depends on superseded <code>${esc(s.decision_id)}</code> (replaced by <code>${esc(s.replaced_by || "D-012")}</code>).`;
+      }
+    }));
+
+    // Stage 05: Live Write-Back & Persistence Checks
+    $("#wbBadQuoteBtn").addEventListener("click", () => {
+      $("#wbQuoteInput").value = "we probably switch the gateway to adaptive limits";
+      $("#wbCheckQuoteBtn").click();
+    });
+    $("#wbCheckQuoteBtn").addEventListener("click", async () => {
+      const quote = $("#wbQuoteInput").value, source_text = $("#wbSourceInput").value;
+      try {
+        const resp = await fetch("/api/propose-check", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quote, source_text })
+        });
+        const res = await resp.json();
+        $("#wbResultBox").textContent = res.valid
+          ? `VERIFIED VERBATIM SUBSTRING: span=[${res.span[0]}, ${res.span[1]}]\nQuote: "${quote}"`
+          : `REJECTED (ProvenanceError): ${res.error}`;
+      } catch {
+        const idx = source_text.indexOf(quote);
+        $("#wbResultBox").textContent = idx >= 0
+          ? `VERIFIED (local check): span=[${idx}, ${idx + quote.length}]`
+          : "REJECTED (ProvenanceError): Evidence quote is not an exact verbatim substring of the source text.";
+      }
+    });
+
+    async function runWritebackAction(action) {
+      const box = $("#wbResultBox");
+      box.textContent = `Running real Relate write-back (${action}) on isolated .rl copy...`;
+      try {
+        const resp = await fetch("/api/writeback-demo", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action,
+            decision_id: "D-022",
+            title: "Adaptive token-bucket limits",
+            quote: $("#wbQuoteInput").value,
+            source_text: $("#wbSourceInput").value,
+            supersedes: "D-009",
+            reason: "Needs load-test validation before replacing D-009."
+          })
+        });
+        const res = await resp.json();
+        if (!res.ok) {
+          box.textContent = `REJECTED (${res.stage}): ${res.error}`;
+          return;
+        }
+        box.textContent = JSON.stringify({
+          proposed_status: res.proposed.status,
+          span: res.proposed.span,
+          outcome: res.outcome,
+          reopened_persisted_row: res.persisted,
+          preserved_history_edges: res.history_count
+        }, null, 2);
+      } catch {
+        box.textContent = "Start 'dg ui --db data/decisiongraph.rl' to execute live Relate write-back transactions.";
+      }
+    }
+    $("#wbAcceptBtn").addEventListener("click", () => runWritebackAction("accept"));
+    $("#wbRejectBtn").addEventListener("click", () => runWritebackAction("reject"));
+
+    $("#persistCheckBtn").addEventListener("click", async () => {
+      const box = $("#persistResultBox");
+      box.textContent = "Writing to isolated .rl store, closing client, reopening fresh RelateClient...";
+      try {
+        const resp = await fetch("/api/persistence-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const res = await resp.json();
+        box.textContent = JSON.stringify(res, null, 2);
+      } catch {
+        box.textContent = "Start 'dg ui --db data/decisiongraph.rl' to run the live restart persistence round-trip.";
+      }
+    });
+
+    $("#copySetupBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText("make setup && make seed && make demo").catch(() => {});
+      $("#copySetupNote").textContent = "Copied!";
+      setTimeout(() => { $("#copySetupNote").textContent = ""; }, 1500);
+    });
+
     addEventListener("keydown", e => {
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.key === "ArrowRight") setStage(activeStage + 1);
       else if (e.key === "ArrowLeft") setStage(activeStage - 1);
     });
 
-    // Stage 01: Interactive Swiss Horology 3D Bezel & Orbital Dial (HiDPI crisp)
-    const dialCvs = $("#dialCanvas");
-    const dialCtx = dialCvs.getContext("2d");
-    const dialDpr = Math.min(devicePixelRatio || 1, 2);
-    dialCvs.width = 360 * dialDpr;
-    dialCvs.height = 360 * dialDpr;
-    dialCtx.setTransform(dialDpr, 0, 0, dialDpr, 0, 0);
-
-    let dialRot = 0, dialTargetRot = 0, dialDragging = false, dialLastX = 0;
-    const DIAL_NODES = [
-      { id: "D-014", ang: -1.18, rx: 86, ry: 82, col: C.gold, dot: C.gold },
-      { id: "T-35", ang: 0.72, rx: 94, ry: 80, col: C.danger, dot: C.danger }
-    ];
-    dialCvs.addEventListener("pointerdown", e => { dialDragging = true; dialLastX = e.clientX; dialCvs.setPointerCapture(e.pointerId); });
-    dialCvs.addEventListener("pointermove", e => {
-      if (!dialDragging) return;
-      const dx = e.clientX - dialLastX;
-      dialTargetRot += dx * 0.01;
-      dialLastX = e.clientX;
-    });
-    dialCvs.addEventListener("pointerup", () => { dialDragging = false; });
-
-    function drawDial(now) {
-      if (activeStage !== 0) return;
-      const w = 360, h = 360, cx = w / 2, cy = h / 2;
-      dialCtx.clearRect(0, 0, w, h);
-      const idle = RM || dialDragging ? 0 : now * 0.00024;
-      dialRot += (dialTargetRot + idle - dialRot) * 0.1;
-
-      dialCtx.save();
-      // Subtle radial glow behind sphere
-      const backGlow = dialCtx.createRadialGradient(cx, cy, 12, cx, cy, 138);
-      backGlow.addColorStop(0, C.goldDim);
-      backGlow.addColorStop(1, "transparent");
-      dialCtx.fillStyle = backGlow;
-      dialCtx.beginPath(); dialCtx.arc(cx, cy, 138, 0, Math.PI * 2); dialCtx.fill();
-
-      // 60-tick outer Swiss Horology bezel
-      for (let i = 0; i < 60; i++) {
-        const a = (i / 60) * Math.PI * 2 + dialRot * 0.32;
-        const rIn = i % 15 === 0 ? 132 : i % 5 === 0 ? 136 : 139;
-        const rOut = 146;
-        dialCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.85)` : `rgba(${C.rgbText}, 0.2)`;
-        dialCtx.lineWidth = i % 15 === 0 ? 1.6 : 1;
-        dialCtx.beginPath();
-        dialCtx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
-        dialCtx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
-        dialCtx.stroke();
-      }
-
-      // Crosshair axes & outer dotted meridian
-      dialCtx.strokeStyle = `rgba(${C.rgbText}, 0.1)`;
-      dialCtx.lineWidth = 1;
-      dialCtx.setLineDash([2, 4]);
-      dialCtx.beginPath(); dialCtx.arc(cx, cy, 118, 0, Math.PI * 2); dialCtx.stroke();
-      dialCtx.beginPath();
-      dialCtx.moveTo(cx - 126, cy); dialCtx.lineTo(cx + 126, cy);
-      dialCtx.moveTo(cx, cy - 126); dialCtx.lineTo(cx, cy + 126);
-      dialCtx.stroke();
-      dialCtx.setLineDash([]);
-
-      // Degree numerals 0, 90, 180, 270
-      dialCtx.fillStyle = C.muted;
-      dialCtx.font = "500 10px monospace";
-      dialCtx.textAlign = "center";
-      dialCtx.textBaseline = "middle";
-      [["0", 0, -162], ["90", 162, 0], ["180", 0, 162], ["270", -162, 0]].forEach(([t, ox, oy]) => dialCtx.fillText(t, cx + ox, cy + oy));
-
-      // Three orthogonal / tilted 3D armillary gimbal rings
-      [
-        { rot: -0.34 + dialRot * 0.35, rx: 122, ry: 44, hi: true },
-        { rot: 0.28 - dialRot * 0.28, rx: 120, ry: 60, hi: false },
-        { rot: 1.48 + dialRot * 0.2, rx: 112, ry: 52, hi: false }
-      ].forEach(ring => {
-        dialCtx.save();
-        dialCtx.translate(cx, cy);
-        dialCtx.rotate(ring.rot);
-        dialCtx.strokeStyle = ring.hi ? `rgba(${C.rgbGold}, 0.48)` : `rgba(${C.rgbText}, 0.16)`;
-        dialCtx.lineWidth = ring.hi ? 1.25 : 1;
-        dialCtx.beginPath();
-        dialCtx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
-        dialCtx.stroke();
-        dialCtx.restore();
-      });
-
-      // Center obsidian medallion + glowing gold border + isometric hexagon cube + .RL 2026
-      const g = dialCtx.createRadialGradient(cx, cy, 4, cx, cy, 44);
-      g.addColorStop(0, C.card);
-      g.addColorStop(1, C.surface);
-      dialCtx.fillStyle = g;
-      dialCtx.strokeStyle = C.gold;
-      dialCtx.lineWidth = 1.6;
-      dialCtx.beginPath(); dialCtx.arc(cx, cy, 42, 0, Math.PI * 2); dialCtx.fill(); dialCtx.stroke();
-
-      dialCtx.save();
-      dialCtx.translate(cx, cy - 10);
-      dialCtx.strokeStyle = C.gold;
-      dialCtx.lineWidth = 1.5;
-      const hr = 11.5;
-      dialCtx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = (k * Math.PI) / 3 - Math.PI / 2;
-        const px = Math.cos(a) * hr, py = Math.sin(a) * hr;
-        k === 0 ? dialCtx.moveTo(px, py) : dialCtx.lineTo(px, py);
-      }
-      dialCtx.closePath();
-      dialCtx.stroke();
-      dialCtx.beginPath();
-      [0, 2, 4].forEach(k => {
-        const a = (k * Math.PI) / 3 - Math.PI / 2;
-        dialCtx.moveTo(0, 0);
-        dialCtx.lineTo(Math.cos(a) * hr, Math.sin(a) * hr);
-      });
-      dialCtx.stroke();
-      dialCtx.restore();
-
-      dialCtx.fillStyle = C.text;
-      dialCtx.font = "600 10px monospace";
-      dialCtx.fillText(".RL · 2026", cx, cy + 16);
-
-      // Cleanly spaced orbiting node pills (never colliding with center sphere)
-      DIAL_NODES.forEach((nd, idx) => {
-        const a = nd.ang + dialRot * (idx % 2 === 0 ? 0.55 : -0.45);
-        const x = cx + Math.cos(a) * nd.rx;
-        const y = cy + Math.sin(a) * nd.ry;
-        dialCtx.fillStyle = C.surface;
-        dialCtx.strokeStyle = nd.col;
-        dialCtx.lineWidth = 1.3;
-        dialCtx.beginPath();
-        dialCtx.roundRect(x - 26, y - 11, 52, 22, 11);
-        dialCtx.fill();
-        dialCtx.stroke();
-        dialCtx.fillStyle = C.text;
-        dialCtx.font = "600 9.5px monospace";
-        dialCtx.fillText(nd.id, x, y + 0.5);
-      });
-      dialCtx.restore();
+    function drawAll(now = performance.now()) {
+      if (activeStage === 0) heroEngine.draw(now);
+      if (activeStage === 2) blastEngine.draw(now);
     }
 
-    // Stage 02: Live Guard Diff Toggle (calls real POST /api/guard!)
-    let guardMode = "block";
-    const GUARD_DIFFS = {
-      block: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,3 @@\n def get_session(token: str):\n+  session_cache = redis.Redis(host="localhost")\n   return session_cache.get(token)`,
-      lru: `diff --git a/src/tidewater/auth/session_store.py b/src/tidewater/auth/session_store.py\n--- a/src/tidewater/auth/session_store.py\n+++ b/src/tidewater/auth/session_store.py\n@@ -13,2 +14,3 @@\n def get_session(token: str):\n+  session_cache = AuthLruCache(max_entries=4096, ttl_seconds=30)\n   return session_cache.get(token)`
-    };
-
-    async function evaluateStage2Guard(mode) {
-      guardMode = mode;
-      const diff = GUARD_DIFFS[mode];
-      const lines = diff.split("\n").slice(4);
-      const isBlock = mode === "block";
-      $("#toggleGuardBtn").textContent = isBlock ? "Switch to D-018 (LRU)" : "Replay Redis Block";
-
-      let res = { allowed: !isBlock, violations: [] };
-      try {
-        const resp = await fetch("/api/guard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ diff }) });
-        if (resp.ok) res = await resp.json();
-      } catch { /* fallback if static preview */ }
-
-      const allowed = Boolean(res.allowed);
-      $("#guardCodePre").innerHTML = lines.map(ln => {
-        if (ln.startsWith("+")) return `<span class="code-hit${allowed ? " ok" : ""}">${escapeHtml(ln)}</span>`;
-        return escapeHtml(ln);
-      }).join("\n");
-
-      $("#guardStatusPill").textContent = allowed ? "EXIT 0: ALLOWED" : "EXIT 3: BLOCKED";
-      $("#guardStatusPill").className = `status-pill${allowed ? " ok" : ""}`;
-      $("#guardReceiptBox").className = `receipt-callout${allowed ? " ok" : ""}`;
-
-      if (!allowed && res.violations?.length) {
-        const v = res.violations[0];
-        const rc = v.receipts?.[0];
-        $("#guardRcTitle").textContent = `${v.decision_id}: ${v.decision_title} (Owner: ${(v.owners || []).join(", ")})`;
-        $("#guardRcRef").textContent = rc ? rc.source_ref : "Receipt";
-        $("#guardRcQuote").textContent = rc ? `"${rc.quote}"` : v.rationale;
-      } else if (!allowed) {
-        $("#guardRcTitle").textContent = "D-014: No Redis for session storage (Owner: Maya)";
-        $("#guardRcRef").textContent = "PR-142#comment-1";
-        $("#guardRcQuote").textContent = '"Do not use Redis for session storage, last month\'s Redis failover locked out every user for 22 minutes."';
-      } else {
-        $("#guardRcTitle").textContent = "D-018: In-process LRU cache allowed (Owner: Maya)";
-        $("#guardRcRef").textContent = "docs/adr/ADR-018-auth-inprocess-lru.md";
-        $("#guardRcQuote").textContent = '"Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis."';
-      }
-    }
-    $("#toggleGuardBtn").addEventListener("click", () => evaluateStage2Guard(guardMode === "block" ? "lru" : "block"));
-
-    // Stage 03: Continuously Animated 3D Horology Gimbal & Packet Stream Blast Explorer
-    const blastCvs = $("#blastCanvas");
-    const bCtx = blastCvs.getContext("2d");
-    let bW = 540, bH = 360, bRot = 0, bTargetRot = 0, bPitch = 0.25, bDrag = false, bLastPt = [0, 0], selectedBlastId = "D-009";
-
-    function resizeBlast() {
-      const box = blastCvs.parentElement.getBoundingClientRect();
-      bW = Math.max(300, box.width); bH = Math.max(260, box.height);
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      blastCvs.width = Math.floor(bW * dpr); blastCvs.height = Math.floor(bH * dpr);
-      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    addEventListener("resize", resizeBlast);
-
-    blastCvs.addEventListener("pointerdown", e => { bDrag = true; bLastPt = [e.clientX, e.clientY]; blastCvs.setPointerCapture(e.pointerId); });
-    blastCvs.addEventListener("pointermove", e => {
-      if (!bDrag) return;
-      bTargetRot += (e.clientX - bLastPt[0]) * 0.008;
-      bPitch = Math.max(-0.5, Math.min(0.65, bPitch + (e.clientY - bLastPt[1]) * 0.006));
-      bLastPt = [e.clientX, e.clientY];
-    });
-    blastCvs.addEventListener("pointerup", () => { bDrag = false; });
-
-    let blastGraphNodes = [
-      { id: "D-009", sub: "Rate Limit", bx: -145, by: -36, col: C.gold, phase: 0.2 },
-      { id: "api-gateway", sub: "Owner: Sam", bx: -45, by: 28, col: C.gold, phase: 1.4 },
-      { id: "T-31", sub: "Tune Limits", bx: -18, by: 82, col: C.stale, phase: 2.5 },
-      { id: "T-32", sub: "Load Test", bx: 48, by: -26, col: C.stale, phase: 3.7 },
-      { id: "T-35 (Alex)", sub: "Launch Promo", bx: 128, by: 52, col: C.ok, pulse: true, phase: 4.9 }
-    ];
-    let blastEdges = [[0, 1], [1, 2], [2, 3], [3, 4]];
-
-    async function loadBlast(id) {
-      selectedBlastId = id;
-      document.querySelectorAll(".blast-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-      let b = null;
-      try {
-        const resp = await fetch(`/api/blast?id=${encodeURIComponent(id)}`);
-        if (resp.ok) b = await resp.json();
-      } catch { /* fallback if static */ }
-
-      if (id === "D-009" && (!b || b.impacted_tasks?.length)) {
-        const owners = b ? b.affected_owners.join(", ") : "Alex, Sam";
-        $("#blastHeading").textContent = "Superseding D-009 impacts Alex’s launch.";
-        $("#blastPathBox").innerHTML = `D-009 -&gt; api-gateway -&gt; T-31 -&gt; T-32 -&gt; <strong>[T-35 (${escapeHtml(owners)})]</strong>`;
-        blastGraphNodes = [
-          { id: "D-009", sub: "Rate Limit", bx: -145, by: -36, col: C.gold, phase: 0.2 },
-          { id: "api-gateway", sub: "Owner: Sam", bx: -45, by: 28, col: C.gold, phase: 1.4 },
-          { id: "T-31", sub: "Tune Limits", bx: -18, by: 82, col: C.stale, phase: 2.5 },
-          { id: "T-32", sub: "Load Test", bx: 48, by: -26, col: C.stale, phase: 3.7 },
-          { id: "T-35 (Alex)", sub: "Launch Promo", bx: 128, by: 52, col: C.ok, pulse: true, phase: 4.9 }
-        ];
-        blastEdges = [[0, 1], [1, 2], [2, 3], [3, 4]];
-      } else if (id === "D-014") {
-        $("#blastHeading").textContent = "D-014 governs auth-sessions (Maya).";
-        $("#blastPathBox").innerHTML = `D-014 -&gt; auth-sessions (Maya) | <strong>Alt: D-018</strong>`;
-        blastGraphNodes = [
-          { id: "D-014", sub: "No Redis", bx: -115, by: -20, col: C.danger, phase: 0.2 },
-          { id: "auth-sessions", sub: "Owner: Maya", bx: 10, by: 36, col: C.gold, phase: 1.6 },
-          { id: "D-018", sub: "Safe LRU", bx: 125, by: -22, col: C.ok, pulse: true, phase: 3.0 }
-        ];
-        blastEdges = [[0, 1], [2, 1]];
-      } else {
-        $("#blastHeading").textContent = "Closed D-003 still leaves T-19 stale.";
-        $("#blastPathBox").innerHTML = `D-012 -&gt; replaces D-003 -&gt; <strong>[T-19 Polling Backoff]</strong>`;
-        blastGraphNodes = [
-          { id: "D-012", sub: "Active Rule", bx: -120, by: -28, col: C.ok, phase: 0.4 },
-          { id: "D-003", sub: "Superseded", bx: 0, by: 20, col: C.muted, phase: 1.8 },
-          { id: "T-19 (Stale)", sub: "Open Task", bx: 120, by: 46, col: C.danger, pulse: true, phase: 3.2 }
-        ];
-        blastEdges = [[0, 1], [2, 1]];
-      }
-    }
-    document.querySelectorAll(".blast-btn").forEach(b => b.addEventListener("click", () => loadBlast(b.dataset.id)));
-
-    function drawBlast(now) {
-      if (activeStage !== 2) return;
-      if (Math.abs(blastCvs.parentElement.clientWidth - bW) > 2) resizeBlast();
-      const cx = bW / 2, cy = bH / 2;
-      bCtx.clearRect(0, 0, bW, bH);
-      const t = RM ? 0 : now * 0.001;
-      bRot += (bTargetRot + t * 0.14 - bRot) * 0.08;
-
-      // Rotating 60-tick outer bezel
-      for (let i = 0; i < 60; i++) {
-        const a = (i / 60) * Math.PI * 2 + bRot * 0.3;
-        const r1 = i % 15 === 0 ? 124 : i % 5 === 0 ? 129 : 132, r2 = 138;
-        bCtx.strokeStyle = i % 15 === 0 ? `rgba(${C.rgbGold}, 0.45)` : `rgba(${C.rgbText}, 0.12)`;
-        bCtx.lineWidth = i % 15 === 0 ? 1.4 : 0.8;
-        bCtx.beginPath();
-        bCtx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-        bCtx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-        bCtx.stroke();
-      }
-
-      // Three precessing 3D gimbal rings
-      [0, 1, 2].forEach(idx => {
-        bCtx.save();
-        bCtx.translate(cx, cy);
-        bCtx.rotate(bRot * (idx === 1 ? -0.55 : 0.42) + idx * 0.9);
-        bCtx.strokeStyle = idx === 1 ? C.staleDim : `rgba(${C.rgbText}, 0.12)`;
-        bCtx.lineWidth = 1;
-        bCtx.beginPath();
-        bCtx.ellipse(0, 0, 134 - idx * 14, (56 + idx * 12) * Math.cos(bPitch * 0.5), 0, 0, Math.PI * 2);
-        bCtx.stroke();
-        bCtx.restore();
-      });
-
-      // Harmonic node coordinates
-      const pts = blastGraphNodes.map(n => {
-        const ox = RM ? 0 : Math.cos(t * 0.9 + n.phase) * 7;
-        const oy = RM ? 0 : Math.sin(t * 1.1 + n.phase) * 6;
-        return { ...n, sx: cx + n.bx + ox, sy: cy + n.by + oy };
-      });
-
-      // Flowing dashed edges + dual Cypher light packets
-      for (const [i, j] of blastEdges) {
-        const a = pts[i], b = pts[j];
-        if (!a || !b) continue;
-        bCtx.save();
-        bCtx.strokeStyle = C.muted;
-        bCtx.globalAlpha = 0.55;
-        bCtx.lineWidth = 1.4;
-        bCtx.setLineDash([4, 4]);
-        if (!RM) bCtx.lineDashOffset = -t * 18;
-        bCtx.beginPath(); bCtx.moveTo(a.sx, a.sy); bCtx.lineTo(b.sx, b.sy); bCtx.stroke();
-        bCtx.setLineDash([]);
-        bCtx.globalAlpha = 1;
-
-        if (!RM) {
-          [0, 0.5].forEach(off => {
-            const p = (t * 0.48 + off + i * 0.15) % 1;
-            const px = a.sx + (b.sx - a.sx) * p;
-            const py = a.sy + (b.sy - a.sy) * p;
-            bCtx.fillStyle = off === 0 ? C.gold : C.ok;
-            bCtx.beginPath(); bCtx.arc(px, py, 3.2, 0, Math.PI * 2); bCtx.fill();
-          });
-        }
-        bCtx.restore();
-      }
-
-      // Floating node cards + expanding emerald pulse
-      for (const n of pts) {
-        if (n.pulse && !RM) {
-          const rPulse = ((t * 1.2) % 1);
-          bCtx.save();
-          bCtx.globalAlpha = (1 - rPulse) * 0.55;
-          bCtx.strokeStyle = n.col;
-          bCtx.lineWidth = 1.8;
-          bCtx.beginPath();
-          bCtx.roundRect(n.sx - 44 - rPulse * 14, n.sy - 17 - rPulse * 8, 88 + rPulse * 28, 34 + rPulse * 16, 10);
-          bCtx.stroke();
-          bCtx.restore();
-        }
-        bCtx.save();
-        bCtx.fillStyle = C.card;
-        bCtx.strokeStyle = n.col;
-        bCtx.lineWidth = 1.6;
-        bCtx.beginPath();
-        bCtx.roundRect(n.sx - 44, n.sy - 17, 88, 34, 8);
-        bCtx.fill(); bCtx.stroke();
-        bCtx.fillStyle = C.text;
-        bCtx.font = "600 10.5px monospace";
-        bCtx.textAlign = "center";
-        bCtx.fillText(n.id, n.sx, n.sy - 2);
-        bCtx.fillStyle = C.muted;
-        bCtx.font = "400 9px sans-serif";
-        bCtx.fillText(n.sub, n.sx, n.sy + 10);
-        bCtx.restore();
-      }
+    function loop(now) {
+      if (motionEnabled) drawAll(now);
+      requestAnimationFrame(loop);
     }
 
-    // Stage 04: Live Health Gauge & Issue Cards
-    function renderHealth(h) {
-      liveHealth = h;
-      const score = Number(h.score ?? 55);
-      $("#gaugeScore").textContent = String(score);
-      $("#inspectHealthBtn").textContent = `Inspect Audit (${score}/100)`;
-      const circumference = 2 * Math.PI * 54;
-      $("#gaugeArc").setAttribute("stroke-dashoffset", String((circumference * (1 - score / 100)).toFixed(2)));
-    }
-    document.querySelectorAll(".issue-card").forEach(card => {
-      const act = () => {
-        document.querySelectorAll(".issue-card").forEach(c => c.setAttribute("aria-pressed", String(c === card)));
-        const k = card.dataset.kind;
-        if (k === "gap") {
-          const g = liveHealth.evidence_gaps?.[0] || { id: "D-011", title: "Adopt feature flags", components: ["checkout"] };
-          $("#healthDetail").innerHTML = `<strong>Evidence Gap (-10 pts):</strong> ${escapeHtml(g.id)} (${escapeHtml(g.title)}) constrains <em>${escapeHtml((g.components || ["checkout"]).join(", "))}</em> with 0 attached verbatim receipts.`;
-        } else if (k === "conflict") {
-          const c = liveHealth.unresolved_conflicts?.[0] || { left_id: "D-016", right_id: "D-017", left_title: "Retry failed payments 3 times", right_title: "Never auto-retry payments" };
-          $("#healthDetail").innerHTML = `<strong>Conflict (-20 pts):</strong> ${escapeHtml(c.left_id)} (${escapeHtml(c.left_title)}) directly opposes ${escapeHtml(c.right_id)} (${escapeHtml(c.right_title)}).`;
-        } else {
-          const s = liveHealth.stale_dependencies?.[0] || { task_id: "T-19", decision_id: "D-003", replaced_by: "D-012" };
-          $("#healthDetail").innerHTML = `<strong>Stale Task (-15 pts):</strong> ${escapeHtml(s.task_id)} still depends on superseded ${escapeHtml(s.decision_id)} (replaced by ${escapeHtml(s.replaced_by || "D-012")}).`;
-        }
-      };
-      card.addEventListener("click", act);
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
-    });
-    $("#inspectHealthBtn").addEventListener("click", () => {
-      const c = liveHealth.counts || {}, p = liveHealth.penalties || {};
-      $("#healthDetail").innerHTML = `<strong>Full Deterministic Audit (${liveHealth.score}/100):</strong> ${c.evidence_gaps ?? 1} gap (-${p.evidence_gaps ?? 10}) + ${c.unresolved_conflicts ?? 1} conflict (-${p.unresolved_conflicts ?? 20}) + ${c.stale_dependencies ?? 1} stale dep (-${p.stale_dependencies ?? 15}) = <strong>${liveHealth.total_issues ?? 3} issues</strong>.`;
-    });
+    function applyGraphData(data) {
+      graphData = data;
+      const st = data.store || {};
+      const isLive = Boolean(data.live);
+      $("#liveBadge").className = `live-badge${isLive ? "" : " offline"}`;
+      $("#liveBadgeText").textContent = isLive
+        ? `LOCAL GRAPH · ${st.node_count ?? 113}N / ${st.rel_count ?? 139}R`
+        : "STATIC FIXTURE SNAPSHOT";
+      $("#offlineNotice").classList.toggle("visible", !isLive);
 
-    // Stage 05: Interactive Terminal Cards + Real Measured Outputs
-    const TERM_SCRIPTS = {
-      demo: {
-        cmd: ">_ make setup && make seed && make demo",
-        lines: [
-          ["[1/3] relate schema init data/decisiongraph.rl ", "OK", "ok"],
-          ["[2/3] seeded Tidewater (11 decisions, 113 nodes, 139 rels) ", "OK", "ok"],
-          ["[3/3] dg guard D-014 · dg blast D-009 · dg health 55/100 ", "READY", "warn"]
-        ]
-      },
-      guard: {
-        cmd: ">_ dg guard --staged --repo .",
-        lines: [
-          ["[DIFF] src/tidewater/auth/session_store.py (+import redis) ", "BLOCKED (EXIT 3)", "warn"],
-          ["[RULE] D-014 forbids 'redis' · PR-142#comment-1 (Owner: Maya) ", "RECEIPT VERIFIED", "ok"],
-          ["[ALT]  Use D-018 bounded in-process LRU cache ", "ACTIONABLE", "ok"]
-        ]
-      },
-      mcp: {
-        cmd: ">_ relate serve --database data/decisiongraph.rl --mcp stdio --read-only",
-        lines: [
-          ["[MCP] tools exposed: read_cypher, get_schema ", "CONNECTED", "ok"],
-          ["[MEM] .agents/mcp_config.json verified via stdio JSON-RPC ", "OK", "ok"],
-          ["[SEC] read-only mode enforced at server boundary ", "SAFE", "ok"]
-        ]
-      },
-      bench: {
-        cmd: ">_ python scripts/bench.py --iterations 3",
-        lines: [
-          ["[STORE] 94,208 bytes · 113 nodes · 139 rels (backend=cli) ", "COMPACT", "ok"],
-          ["[QUERY] search_ft 33.90ms · brief 85.69ms · blast D-009 92.97ms ", "MEASURED", "ok"],
-          ["[TEST]  pytest: 33 passed + 1 live socket passed · ruff: 0 errors ", "GREEN", "warn"]
-        ]
-      }
-    };
-    let activeTerm = "demo", termAnimTimer = 0;
-    function renderTerminal(key, animate = true) {
-      activeTerm = key;
-      clearTimeout(termAnimTimer);
-      document.querySelectorAll(".term-tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === key)));
-      const data = TERM_SCRIPTS[key];
-      $("#termCmdLine").textContent = data.cmd;
-      const box = $("#termLines");
-      box.innerHTML = "";
-      data.lines.forEach(([txt, tag, cls], idx) => {
-        const show = () => {
-          const d = document.createElement("div");
-          d.innerHTML = `${escapeHtml(txt)}<strong class="${cls}">${escapeHtml(tag)}</strong>`;
-          box.appendChild(d);
-        };
-        if (animate && !RM) termAnimTimer = setTimeout(show, idx * 240);
-        else show();
-      });
-    }
-    document.querySelectorAll(".term-tab").forEach(b => b.addEventListener("click", () => renderTerminal(b.dataset.tab, true)));
-    $("#replayTermBtn").addEventListener("click", () => renderTerminal(activeTerm, true));
-    $("#copyTermBtn").addEventListener("click", () => {
-      const cmdText = TERM_SCRIPTS[activeTerm].cmd.replace(/^>_\s*/, "");
-      navigator.clipboard?.writeText(cmdText).catch(() => {});
-      $("#termCopyNote").textContent = "Copied!";
-      setTimeout(() => { $("#termCopyNote").textContent = ""; }, 1500);
-    });
+      $("#ovStoreMeta").textContent = `${data.db_path || "data/decisiongraph.rl"} (${(st.total_bytes || 94208).toLocaleString()} B)`;
+      $("#ovGraphCounts").textContent = `${(data.decisions || []).length} decisions · ${(data.components || []).length} components · ${(data.tasks || []).length} tasks`;
+      $("#heroQueryTiming").textContent = isLive ? `Live Relate (${st.backend}) · ${data.query_ms} ms` : "Fixture snapshot (offline preview)";
+      $("#storeLiveBox").textContent = JSON.stringify({
+        live_relate: isLive,
+        db_path: data.db_path,
+        backend: st.backend,
+        layout: st.layout,
+        nodes: st.node_count,
+        relationships: st.rel_count,
+        bytes: st.total_bytes,
+        constraints: st.constraints_count,
+        indexes: st.indexes_count,
+        live_query_ms: data.query_ms ?? null
+      }, null, 2);
 
-    function frame(now) {
-      requestAnimationFrame(frame);
-      drawDial(now);
-      drawBlast(now);
+      if (data.health) renderHealth(data.health);
+      setHeroMode(heroMode);
+      setBlastMode("D-009");
     }
 
     async function bootstrap() {
-      renderTerminal("demo", false);
-      evaluateStage2Guard("block");
-      loadBlast("D-009");
+      heroEngine.resize();
+      blastEngine.resize();
+      addEventListener("resize", () => { heroEngine.resize(); blastEngine.resize(); drawAll(); });
+
+      $("#guardDiffInput").value = PRESET_DIFFS["auth-redis"].diff;
+      applyGraphData(FIXTURE_FALLBACK);
+
       try {
         const resp = await fetch("/api/graph");
         if (resp.ok) {
-          liveGraph = await resp.json();
-          if (liveGraph.health) renderHealth(liveGraph.health);
+          const live = await resp.json();
+          applyGraphData(live);
         }
-      } catch { /* works standalone too */ }
-      requestAnimationFrame(frame);
+      } catch { /* offline static preview banner already shown */ }
+
+      await Promise.all([
+        runOverviewGuard("auth-redis"),
+        runStage2Guard(PRESET_DIFFS["auth-redis"].diff, "auth-redis")
+      ]);
+      drawAll();
+      requestAnimationFrame(loop);
     }
+
     bootstrap();
   })();
   </script>

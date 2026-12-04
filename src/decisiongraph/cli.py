@@ -180,6 +180,15 @@ def _print_blast_human(res: dict[str, Any]) -> None:
 def _print_health_human(res: dict[str, Any]) -> None:
     print(f"=== DecisionGraph Health: {res['score']}/100 ({res['status'].upper()}) ===")
     print(f"Total issues: {res['total_issues']}")
+    pen = res.get("penalties", {})
+    cnt = res.get("counts", {})
+    terms = [
+        f"-{pen[k]} ({cnt[k]} {k.replace('_', ' ')})"
+        for k in ("evidence_gaps", "unowned_decisions", "circular_blocks", "stale_dependencies", "unresolved_conflicts")
+        if pen.get(k, 0) > 0
+    ]
+    formula = " ".join(terms) if terms else "-0 (no penalties)"
+    print(f"Calculation:  100 {formula} = {res['score']}/100")
     print("\nEvidence gaps:")
     for g in res["evidence_gaps"]:
         print(f"  - {g['id']}: {g['title']} (components: {', '.join(g['components']) or 'none'})")

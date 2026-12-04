@@ -593,6 +593,8 @@ class RelateClient:
                         conn.rollback()
                         if isinstance(exc, RelateClientError):
                             raise
+                        if not any(hasattr(exc, attr) for attr in ("kind", "tck_class", "neo4j_code", "gql_status")):
+                            raise
                         raise _map_native_exception(exc) from exc
                     finally:
                         conn.autocommit = True

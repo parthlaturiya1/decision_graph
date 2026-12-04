@@ -34,11 +34,11 @@ DecisionGraph runs directly on **Relate** (`relate-db >= 1.5.0`) using only feat
 
 - **Embedded single-file store (`data/decisiongraph.rl`):** Zero external database daemon or Docker container required; the seeded Tidewater graph lives in one `94,208`-byte `.rl` bundle.
 - **Persistent Cypher + parameterized queries (`--fetch-params`):** Deterministic query execution over 9 node labels and 13 relationship types with explicit JSON parameter binding.
-- **Constraints & Indexes:** Uniqueness constraints (`Decision.id`, `Source.id`, `Evidence.id`, `Component.name`, `File.path`, `Task.id`, `Person.name`, `Agent.id`, `Tag.name`), 3 range indexes (`Decision.status`, `Decision.decided_at`, `Evidence.source_id`), and 1 full-text index (`decision_ft` over `Decision.title` & `Decision.rationale`).
-- **Single-statement write transactions & conflict retry:** Write-back supersession updates old and new decisions in one Cypher transaction; transient write-lock conflicts (Relate CLI exit code `5`) trigger automatic backoff retry without partial corruption.
+- **Constraints & Indexes:** Uniqueness constraints (`Decision.id`, `Source.id`, `Evidence.id`, `Component.name`, `File.path`, `Task.id`, `Person.name`, `Agent.id`, `Commit.sha`), 3 explicit range indexes (`Decision.status`, `Source.type`, `Task.status`), and 1 full-text index (`decision_ft` over `Decision.title` & `Decision.rationale`).
+- **Single-statement write transactions & conflict retry:** Write-back supersession updates old and new decisions in one Cypher transaction; transient write-lock conflicts (exit code `5` / retryable native conflict) trigger automatic backoff retry without partial corruption.
 - **Built-in read-only MCP server:** `relate serve --database data/decisiongraph.rl --mcp stdio --read-only` exposes `read_cypher` and `get_schema` directly to Antigravity/IDE agents via `.agents/mcp_config.json`.
 
-> **Environment Note (Windows App Control):** On hosts where OS policy blocks unsigned native Cython binaries (`_native.pyd`), `RelateClient` transparently executes through `relate.exe` CLI subprocesses with identical schema, transaction, and persistence guarantees.
+> **Environment Note (Dual Backend):** `RelateClient` uses native `relate-db` Cython bindings (`relate.connect`) when available, and automatically falls back to `relate.exe` CLI subprocesses on hosts where OS policy (e.g. Windows App Control) blocks `_native.pyd`, with identical schema, transaction, and persistence guarantees.
 
 ---
 
@@ -57,7 +57,7 @@ DecisionGraph runs directly on **Relate** (`relate-db >= 1.5.0`) using only feat
   CLI / Deterministic Core            Agent & Human Surfaces
   • dg brief <files>                  • tidewater/AGENTS.md guardrail workflow
   • dg guard --diff <patch>           • relate serve --mcp stdio --read-only
-  • dg blast <decision_id>            • dg ui (offline 3D/4D web studio, 0 CDN)
+  • dg blast <decision_id>            • dg ui (offline 3D web studio, 0 CDN)
   • dg health / search / history
   • dg propose | accept | reject
   • dg bootstrap-repo | install-hook      • Enforce staged git commits automatically
@@ -67,8 +67,8 @@ DecisionGraph runs directly on **Relate** (`relate-db >= 1.5.0`) using only feat
 
 ## Graph Model
 
-- **9 Node Labels:** `Decision`, `Source`, `Evidence`, `Component`, `File`, `Task`, `Person`, `Agent`, `Tag`
-- **13 Relationship Types:** `SUPPORTED_BY`, `FROM`, `PROPOSED`, `OWNS`, `CONSTRAINS`, `PART_OF`, `DEPENDS_ON`, `BLOCKS`, `ASSIGNED_TO`, `SUPERSEDES`, `ALTERNATIVE_TO`, `CONFLICTS_WITH`, `TAGGED`
+- **9 Node Labels:** `Person`, `Agent`, `Component`, `File`, `Commit`, `Decision`, `Evidence`, `Source`, `Task`
+- **13 Relationship Types:** `OWNS`, `PART_OF`, `CONSTRAINS`, `TOUCHES`, `SUPERSEDES`, `IMPLEMENTS`, `CONFLICTS_WITH`, `SUPPORTED_BY`, `FROM`, `DEPENDS_ON`, `BLOCKS`, `ASSIGNED_TO`, `PROPOSED`
 - **Provenance Invariant (`Evidence` Gate):** Every `Evidence` node requires an exact verbatim substring (`source.text[span_start:span_end] == quote`) validated before ingestion and before `dg propose` write-back. History is never deleted or overwritten.
 
 ---
@@ -126,7 +126,7 @@ Active Decisions (3):
     Receipt [docs/adr/ADR-018-auth-inprocess-lru.md]: "Use a bounded in-process LRU cache (max 4,096 entries, 30-second TTL) for auth session lookups as the sanctioned alternative to Redis."
 ```
 
-### 2. Guard blocks prohibited Redis diff (Exit Code `3`)
+### 2. Guard blocks prohibited Redis diff (Exit Code `3`) and allows `D-018` / `D-021`
 ```text
 === DecisionGraph Guard: BLOCK ===
 Touched files:      src/tidewater/auth/session_store.py
@@ -139,6 +139,8 @@ Violations (1):
     Receipt [PR-142#comment-1]: "Do not use Redis for session storage — last month's Redis failover locked out every user for 22 minutes."
     Allowed alternative: D-018 — In-process LRU cache allowed for auth lookups
 ```
+
+Switching `session_store.py` to `AuthLruCache` (`D-018`) or using `redis` inside `src/tidewater/catalog/read_through_cache.py` (`D-021`) both return `=== DecisionGraph Guard: ALLOW ===` (Exit Code `0`), proving component-scoped graph enforcement.
 
 ### 3. 4-Hop Downstream Blast Radius (`dg blast D-009`)
 ```text
@@ -158,9 +160,16 @@ Impacted Tasks (3):
 ```text
 === DecisionGraph Health: 55/100 (CRITICAL) ===
 Total issues: 3
+Calculation:  100 -10 (1 evidence gaps) -15 (1 stale dependencies) -20 (1 unresolved conflicts) = 55/100
 
 Evidence gaps:
   - D-011: Adopt feature flags (components: checkout)
+
+Unowned / orphan decisions:
+  - none
+
+Circular BLOCKS:
+  - none
 
 Stale task dependencies:
   - T-19 (Verify order polling backoff) depends on superseded D-003 (replaced by D-012)
@@ -169,26 +178,37 @@ Unresolved conflicts:
   - D-016 (Retry failed payments 3 times) CONFLICTS_WITH D-017 (Never auto-retry payments)
 ```
 
+### 5. Gated Write-Back & Restart Persistence
+- **Verbatim provenance gate:** `validate_evidence_quote()` in [`src/decisiongraph/schema.py`](src/decisiongraph/schema.py) checks `source.text[span_start:span_end] == quote` (exact substring match). `dg propose` exits with code `5` (`ProvenanceError`) on paraphrased quotes without writing to Relate.
+- **Atomic supersession:** `dg accept <id>` closes the previous Decision (`status = 'superseded'`, `valid_until`), activates the new Decision (`status = 'active'`, `valid_from`), and creates `[:SUPERSEDES]` in a single Relate transaction with automatic retry on write conflict; `dg reject <id>` records `status = 'rejected'` without deleting history.
+- **Restart persistence:** `scripts/spike.py` and `POST /api/persistence-check` write to a `.rl` bundle, close the client/process, reopen a fresh `RelateClient`, and read back the persisted nodes and edges.
+
 ---
 
 ## Benchmarks (`make bench`)
 
-Measured directly on this workspace via `python scripts/bench.py --iterations 3` (`backend: cli`, Windows host using the `relate.exe` CLI subprocess fallback over the `94,208`-byte `.rl` store containing `113` nodes and `139` relationships):
+Measured directly on this workspace via `python scripts/bench.py --iterations 3` (`backend: native`, over the seeded `113`-node / `139`-relationship `.rl` store; the seeded `data/decisiongraph.rl` bundle is `94,208` bytes before benchmark write-back):
 
 | Metric / Operation | Min (ms) | Median (ms) | p95 (ms) |
 | :--- | ---: | ---: | ---: |
-| Fixture build (`build_fixture.py`) | — | 10669.74 | — |
-| Cold ingest (`ingest_fixture`) | — | 3897.47 | — |
-| `propose_decision` (with quote check) | — | 155.30 | — |
-| `accept_decision` (atomic supersession) | — | 81.10 | — |
-| `brief` (`session_store.py`) | 82.68 | 85.69 | 85.69 |
-| `guard_block` (`redis` on auth) | 87.69 | 94.61 | 94.61 |
-| `guard_allow` (`redis` on catalog) | 81.43 | 85.86 | 85.86 |
-| `blast` (`D-009`, 4 hops) | 84.70 | 92.97 | 92.97 |
-| `search_ft` (`decision_ft` query) | 28.18 | 33.90 | 33.90 |
-| `health` (full integrity audit) | 104.23 | 104.88 | 104.88 |
+| Fixture build (`build_fixture.py`) | — | 33336.00 | — |
+| Cold ingest (`ingest_fixture`) | — | 811.39 | — |
+| `propose_decision` (with quote check) | — | 39.86 | — |
+| `accept_decision` (atomic supersession) | — | 7.69 | — |
+| `brief` (`session_store.py`) | 2.33 | 5.25 | 5.25 |
+| `guard_block` (`redis` on auth) | 2.80 | 2.82 | 2.82 |
+| `guard_allow` (`redis` on catalog) | 1.78 | 1.80 | 1.80 |
+| `blast` (`D-009`, 4 hops) | 1.68 | 3.49 | 3.49 |
+| `search_ft` (`decision_ft` query) | 1.04 | 1.18 | 1.18 |
+| `health` (full integrity audit) | 4.64 | 4.88 | 4.88 |
 
-*Note: Per-query latencies above include Windows `relate.exe` subprocess startup overhead (~`30–100 ms`). On Linux CI where `relate._native` Cython bindings load natively, in-process timings are expected to be lower (**UNVERIFIED** on Windows due to App Control policy blocking `_native.pyd`).*
+---
+
+## Verification (`pytest` & `ruff`)
+
+- `ruff check .`: `All checks passed!` (`0` errors)
+- `pytest -v`: `33 passed, 1 skipped` (`test_ui_create_server_live_socket_when_permitted` skips automatically inside restricted loopback sandboxes; live `dg ui` HTTP/JSON endpoints are additionally verified via `_FakeSocket` and live server probes on `http://127.0.0.1:8765/`)
+- `python scripts/spike.py`: verifies `.rl` store creation in one OS process (`pid=27732`) and read-back in a separate OS process (`pid=10112`)
 
 ---
 
@@ -208,9 +228,10 @@ All people (`Maya`, `Alex`, `Sam`, `Jo`, `Priya`), components (`auth-sessions`, 
 
 ## AI & Tooling Disclosure
 
-- **Coding & Architecture Agent:** Built in **Google Antigravity** (AI coding agent powered by **Gemini** models) for scaffolding, graph schema, deterministic core, CLI, tests, and the offline HTML5 3D/4D canvas studio.
-- **UI Quality Linting:** [`Nutlope/hallmark`](https://github.com/Nutlope/hallmark) (`sloplint.mjs`) ran locally as an offline HTML/CSS quality checker on the static frontend.
-- **Runtime Dependencies:** `relate-db >= 1.5.0`, Python 3.12+ stdlib (`http.server`, `json`, `argparse`, `pathlib`), `pytest`, and `ruff`. All `decisiongraph` core reasoning and `dg ui` runtime require zero external API calls and zero network CDNs.
+- **Graph Database:** **Relate by Neo4j** (`relate-db >= 1.5.0`, `relate` CLI `v1.5.0`, Apache 2.0 binary) for embedded `.rl` persistence, Cypher traversal, constraints/indexes, full-text search, and read-only MCP (`relate serve --mcp stdio --read-only`).
+- **AI Coding Agents & Models Used:** Built with **Google Antigravity** (AI coding assistant powered by **Gemini** models, including Gemini 4 Hydrogen for the final audit/3D UI overhaul and earlier Gemini models for initial scaffolding, tests, and documentation).
+- **Third-Party Tools & Runtime Dependencies:** Python 3.12+ stdlib (`http.server`, `ast`, `json`, `argparse`, `pathlib`, `subprocess`), `git`, `pytest`, `ruff`, and [`Nutlope/hallmark`](https://github.com/Nutlope/hallmark) (`sloplint.mjs` used during earlier UI prototyping).
+- **Runtime Network Isolation:** DecisionGraph's deterministic reasoning core (`brief`, `guard`, `blast`, `health`, `propose`/`accept`/`reject`) and offline `dg ui` require zero external API calls, zero LLM calls, and zero network CDNs.
 
 ---
 
