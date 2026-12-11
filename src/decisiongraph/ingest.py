@@ -57,7 +57,11 @@ DECISION_STATUS = {
     "D-016": "active", "D-017": "active", "D-011": "active",
 }
 
-DECISION_FORBID = {"D-014": ["redis"]}
+DECISION_FORBID = {
+    "D-014": ["redis"],
+    # D-017 forbids retries, which contradicts the still-active D-016.
+    "D-017": ["auto.?retry", "retry.{0,15}payments?"],
+}
 
 DECIDED_AT = "2024-01-10T00:00:00"
 TASKS = [

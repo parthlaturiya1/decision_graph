@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
+from decisiongraph import decisions as decision_logic
 from decisiongraph.relate_client import RelateClient, RelateError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,25 +45,34 @@ def brief(client: RelateClient, component: str) -> int:
 
 
 def guard(client: RelateClient, component: str, plan: str) -> int:
-    rows = _decisions(client, component)
-    violations: list[tuple[str, str, str]] = []
-    for row in rows:
-        for pattern in row.get("forbid_patterns") or []:
-            try:
-                match = re.search(pattern, plan, flags=re.IGNORECASE)
-            except re.error as exc:
-                print(f"Invalid stored guard pattern on {row['id']}: {exc}", file=sys.stderr)
-                return 2
-            if match:
-                violations.append((row["id"], row["title"], match.group(0)))
-    if violations:
-        print(f"BLOCKED · plan conflicts with {len(violations)} active decision(s)")
-        for decision_id, title, matched in violations:
-            print(f"  {decision_id} {title}: matched “{matched}”")
-        print("Review the linked decision receipts before implementation.")
+    try:
+        report = decision_logic.guard_report(client, component, plan)
+    except ValueError as exc:
+        print(f"Invalid stored guard pattern: {exc}", file=sys.stderr)
+        return 2
+    if report["verdict"] == "blocked":
+        print(f"BLOCKED · plan conflicts with {len(report['matches'])} active decision(s)")
+        for match in report["matches"]:
+            decision = match["decision"]
+            print(f"\n  {decision['id']} {decision['title']}: matched “{match['matched']}”")
+            print(f"    Rationale: {decision.get('rationale') or 'none recorded'}")
+            if match["owners"]:
+                print(f"    Owner: {', '.join(match['owners'])}")
+            for receipt in match["receipts"]:
+                print(f"    Receipt: “{receipt['quote']}” [{receipt.get('source') or 'source'}]")
+            if not match["receipts"]:
+                print("    Evidence gap: no source quote is attached.")
+            for older in match["supersedes"]:
+                print(f"    Supersedes {older['id']} {older['title']}")
+            for newer in match["superseded_by"]:
+                print(f"    Superseded by {newer['id']} {newer['title']}")
+            for conflict in match["conflicts"]:
+                print(f"    Conflicts with {conflict['id']} {conflict['title']}")
+        print("\nReview the linked decision receipts before implementation.")
         return 2
     print(f"CLEAR · no configured guard pattern matched for {component}.")
-    print("This deterministic check covers stored forbid patterns only.")
+    print(f"Checked {report['checked']} active decision(s). "
+          "This deterministic check covers stored forbid patterns only.")
     return 0
 
 

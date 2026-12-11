@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DecisionGraph · decisions with receipts</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060a12;--bg2:#0b1322;--panel:#0d1626ee;--line:#223252;--line2:#2e4368;
+  --text:#eaf1ff;--muted:#8ea0bb;--cyan:#4de2ff;--green:#3ddc97;--gold:#ffc65c;
+  --red:#ff5470;--violet:#a78bfa;--pink:#f472b6;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--text);overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 42%,#132238 0%,#070c16 62%,#04070d 100%);
+  font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;
+}
+#view{position:fixed;inset:0}
+a{color:var(--cyan)}
+
+/* ---------- header ---------- */
+header{
+  position:fixed;z-index:5;top:0;left:0;right:0;height:64px;padding:0 18px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,#070d18f2,#070d1800);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:26px;height:26px;flex:0 0 auto;filter:drop-shadow(0 0 10px #4de2ff88)}
+.brand h1{margin:0;font-size:17px;letter-spacing:.03em;font-weight:650}
+.brand .sub{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;
+  border:1px solid #2b3f60;background:#0c1729cc;font-size:11px;color:#b9c9e2;
+}
+.badge .live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* ---------- panels ---------- */
+.panel{
+  position:fixed;z-index:4;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 20px 60px #00000066,inset 0 1px 0 #ffffff0a;
+  backdrop-filter:blur(14px);
+}
+.caption{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:#7c8ea9;font-weight:600}
+
+/* left dashboard */
+#dash{top:76px;left:16px;width:252px;padding:15px}
+.score-row{display:flex;align-items:flex-end;gap:8px;margin:4px 0 2px}
+.score{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--green);
+  text-shadow:0 0 26px #3ddc9755}
+.score small{font-size:12px;color:var(--muted);font-weight:500}
+#health-status{font-size:12px;color:var(--muted);margin-bottom:10px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:7px 0;
+  border-bottom:1px solid #17233a;font-size:12.5px;color:#c3d2e8}
+.stat:last-of-type{border-bottom:0}
+.stat b{font-variant-numeric:tabular-nums;color:var(--text)}
+.stat b.warn{color:var(--gold)}
+.stat b.bad{color:var(--red)}
+.legend-title{margin:12px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:11.5px;color:#b6c6de}
+.key{display:flex;gap:7px;align-items:center;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.hint{margin-top:12px;font-size:11px;color:#7084a1;line-height:1.5}
+.hint b{color:#a8bcd8;font-weight:600}
+
+/* right panel */
+#side{top:76px;right:16px;bottom:58px;width:378px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:10px 10px 0}
+.tab{
+  flex:1;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:#93a6c2;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.tab:hover{color:#dbe7f8;background:#132139}
+.tab.active{color:#eaf4ff;background:#152643;border-color:#2c4468;box-shadow:0 0 0 1px #4de2ff22 inset}
+.tab-body{flex:1;overflow:auto;padding:14px;display:none}
+.tab-body.active{display:block}
+.tab-body::-webkit-scrollbar{width:8px}
+.tab-body::-webkit-scrollbar-thumb{background:#22314d;border-radius:8px}
+
+label.field{display:block;margin:12px 0 6px;font-size:11.5px;color:#93a6c2;font-weight:600}
+select,input[type=text],input[type=search],input[type=date]{
+  width:100%;padding:9px 10px;background:#0a1423;color:var(--text);
+  border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;
+}
+select:focus,input:focus{outline:none;border-color:#3d7ea6;box-shadow:0 0 0 3px #4de2ff1f}
+.plan-input{min-height:64px;resize:vertical}
+button{
+  font:inherit;font-size:13px;color:var(--text);background:#132139;border:1px solid var(--line2);
+  border-radius:9px;padding:8px 12px;cursor:pointer;transition:.15s;
+}
+button:hover{border-color:#4a6f9e;background:#182a46}
+button.primary{
+  width:100%;margin-top:12px;padding:11px;font-weight:650;letter-spacing:.01em;
+  background:linear-gradient(180deg,#1b8fb8,#12628a);border-color:#39c7ec;
+  box-shadow:0 10px 26px #0d9fd44a;
+}
+button.primary:hover{background:linear-gradient(180deg,#22a6d3,#15719f)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{
+  font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid #2a3d5d;
+  background:#0c1728;color:#a9bcd8;cursor:pointer;
+}
+.chip:hover{border-color:#4de2ff88;color:#dff4ff}
+.muted{color:var(--muted);font-size:12px}
+.tiny{font-size:10.5px;color:#7084a1}
+
+/* guard results */
+#guard-result{margin-top:14px}
+.verdict{border-radius:12px;border:1px solid var(--line);background:#0a1322;padding:12px;margin-bottom:10px}
+.verdict.blocked{border-color:#5a2436;background:linear-gradient(180deg,#1d0f18,#0c1421)}
+.verdict.clear{border-color:#1f4a3a;background:linear-gradient(180deg,#0c1a19,#0b1421)}
+.verdict-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:4px 9px;border-radius:999px}
+.pill.blocked{background:#ff547022;color:#ff8098;border:1px solid #ff547055}
+.pill.clear{background:#3ddc9722;color:#7cf0be;border:1px solid #3ddc9755}
+.verdict-title{font-size:13px;font-weight:650;color:#e6eefc}
+.match{margin-top:12px;padding-top:12px;border-top:1px dashed #24344f}
+.match:first-of-type{border-top:0;padding-top:6px}
+.match-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.match-id{font-family:"Cascadia Code",ui-monospace,monospace;font-size:11.5px;color:var(--gold);
+  background:#3a2a0f66;border:1px solid #6b4f1f;padding:2px 6px;border-radius:6px}
+.match-title{font-size:13px;font-weight:600;color:#eaf2ff}
+.hit{
+  display:inline-block;margin-top:8px;font-family:ui-monospace,monospace;font-size:11.5px;
+  color:#ffc2cf;background:#3a1220;border:1px solid #6d2a3c;padding:2px 7px;border-radius:6px;
+}
+.meta{font-size:11.5px;color:#93a6c2;margin-top:7px}
+.meta b{color:#cfdcef;font-weight:600}
+blockquote{
+  margin:9px 0 0;padding:8px 11px;border-left:2px solid var(--green);
+  background:#0e1f1c;border-radius:0 8px 8px 0;color:#c8f5e2;font-size:12px;
+}
+blockquote cite{display:block;margin-top:5px;font-style:normal;font-size:10.5px;color:#6f8f86;
+  font-family:ui-monospace,monospace}
+details{margin-top:10px}
+details summary{cursor:pointer;font-size:11.5px;color:#8fb6d8}
+details pre{
+  margin:8px 0 0;padding:10px;border-radius:8px;background:#070d18;border:1px solid #1b2942;
+  font-size:10.5px;line-height:1.45;color:#9fd6ef;overflow:auto;max-height:200px;white-space:pre-wrap;
+}
+
+/* explore */
+#search-results{display:grid;gap:5px;margin-top:7px;max-height:180px;overflow:auto}
+#search-results button{text-align:left;font-size:12px;padding:7px 9px}
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+#detail{margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;background:#0a1322;padding:13px}
+.card h3{margin:0 0 3px;font-size:14.5px}
+.card .id{font-family:ui-monospace,monospace;font-size:11px;color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #16223a}
+.row:last-child{border-bottom:0}
+.row span:last-child{color:#cfdcef;text-align:right}
+.empty{color:#7084a1;font-size:12px;padding:8px 0}
+.trail{font-size:11.5px;color:#9db0cb;margin-top:8px;line-height:1.6}
+.trail code{font-family:ui-monospace,monospace;color:#7fd8f0;font-size:10.5px}
+
+/* scene extras */
+#status{
+  position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:17px;
+  font-size:11.5px;color:#7f93b0;background:#0a1220cc;border:1px solid #1c2942;
+  padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:min(640px,60vw);overflow:hidden;
+  text-overflow:ellipsis;backdrop-filter:blur(8px);
+}
+#reset{
+  position:fixed;z-index:4;right:16px;bottom:16px;font-size:11.5px;padding:6px 11px;
+  background:#0a1220cc;border:1px solid #1c2942;border-radius:999px;color:#9db0cb;
+}
+#node-tip{
+  position:fixed;z-index:6;display:none;pointer-events:none;max-width:260px;
+  background:#0a1322f2;border:1px solid #2c4468;border-radius:10px;padding:9px 11px;
+  font-size:12px;box-shadow:0 12px 30px #00000080;
+}
+#node-tip b{display:block;font-size:12.5px;margin-bottom:2px}
+#node-tip .t{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#7c8ea9}
+
+@media(max-width:1120px){
+  #dash{width:206px;padding:12px}
+  #side{width:330px}
+}
+@media(max-width:900px){
+  header{height:56px;padding:0 12px}
+  .brand .sub{display:none}
+  #dash{top:62px;left:8px;width:calc(100vw - 16px);display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:11px}
+  #dash .caption,#legend,.legend-title,.hint{display:none}
+  #side{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46vh}
+  #status{display:none}
+  #reset{bottom:auto;top:70px;right:8px}
+}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4de2ff"/><stop offset="1" stop-color="#3ddc97"/>
+      </linearGradient></defs>
+      <path d="M16 2 28 9v14l-12 7L4 23V9z" fill="none" stroke="url(#g)" stroke-width="1.8"/>
+      <circle cx="16" cy="10" r="2.4" fill="#ffc65c"/>
+      <circle cx="10" cy="20" r="2" fill="#4de2ff"/>
+      <circle cx="22" cy="20" r="2" fill="#3ddc97"/>
+      <path d="M16 12.4 10.8 18M16 12.4 21.2 18M11.8 20h8.4" stroke="#4a6a90" stroke-width="1.2"/>
+    </svg>
+    <div>
+      <h1>DecisionGraph</h1>
+      <div class="sub">Institutional memory for coding agents · decisions with receipts</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge"><span class="live"></span><span id="mode-badge">LIVE</span></span>
+    <span class="badge">Relate · local <code style="font-size:10.5px">.rl</code> store</span>
+  </div>
+</header>
+
+<section class="panel" id="dash">
+  <div class="caption">Graph health</div>
+  <div class="score-row"><div class="score" id="score">—</div><small>/ 100</small></div>
+  <div id="health-status">Connecting to Relate…</div>
+  <div class="stat"><span>Decisions</span><b id="decisions">—</b></div>
+  <div class="stat"><span>Evidence gaps</span><b id="gaps">—</b></div>
+  <div class="stat"><span>Active contradictions</span><b id="conflicts">—</b></div>
+  <div class="legend-title caption">Layers</div>
+  <div id="legend">
+    <span class="key"><i class="dot" style="background:var(--gold)"></i>Decisions</span>
+    <span class="key"><i class="dot" style="background:var(--violet)"></i>Components</span>
+    <span class="key"><i class="dot" style="background:var(--green)"></i>Evidence</span>
+    <span class="key"><i class="dot" style="background:var(--cyan)"></i>Sources</span>
+    <span class="key"><i class="dot" style="background:#38bdf8"></i>Files</span>
+    <span class="key"><i class="dot" style="background:var(--pink)"></i>Commits</span>
+    <span class="key"><i class="dot" style="background:var(--red)"></i>Tasks</span>
+    <span class="key"><i class="dot" style="background:#8b9bb4"></i>People</span>
+  </div>
+  <div class="hint"><b>Click a decision</b> to light its receipt path. <b>Hover</b> a node for details. Drag to orbit, scroll to zoom.</div>
+</section>
+
+<aside class="panel" id="side">
+  <div class="tabs">
+    <button class="tab active" data-tab="check" type="button">Pre-flight check</button>
+    <button class="tab" data-tab="explore" type="button">Explore graph</button>
+  </div>
+
+  <div class="tab-body active" id="tab-check">
+    <div class="muted">Paste a plan. The graph blocks it when an active decision forbids it, then shows the receipt.</div>
+    <label class="field" for="guard-component">Component</label>
+    <select id="guard-component"></select>
+    <label class="field" for="plan">Proposed change</label>
+    <textarea id="plan" class="plan-input" rows="3" placeholder="Replace session storage with Redis"></textarea>
+    <div class="chips" id="guard-examples">
+      <button class="chip" type="button">Replace session storage with Redis</button>
+      <button class="chip" type="button">Add a metrics counter</button>
+      <button class="chip" type="button">Cache catalog reads in Redis</button>
+      <button class="chip" type="button">Retry failed payments twice</button>
+    </div>
+    <button class="primary" id="run-guard" type="button">Check against the graph</button>
+    <div id="guard-result"></div>
+  </div>
+
+  <div class="tab-body" id="tab-explore">
+    <label class="field" for="decision-search">Find a decision</label>
+    <input id="decision-search" type="search" placeholder="Search by title…" autocomplete="off">
+    <div id="search-results"></div>
+    <div class="caption" style="margin-top:16px">Point in time</div>
+    <div class="date-grid">
+      <div><label class="field" for="valid">Valid time</label><input id="valid" type="date" value="2026-12-11"></div>
+      <div><label class="field" for="system">Recorded time</label><input id="system" type="date" value="2026-12-11"></div>
+    </div>
+    <button id="refresh" type="button" style="width:100%;margin-top:10px">Refresh graph</button>
+    <div id="detail"></div>
+  </div>
+</aside>
+
+<div id="status">Loading graph…</div>
+<button id="reset" type="button">Reset view</button>
+<div id="node-tip"></div>
+
+<script src="/static/vendor/three.min.js"></script>
+<script src="/static/vendor/OrbitControls.js"></script>
+<script src="/static/3d_graph.js"></script>
+</body></html>

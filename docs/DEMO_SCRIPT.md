@@ -1,42 +1,54 @@
 # DecisionGraph demo video script
 
-**Target runtime:** 1:45–1:55. Record from the freshly seeded local Relate store. Keep both the app and terminal live in the recording.
+**Target runtime:** 1:45–1:55. Start from a fresh store: `py -3 scripts/demo.py --reseed`.
+Keep the browser window and one terminal visible.
 
-## 0:00–0:15 — The problem
+## 0:00–0:12 — The problem
 
-**Show:** DecisionGraph title and the running local viewer.
+**Show:** The running viewer. Slowly orbit the graph once.
 
-**Say:** “Coding agents can repeat a rejected approach when the reason is buried in project history. DecisionGraph connects decisions to the components they affect and keeps the source receipt beside each decision.”
+**Say:** “Coding agents repeat rejected decisions because the reason is buried in project history. DecisionGraph keeps decisions in a graph, with their evidence, owners and consequences. Decisions with receipts.”
 
-## 0:15–0:45 — Explore the 3D graph
+## 0:12–0:40 — Ask the graph
 
-**Show:** Orbit the graph, search for “Redis”, choose D-014, and keep its side panel readable.
+**Show:** In *Pre-flight check*, pick `auth-sessions`, click the chip *Replace session storage with Redis*, press **Check against the graph**.
 
-**Say:** “This is the live graph from the local Relate store. Decisions, components, evidence, sources, files, and commits each have their own visual layer. Selecting D-014 shows its owner, rationale, and exact source quotes.”
+**Say:** “This is a real question from an agent: may I replace session storage with Redis? The answer is BLOCKED. Decision D-014 forbids it, and the graph hands back the receipt: the ADR line, the incident comment from PR 42, the owner Maya, and the commits that removed Redis. Not a keyword hit — a path.”
 
-## 0:45–1:10 — Guard before editing
+**Show:** Open *See the Cypher that produced this verdict* for two seconds.
 
-**Run in a terminal:** `python -m decisiongraph.cli guard --component auth-sessions --plan "Replace session storage with Redis"`
+**Say:** “These are parameterized Cypher queries against the local Relate store.”
 
-**Say:** “Before changing code, the guard checks the plan against the explicit rules for this component. It blocks Redis and points back to D-014. The check is deterministic and explainable.”
+## 0:40–1:05 — Explore the connected context
 
-**Optional:** Show the allowed result with `--plan "Add a metrics counter"`. Explain that a clear result means no stored rule matched; it is not a promise that every natural-language conflict was detected.
+**Show:** *Explore graph* tab, search `webhooks`, click `D-012`.
 
-## 1:10–1:35 — Health and impact
+**Say:** “Click a decision and its path lights up: the evidence, the source, the component it constrains, the owner, and the older decision it replaced. Here D-012 superseded D-003, so nobody proposes polling again.”
 
-**Show:** The health and conflict counts in the viewer; then select a checkout decision and show its direct graph neighbors. In the terminal, run `python -m decisiongraph.cli health` and `python -m decisiongraph.cli blast --component checkout`.
+**Show:** Health panel: 80/100, one evidence gap, one contradiction.
 
-**Say:** “The health panel makes evidence gaps and active conflicts visible. D-011 is intentionally missing evidence in this fixture, so the system reports the gap instead of inventing a citation. The impact view follows graph links to related checkout decisions, files, and commits.”
+**Say:** “Health is honest. D-011 has no evidence, so it shows a gap. D-016 and D-017 are both active and contradict each other, so the graph reports the conflict instead of hiding it.”
 
-## 1:35–1:52 — Close
+## 1:05–1:28 — Same check in the terminal
 
-**Show:** README setup commands and the public repository URL.
+**Run:**
 
-**Say:** “The demo runs locally on a synthetic project, with Relate as its graph store. The README explains setup and the limits: this prototype checks configured guard patterns, while broader semantic review remains with the developer. DecisionGraph: decisions with receipts.”
+```bash
+PYTHONPATH=src python -m decisiongraph.cli guard --component auth-sessions --plan "Replace session storage with Redis"
+```
+
+**Say:** “The same check is one command, with exit code 2, so an agent can call it before it edits code. The guard is deterministic: it checks explicit stored patterns and says so. It never guesses.”
+
+## 1:28–1:50 — Close
+
+**Show:** README quickstart and the repository on GitHub.
+
+**Say:** “One command seeds the synthetic project and opens this view. Relate is the graph store: one `.rl` file that judges can open and query. DecisionGraph: decisions with receipts.”
 
 ## Capture notes
 
-- Run `python scripts/build_fixture.py`, then `python -m decisiongraph.ingest`, then `python -m decisiongraph.web` before recording.
-- Keep terminal text large and the demo below two minutes. Upload video accessibly without requiring judges to sign in.
-- All people, commits, and project data are synthetic. Do not show private data, keys, or unrelated desktop notifications.
-- The separate concept-preview HTML is static. The recording should show this local viewer and actual CLI results.
+- Terminal text large; keep terminal and browser both visible.
+- Run `py -3 scripts/demo.py --reseed` right before recording.
+- Say once that all people, commits and documents are synthetic.
+- Do not show keys, unrelated windows or desktop notifications.
+- `docs/site/` is a static snapshot for GitHub Pages, not the live app. Record the live app.

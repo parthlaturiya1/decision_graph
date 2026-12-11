@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from decisiongraph import decisions as decision_logic
 from decisiongraph.relate_client import RelateClient, RelateError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +87,14 @@ class Api:
             read_only=True,
         ).rows
 
+    def components(self) -> list[dict]:
+        return self.client.run_query(decision_logic.COMPONENTS, read_only=True).rows
+
+    def guard(self, component: str, plan: str) -> dict:
+        if not component:
+            raise ValueError("component is required")
+        return decision_logic.guard_report(self.client, component, plan)
+
     def health(self) -> dict:
         decisions = self.client.run_query(
             "MATCH (d:Decision) RETURN count(d) AS count", read_only=True,
@@ -145,7 +154,9 @@ class Api:
             "owners": (owners[0].get("owners") or []) if owners else [],
             "evidence": receipt_rows,
         }
-        return {"decision": decision, "receipt": receipt, "nodes": graph_nodes, "paths": paths}
+        trail = decision_logic.decision_trail(self.client, decision_id)
+        return {"decision": decision, "receipt": receipt, "trail": trail,
+                "nodes": graph_nodes, "paths": paths}
 
 
 def make_handler(api: Api):
@@ -172,6 +183,13 @@ def make_handler(api: Api):
                     self._json(api.graph(valid, effective))
                 elif parsed.path == "/api/health":
                     self._json(api.health())
+                elif parsed.path == "/api/components":
+                    self._json(api.components())
+                elif parsed.path == "/api/guard":
+                    query = parse_qs(parsed.query)
+                    component = query.get("component", [""])[0]
+                    plan = query.get("plan", [""])[0]
+                    self._json(api.guard(component, plan))
                 elif parsed.path == "/api/evidence-gaps":
                     self._json(api.gaps())
                 elif parsed.path == "/api/contradictions":
@@ -198,6 +216,8 @@ def make_handler(api: Api):
                 self._json({"error": f"unknown decision {exc.args[0]}"}, 404)
             except (RelateError, OSError, ValueError) as exc:
                 self._json({"error": str(exc)}, 500)
+            except Exception as exc:  # keep the demo server alive
+                self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
         def log_message(self, fmt: str, *args: object) -> None:
             print(f"[{self.log_date_time_string()}] {fmt % args}")
