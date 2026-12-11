@@ -4,6 +4,8 @@
 
 Built for the **Relate by Neo4j Hackathon** (theme: *Context, Connected*). The demo uses the synthetic Tidewater project: every person, decision, commit and source in it is made up.
 
+**[Live graph demo](https://parthlaturiya1.github.io/decision_graph/)** (read-only snapshot, no login) · **[Run the full app locally](#run-it-in-one-command)** in one command.
+
 ## Run it in one command
 
 Requirements: Python 3.12+, Git, and the [Relate CLI](https://relatedb.ai) (built and tested with v1.5.0).
