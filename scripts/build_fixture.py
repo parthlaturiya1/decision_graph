@@ -67,29 +67,108 @@ def _git_env(author_name, author_email, offset_days):
     }
 
 
+def _rmtree_readonly(path):
+    shutil.rmtree(path, onerror=lambda func, p, exc: (os.chmod(p, 0o777), func(p)))
+
+
 def _init_git_repo():
     if GIT_REPO.exists():
-        shutil.rmtree(GIT_REPO)
+        _rmtree_readonly(GIT_REPO)
     GIT_REPO.mkdir(parents=True)
     _run(["git", "init"], cwd=GIT_REPO)
     _run(["git", "config", "user.name", "Tidewater Bot"], cwd=GIT_REPO)
     _run(["git", "config", "user.email", "bot@tidewater.example.test"], cwd=GIT_REPO)
 
-    files = []
+    # Deterministic commit schedule: 40 commits, fixed dates, cycling authors.
+    # Messages reference decision ids so ingest can link Commit -> Decision
+    # via IMPLEMENTS.
+    commit_plan = [
+        (0,  "chore: initial project structure", None),
+        (0,  "feat(auth-sessions): add session module", None),
+        (1,  "feat(checkout): add checkout module", None),
+        (1,  "feat(inventory): add inventory module", None),
+        (2,  "feat(api-gateway): add gateway module", None),
+        (2,  "feat(catalog): add catalog module", None),
+        (3,  "docs: add README and config", None),
+        (3,  "chore: add requirements", None),
+        (4,  "fix(auth-sessions): harden session validation", None),
+        (5,  "feat(api-gateway): D-009 token-bucket rate limiting", "D-009"),
+        (6,  "feat(auth-sessions): D-014 remove Redis session store", "D-014"),
+        (7,  "feat(auth-sessions): D-018 add in-process LRU cache", "D-018"),
+        (8,  "feat(catalog): D-021 Redis read-through cache", "D-021"),
+        (9,  "feat(checkout): D-012 webhooks for order status", "D-012"),
+        (10, "fix(checkout): D-003 replace polling with webhooks", "D-003"),
+        (11, "feat(checkout): D-016 retry failed payments", "D-016"),
+        (12, "fix(checkout): D-017 disable auto-retry payments", "D-017"),
+        (13, "feat(api-gateway): D-011 feature flags (proposed)", "D-011"),
+        (14, "docs: ADR-001 postgres primary store", "D-001"),
+        (15, "docs: ADR-005 JWT 15-minute expiry", "D-005"),
+        (16, "chore: add auth-sessions tests", None),
+        (17, "chore: add checkout tests", None),
+        (18, "chore: add inventory tests", None),
+        (19, "chore: add gateway tests", None),
+        (20, "chore: add catalog tests", None),
+        (21, "refactor(auth-sessions): session cleanup", None),
+        (22, "refactor(checkout): cart simplification", None),
+        (23, "perf(inventory): query optimization", None),
+        (24, "perf(api-gateway): D-009 rate-limit tuning", "D-009"),
+        (25, "security(auth-sessions): D-005 JWT rotation", "D-005"),
+        (26, "fix(catalog): cache invalidation", None),
+        (27, "feat(catalog): D-021 cache warmup", "D-021"),
+        (28, "docs: ADR-016/D-017 payment retry conflict", None),
+        (29, "ci: add pipeline", None),
+        (30, "chore: bump versions", None),
+        (31, "fix(auth-sessions): D-014 incident follow-up", "D-014"),
+        (32, "feat(checkout): D-012 webhook retries", "D-012"),
+        (33, "chore: update dependencies", None),
+        (34, "perf(auth-sessions): D-018 LRU tuning", "D-018"),
+        (35, "docs: ADR-021 catalog cache notes", "D-021"),
+        (36, "chore: cleanup temp files", None),
+        (37, "feat(api-gateway): D-009 burst handling", "D-009"),
+        (38, "fix(checkout): payment idempotency", None),
+        (39, "release: v1.0.0", None),
+    ]
+
+    # Create all source files up front so later commits can modify them.
+    all_files = []
     for comp in COMPONENTS:
         for i in range(5):
-            files.append(
-                (
-                    f"src/{comp}/module_{i}.py",
-                    f"# {comp} module {i}\n# synthetic source\nVERSION = \"1.0.{i}\"\n",
-                )
+            all_files.append(
+                (f"src/{comp}/module_{i}.py",
+                 f"# {comp} module {i}\n# synthetic source\nVERSION = \"1.0.{i}\"\n")
             )
-    files += [
+    all_files += [
         ("README.md", "# Tidewater\nSynthetic checkout API.\n"),
         ("requirements.txt", "# synthetic deps\nrelate-db\n"),
         ("config.yml", "# synthetic config\nenv: test\n"),
     ]
-    files = files[:25]
+    all_files = all_files[:25]
+    for rel_path, content in all_files:
+        target = GIT_REPO / rel_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
+
+    # Initial commit with all source files.
+    _run(["git", "add", "-A"], cwd=GIT_REPO)
+    _run(["git", "commit", "-m", "chore: initial project structure"],
+         cwd=GIT_REPO,
+         env=_git_env("Tidewater Bot", "bot@tidewater.example.test", 0))
+
+    # Each commit changes a source file in its stated component. This keeps
+    # Commit -> TOUCHES -> File relationships meaningful in the graph.
+    for idx, (offset, message, decision_id) in enumerate(commit_plan[1:], start=1):
+        author_name, author_email, author_component = PEOPLE[idx % len(PEOPLE)]
+        component = next(
+            (comp for comp in COMPONENTS if f"({comp})" in message),
+            author_component,
+        )
+        source_file = GIT_REPO / f"src/{component}/module_{idx % 5}.py"
+        with source_file.open("a", encoding="utf-8") as fh:
+            fh.write(f"# synthetic change {idx:02d}: {message}\n")
+        full_msg = message + (f"\n\nImplements {decision_id}." if decision_id else "")
+        _run(["git", "commit", "-a", "-m", full_msg],
+             cwd=GIT_REPO,
+             env=_git_env(author_name, author_email, offset))
 ADRS = [
     {
         "file": "ADR-001-postgres-primary.md",

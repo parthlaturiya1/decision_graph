@@ -13,6 +13,9 @@ so callers must not open the same store from two clients at once.
 from __future__ import annotations
 
 import json
+import os
+import re
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -60,6 +63,11 @@ class RelateClient:
         self.store_path = str(store_path)
         self.relate_bin = relate_bin
         self._last_error: str | None = None
+        # Make sure the relate binary is findable (Windows install dir).
+        if shutil.which(self.relate_bin) is None:
+            relate_dir = r"C:\Users\HP\AppData\Local\Programs\relate"
+            if Path(relate_dir).exists():
+                os.environ["PATH"] = relate_dir + os.pathsep + os.environ.get("PATH", "")
 
     # ------------------------------------------------------------------ #
     # Public API
@@ -86,23 +94,33 @@ class RelateClient:
             "envelope",
         ]
         for name, value in (params or {}).items():
-            args += ["--param", f"{name}={value}"]
+            args += ["--param", f"{name}={json.dumps(value)}"]
         args.append(cypher)
 
         proc = subprocess.run(args, check=False, capture_output=True, text=True)
         self._last_error = proc.stderr.strip()
 
         if proc.returncode == 0:
-            try:
-                envelope = json.loads(proc.stdout)
-            except json.JSONDecodeError as exc:  # pragma: no cover - defensive
-                raise RelateError(
-                    f"relate returned invalid JSON: {exc}\n{proc.stdout}"
-                ) from exc
+            envelopes: list[dict[str, Any]] = []
+            for line in proc.stdout.splitlines():
+                line = line.strip()
+                if line:
+                    try:
+                        envelopes.append(json.loads(line))
+                    except json.JSONDecodeError as exc:
+                        raise RelateError(
+                            f"relate returned invalid JSON: {exc}\n{line}"
+                        ) from exc
+            if not envelopes:
+                return RelateResult(columns=[], rows=[])
+            first = envelopes[0]
+            rows: list[dict[str, Any]] = []
+            for env in envelopes:
+                rows.extend(env.get("rows", []))
             return RelateResult(
-                columns=list(envelope.get("columns", [])),
-                rows=list(envelope.get("rows", [])),
-                truncated=bool(envelope.get("truncated", False)),
+                columns=list(first.get("columns", [])),
+                rows=rows,
+                truncated=any(env.get("truncated", False) for env in envelopes),
             )
 
         if proc.returncode == 5:
@@ -117,6 +135,33 @@ class RelateClient:
                 proc.stderr or proc.stdout or "statement rejected"
             )
         raise RelateError(f"relate exit {proc.returncode}: {proc.stderr or proc.stdout}")
+
+    def run_batch(
+        self,
+        statements: list[tuple[str, dict[str, Any] | None]],
+        read_only: bool = False,
+    ) -> RelateResult:
+        """Run many Cypher statements in a single ``relate`` process.
+
+        Each element is ``(cypher, params)``. Params are renamed with a
+        per-statement prefix to avoid collisions, then all statements are
+        joined and executed as one script. This avoids the cost of spawning
+        a ``relate`` process per statement (significant on Windows).
+        """
+        parts: list[str] = []
+        merged: dict[str, Any] = {}
+        for index, (cypher, stmt_params) in enumerate(statements):
+            prefix = f"p{index}_"
+            for key in sorted(stmt_params or {}, key=len, reverse=True):
+                cypher = re.sub(
+                    r"\$" + re.escape(key) + r"\b",
+                    f"${prefix}{key}",
+                    cypher,
+                )
+            if stmt_params:
+                merged.update({prefix + k: v for k, v in stmt_params.items()})
+            parts.append(cypher)
+        return self.run_query(";\n".join(parts), params=merged, read_only=read_only)
 
     def retry_on_conflict(self, fn, *, max_attempts: int = 5) -> Any:
         """Retry ``fn`` on retryable write-write conflicts (exit code 5).

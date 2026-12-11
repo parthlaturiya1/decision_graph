@@ -1,36 +1,32 @@
-# Progress — DecisionGraph
+# DecisionGraph progress
 
-## Done (P0)
-- Relate v1.5.0 installed (Windows): `powershell -ExecutionPolicy ByPass -c "irm https://relatedb.ai/install.ps1 | iex"` → `C:\Users\HP\AppData\Local\Programs\relate\relate.exe`; `relate --version` → `Relate v1.5.0`
-- `relate agent-context` captured (commands, flags, exit codes 0/1/2/5/6/7)
-- `relate serve --help` captured (MCP stdio/HTTP, read-only, flags)
-- docs/RELATE_NOTES.md written — verified facts only, each with command/page; UNVERIFIED items marked
-- scripts/spike.py written and RUN: created ./data/spike.rl, wrote 3 nodes + 2 relationships, re-opened in a new Relate process, read them back (output verified)
-- Repo skeleton: Makefile, pyproject.toml, MIT LICENSE, .gitignore, README stub, docs/PROGRESS.md, docs/IDEAS.md, src/decisiongraph/__init__.py
+Updated 2026-12-11.
 
-## Done (P1)
-- src/decisiongraph/relate_client.py — CLI-subprocess wrapper: run_query, retry_on_conflict, clear_errors, RelateError/ConflictError/ValidationError/LockedError
-- src/decisiongraph/schema.py — constraints/indexes DDL, typed models for all 9 node types + Proposal, relationship spec
-- scripts/build_fixture.py — deterministic Tidewater fixture: git repo (~25 files, ~40 commits, fixed dates/authors), 11 ADR markdown files, 5 PR-comment JSON files, synthetic.json metadata. All labelled synthetic.
-- tests/test_relate_client.py + tests/test_schema.py — 19 tests, all pass using temp stores
-- `make test` equivalent (`python -m pytest -q`) passes; ruff clean
-- Pushed P0 commit c206132 to https://github.com/parthlaturiya1/decision_graph.git
+## Working in this checkout
 
-## Next (P2)
-- Implement src/decisiongraph/ingest.py — parse fixture git history, ADRs, PR JSON into graph
-- Verbatim-quote enforcement: Evidence quote must be substring of Source text, else fail loudly
-- `make seed` produces data/decisiongraph.rl idempotently
-- Tests including verbatim-quote rejection
-- Update PROGRESS.md, commit
+- Relate v1.5.0 CLI subprocess adapter with parameterized queries, envelope parsing, error mapping, and chunked writes for Windows command-line limits.
+- Deterministic synthetic Tidewater fixture with ADRs, PR comments, source-control history, decisions, components, tasks, owners, and evidence.
+- Ingest rebuilds a local `.rl` graph. Evidence quotes are checked as verbatim substrings before writes. D-011 intentionally demonstrates an evidence gap.
+- CLI commands: `health`, `brief`, `guard`, and `blast`.
+- Loopback-only HTTP adapter and vendored 3D graph viewer at `python -m decisiongraph.web` (`http://127.0.0.1:8765`). It reads graph nodes, edges, health, evidence gaps, contradictions, and decision receipts from the same local Relate store.
+- The guard is deterministic and evaluates configured forbidden patterns. It does not claim general semantic understanding.
+- `docs/DEMO_SCRIPT.md` is aligned with the current command behavior.
 
-## Blockers
-- None
+## Verification completed
 
-## Verified facts (see docs/RELATE_NOTES.md for full detail)
-- Install (Windows), version check, single-file .rl store, read-only Cypher via CLI, --mode envelope JSON output, $parameter binding, exit codes, MCP serve command + 3 tools, Python package name `relate-db`, transaction/write-conflict behaviour (retryable exit 5; locked store exit 5 not retryable), .rl exclusive to one writer
+- `python -m pytest -q -p no:cacheprovider`: 27 passed on 2026-12-11.
+- Fresh-store CLI smoke run: ingest, `brief`, blocking `guard` case (exit code 2), `health`, and `blast` all completed successfully.
+- Fresh-store viewer adapter smoke run: 100 graph nodes, 100 edges, health, D-011 gap, active conflict, and D-014 receipts were returned.
+- `node --check ui/static/3d_graph.js` passed. Local HTTP loopback requests could not be verified from this sandbox; the user should confirm the viewer opens after launching it locally.
+- The first ingest attempt exposed a Windows process command-line length limit; ingest now splits CLI batches into groups of 20.
 
-## UNVERIFIED (isolated behind relate_client.py)
-- Plain CREATE CONSTRAINT / CREATE INDEX syntax; list-property support; TOON output mode; SEARCH clause/vector syntax; relate-db connect/query/retry API; `relate skill install --agent cline`
+## Before public submission
 
-## Manual steps needed
-- Add GitHub topics `relate` and `relate-neo4j-hackathon` (awaiting user auth via Composio)
+- Push the completed branch to the public repository and add the required Relate hackathon topic in GitHub.
+- Record and upload an accessible demo of no more than two minutes; use actual CLI output, not the static concept preview.
+- Add the final public repository and video links to the hackathon submission form, and verify access from a signed-out browser.
+- Mention that the fixture is synthetic and that the guard checks explicit patterns only.
+
+## Relate implementation note
+
+All Relate access in this checkout is isolated in `src/decisiongraph/relate_client.py` and uses the CLI subprocess path. The native Python binding is not used. See [`RELATE_NOTES.md`](RELATE_NOTES.md) for verified commands and known limits.
