@@ -181,6 +181,8 @@ def make_handler(api: Api):
                     self._json(api.blast(decision_id))
                 else:
                     relative = "index.html" if parsed.path in ("", "/") else parsed.path.lstrip("/")
+                    if relative.startswith("static/"):
+                        relative = relative[len("static/"):]
                     target = (STATIC / relative).resolve()
                     if STATIC.resolve() not in target.parents and target != STATIC.resolve():
                         self._json({"error": "not found"}, 404)

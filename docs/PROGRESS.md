@@ -17,7 +17,9 @@ Updated 2026-12-11.
 - `python -m pytest -q -p no:cacheprovider`: 27 passed on 2026-12-11.
 - Fresh-store CLI smoke run: ingest, `brief`, blocking `guard` case (exit code 2), `health`, and `blast` all completed successfully.
 - Fresh-store viewer adapter smoke run: 100 graph nodes, 100 edges, health, D-011 gap, active conflict, and D-014 receipts were returned.
-- `node --check ui/static/3d_graph.js` passed. Local HTTP loopback requests could not be verified from this sandbox; the user should confirm the viewer opens after launching it locally.
+- Opened the viewer in Windows Chrome and verified the 100-node graph, health counters, Redis search, and D-014 owner and exact source receipts.
+- `GET /`, `/api/health`, `/api/graph`, `/static/3d_graph.js`, and `/static/vendor/three.min.js` returned successfully. Fixed `/static/...` path mapping, which had left the page stuck before the 3D scripts loaded.
+- `node --check ui/static/3d_graph.js` passed.
 - The first ingest attempt exposed a Windows process command-line length limit; ingest now splits CLI batches into groups of 20.
 
 ## Before public submission
