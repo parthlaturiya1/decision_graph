@@ -36,6 +36,9 @@ header{
   border:1px solid #2b3f60;background:#0c1729cc;font-size:11px;color:#b9c9e2;
 }
 .badge .live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+a.badge{text-decoration:none;color:#cfe9ff}
+a.badge.play{border-color:#2f6d86;background:#0d2130cc}
+a.badge.play:hover{border-color:#4de2ff;background:#123246}
 
 /* ---------- panels ---------- */
 .panel{
@@ -211,6 +214,8 @@ details pre{
     </div>
   </div>
   <div class="header-right">
+    <a class="badge play" href="https://github.com/parthlaturiya1/decision_graph/releases/download/demo-video/decisiongraph-demo.mp4"
+       target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
     <span class="badge"><span class="live"></span><span id="mode-badge">SNAPSHOT 2026-12-11</span></span>
     <span class="badge">Relate · local <code style="font-size:10.5px">.rl</code> store</span>
   </div>

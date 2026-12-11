@@ -36,7 +36,7 @@
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x060a12, 0.00085);
   const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 1, 4000);
-  const HOME = new THREE.Vector3(0, 300, 610);
+  const HOME = new THREE.Vector3(0, 330, 735);
   camera.position.copy(HOME);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -106,13 +106,14 @@
       links.get(e.source).push({ id: e.target, type: e.type });
       links.get(e.target).push({ id: e.source, type: e.type });
     }
-    const R = 180;
+    const R = 172;
     const components = nodes.filter(n => typeOf(n) === "Component")
       .sort((a, b) => String(idOf(a)).localeCompare(String(idOf(b))));
     const place = new Map();
     components.forEach((c, i) => place.set(c.id, {
       angle: -Math.PI / 2 + (i / Math.max(1, components.length)) * Math.PI * 2,
-      radius: R,
+      // Stagger neighbouring sectors so their children do not collide.
+      radius: R + [0, 40, -34, 22, -18][i % 5],
     }));
     for (const type of ["Decision", "File", "Person", "Commit", "Task", "Evidence", "Source"]) {
       const groups = new Map();
@@ -129,7 +130,7 @@
         children.sort((a, b) => String(idOf(a)).localeCompare(String(idOf(b))));
         const anchor = place.get(parentId);
         const n = children.length;
-        const step = n > 1 ? Math.min(0.34, 1.7 / n) : 0;
+        const step = n > 1 ? Math.min(0.52, 2.2 / n) : 0;
         children.forEach((child, i) => place.set(child.id, {
           angle: anchor.angle + (i - (n - 1) / 2) * step,
           radius: anchor.radius + LAYER[type],
@@ -141,7 +142,7 @@
       const type = typeOf(node);
       const spot = place.get(node.id) || { angle: 0, radius: type === "Agent" ? 0 : 120 };
       positions.set(node.id, new THREE.Vector3(
-        Math.cos(spot.angle) * spot.radius,
+        Math.cos(spot.angle) * spot.radius - 46,
         (spot.radius - R) * 0.72 + (type === "Agent" ? -70 : 0),
         Math.sin(spot.angle) * spot.radius,
       ));
@@ -156,7 +157,7 @@
     ctx.font = "600 30px Inter, Segoe UI, sans-serif";
     ctx.fillStyle = color || "#e6efff";
     ctx.shadowColor = "#000"; ctx.shadowBlur = 7;
-    ctx.fillText(String(text).slice(0, 24), 6, 62);
+    ctx.fillText(String(text).slice(0, 21), 6, 62);
     const texture = new THREE.CanvasTexture(canvas);
     texture.minFilter = THREE.LinearFilter;
     return texture;
@@ -202,11 +203,11 @@
 
       if (type === "Decision" || type === "Component") {
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: GLOW, color, transparent: true, opacity: type === "Decision" ? 0.55 : 0.3,
+          map: GLOW, color, transparent: true, opacity: type === "Decision" ? 0.42 : 0.24,
           blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
         }));
         halo.position.copy(position);
-        halo.scale.setScalar(type === "Decision" ? radius * 7 : radius * 5);
+        halo.scale.setScalar(type === "Decision" ? radius * 5.2 : radius * 4.2);
         scene.add(halo); labels.push(halo);
 
         const label = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -215,7 +216,7 @@
           transparent: true, depthTest: false, opacity: 1,
         }));
         label.position.copy(position).add(new THREE.Vector3(0, radius + 15, 0));
-        label.scale.set(type === "Decision" ? 142 : 112, type === "Decision" ? 27 : 21, 1);
+        label.scale.set(type === "Decision" ? 132 : 104, type === "Decision" ? 25 : 20, 1);
         scene.add(label); labels.push(label);
       }
     }
@@ -640,6 +641,17 @@
     renderer.setSize(innerWidth, innerHeight);
   });
 
+  function applyDeepLink() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("rotate") === "0") controls.autoRotate = false;
+    const component = params.get("component"), plan = params.get("plan");
+    if (component) $("guard-component").value = component;
+    if (plan) $("plan").value = plan;
+    if (params.get("check") === "1" && component && plan) runGuard();
+    const decision = params.get("decision");
+    if (decision) { switchTab("explore"); selectDecision(decision); }
+  }
+
   const clock = new THREE.Clock();
   (function animate() {
     requestAnimationFrame(animate);
@@ -656,5 +668,5 @@
     $("mode-badge").textContent = "SNAPSHOT";
     staticDataPromise.catch(error => { statusEl.textContent = `Snapshot failed: ${error.message}`; });
   }
-  refresh();
+  refresh().then(applyDeepLink);
 })();

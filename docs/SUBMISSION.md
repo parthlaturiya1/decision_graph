@@ -3,7 +3,7 @@
 - Repository: <https://github.com/parthlaturiya1/decision_graph>
 - Live read-only demo: <https://parthlaturiya1.github.io/decision_graph/>
 - Devpost form: <https://relate.devpost.com/>
-- Video: `<VIDEO_URL>` (record it, then paste the link)
+- Demo video (1:54): <https://github.com/parthlaturiya1/decision_graph/releases/download/demo-video/decisiongraph-demo.mp4>
 
 Paste the sections below into the Devpost form.
 
@@ -91,7 +91,7 @@ Connected context is a product decision, not a query trick. The moment a blocked
 - [x] Public GitHub repository with the **`relate`** topic: <https://github.com/parthlaturiya1/decision_graph>
 - [x] `data/decisiongraph-demo.rl` committed so judges can inspect the store.
 - [x] Live demo deployed: <https://parthlaturiya1.github.io/decision_graph/>
-- [ ] Demo video, 1–2 minutes, no sign-in required: `<VIDEO_URL>`.
+- [x] Demo video, 1:54, no sign-in required: <https://github.com/parthlaturiya1/decision_graph/releases/download/demo-video/decisiongraph-demo.mp4>
 - [ ] Repo URL and video URL entered in the Devpost form.
 - [ ] Confirm the README quickstart works from a clean clone.
 - [ ] Say plainly that the fixture is synthetic.

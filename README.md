@@ -106,6 +106,8 @@ PYTHONPATH=src python scripts/export_pages_demo.py   # static snapshot for GitHu
 
 ## Demo video
 
+**[Watch the 2-minute demo](https://github.com/parthlaturiya1/decision_graph/releases/download/demo-video/decisiongraph-demo.mp4)** (1:54, 1080p, no login).
+
 Script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Submission text: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 ## Limits
